@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<style name="login_cr11">
+		<item name="cornerSize">11dp</item>
+	</style>
+<style name="login_cr12">
+		<item name="cornerSize">12dp</item>
+	</style>
+</resources>

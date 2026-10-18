@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="surface">#FAFAF2</color>
+    <color name="forest">#287653</color>
+    <color name="ink">#203B30</color>
+    <color name="muted">#748178</color>
+    <color name="sage">#E8F3E7</color>
+    <color name="line">#DDE6D9</color>
+</resources>
