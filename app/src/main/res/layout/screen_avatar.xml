@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F8F7F0"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp">
+        <ImageView
+            android:id="@+id/avatar_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:src="@drawable/settings_back"
+            android:contentDescription="Quay lại" />
+        <TextView
+            android:id="@+id/avatar_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="Ảnh đại diện"
+            android:textColor="#233D32"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/avatar_viewer_area"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/avatar_preview"
+            android:layout_width="280dp"
+            android:layout_height="280dp"
+            android:layout_gravity="center"
+            android:background="@drawable/profile_circle"
+            android:scaleType="centerCrop"
+            android:contentDescription="Ảnh đại diện hiện tại"
+            app:shapeAppearanceOverlay="@style/AvatarCircle" />
+        <TextView
+            android:id="@+id/avatar_empty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="Chưa có ảnh đại diện"
+            android:textColor="#758078"
+            android:textSize="15sp" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/avatar_viewer_actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingBottom="32dp">
+        <Button
+            android:id="@+id/avatar_change"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:backgroundTint="#347454"
+            android:text="Đổi ảnh đại diện"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/avatar_crop_area"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="24dp"
+        android:visibility="gone">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Kéo ảnh để căn giữa · Chụm hai ngón để phóng to"
+            android:textColor="#233D32"
+            android:textSize="13sp" />
+        <com.example.language_app.AvatarCropView
+            android:id="@+id/avatar_crop_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="16dp"
+            android:contentDescription="Kéo và phóng to ảnh để căn khung đại diện" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Kích thước ảnh"
+            android:textColor="#233D32"
+            android:textSize="14sp" />
+        <SeekBar
+            android:id="@+id/avatar_zoom"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:max="200"
+            android:progress="0"
+            android:progressTint="#347454"
+            android:thumbTint="#347454" />
+        <Button
+            android:id="@+id/avatar_save"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:backgroundTint="#347454"
+            android:text="Lưu ảnh đại diện"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp" />
+    </LinearLayout>
+</LinearLayout>
