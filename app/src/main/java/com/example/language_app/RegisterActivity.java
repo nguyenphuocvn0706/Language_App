@@ -7,9 +7,7 @@ import android.util.Patterns;
 import android.view.View;
 import android.widget.CheckBox;
 import android.widget.EditText;
-import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
@@ -55,8 +53,8 @@ public class RegisterActivity extends AppCompatActivity {
                 return;
             }
             if (!agree.isChecked()) {
-                Toast.makeText(this, "Hãy đồng ý với điều khoản",
-                        Toast.LENGTH_SHORT).show();
+                AppDialog.message(this, "Chưa thể đăng ký",
+                        "Hãy đồng ý với điều khoản để tiếp tục.");
                 return;
             }
 
@@ -71,9 +69,8 @@ public class RegisterActivity extends AppCompatActivity {
 
                             if (user == null) {
                                 registerButton.setEnabled(true);
-                                Toast.makeText(this,
-                                        "Không lấy được tài khoản vừa tạo",
-                                        Toast.LENGTH_LONG).show();
+                                AppDialog.message(this, "Không thể hoàn tất đăng ký",
+                                        "Không lấy được tài khoản vừa tạo. Hãy thử lại.");
                                 return;
                             }
 
@@ -83,7 +80,7 @@ public class RegisterActivity extends AppCompatActivity {
                             String error = task.getException() == null
                                     ? "Không thể tạo tài khoản"
                                     : task.getException().getMessage();
-                            Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+                            AppDialog.message(this, "Không thể tạo tài khoản", error);
                         }
                     });
         });
@@ -99,32 +96,20 @@ public class RegisterActivity extends AppCompatActivity {
                     if (task.isSuccessful()) {
                         FirebaseAuth.getInstance().signOut();
 
-                        new AlertDialog.Builder(this)
-                                .setTitle("Kiểm tra email")
-                                .setMessage("Đã gửi liên kết xác minh đến "
+                        AppDialog.show(this, "Kiểm tra email", "Đã gửi liên kết xác minh đến "
                                         + email
                                         + ". Hãy mở email và nhấn liên kết "
-                                        + "để xác nhận tài khoản.")
-                                .setPositiveButton("Đến Đăng nhập",
-                                        (dialog, which) -> openLogin())
-                                .setCancelable(false)
-                                .show();
+                                        + "để xác nhận tài khoản.",
+                                "Đến Đăng nhập", this::openLogin, null, false);
                     } else {
-                        new AlertDialog.Builder(this)
-                                .setTitle("Chưa gửi được email")
-                                .setMessage("Tài khoản đã được tạo, nhưng email "
+                        AppDialog.show(this, "Chưa gửi được email", "Tài khoản đã được tạo, nhưng email "
                                         + "xác minh chưa gửi thành công. "
-                                        + "Hãy kiểm tra mạng và thử lại.")
-                                .setPositiveButton("Thử lại",
-                                        (dialog, which) ->
-                                                sendVerificationEmail(
-                                                        user, email, registerButton))
-                                .setNegativeButton("Để sau", (dialog, which) -> {
+                                        + "Hãy kiểm tra mạng và thử lại.",
+                                "Thử lại", () -> sendVerificationEmail(user, email, registerButton),
+                                "Để sau", () -> {
                                     FirebaseAuth.getInstance().signOut();
                                     openLogin();
-                                })
-                                .setCancelable(false)
-                                .show();
+                                }, false);
                     }
                 });
     }

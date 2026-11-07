@@ -9,12 +9,12 @@
 	<ScrollView 
 		android:id="@+id/rbw5u26pnmuk"
 		android:layout_width="match_parent"
-		android:layout_height="wrap_content"
+		android:layout_height="0dp"
 		android:layout_weight="1"
 		android:background="@drawable/cr28bf8f7f0">
 		<LinearLayout
 			android:layout_width="match_parent"
-			android:layout_height="match_parent"
+			android:layout_height="wrap_content"
 			android:orientation="vertical">
 			<LinearLayout
 				android:id="@+id/roby1jw06bcd"
@@ -483,13 +483,14 @@
 					/>
 				</LinearLayout>
 			</LinearLayout>
+		</LinearLayout>
+	</ScrollView>
 			<LinearLayout
 				android:id="@+id/rxtg85qu0yaq"
 				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
+				android:layout_height="72dp"
 				android:gravity="center_vertical"
 				android:background="#FFFFFF"
-				android:paddingVertical="8dp"
 				android:paddingHorizontal="12dp"
 				android:orientation="horizontal">
 				<LinearLayout
@@ -500,15 +501,17 @@
 					android:gravity="center_horizontal"
 					android:layout_marginEnd="2dp"
 					android:orientation="vertical">
-					<com.google.android.material.imageview.ShapeableImageView
+
+					<ImageView
 						android:id="@+id/rjauc29t3zhn"
-						app:shapeAppearanceOverlay="@style/cr100"
-						android:layout_width="48dp"
+						android:layout_width="28dp"
 						android:layout_height="28dp"
 						android:layout_marginBottom="4dp"
-						android:src="@android:drawable/star_big_on"
-						android:scaleType="fitXY"
-					/>
+						android:scaleType="centerCrop"
+						android:src="@drawable/ic_home"
+						android:tint="#347454"
+						android:contentDescription="Trang chủ" />
+
 					<TextView
 						android:id="@+id/r3em4upfmj9e"
 						android:textColor="#347454"
@@ -527,14 +530,15 @@
 					android:gravity="center_horizontal"
 					android:layout_marginEnd="2dp"
 					android:orientation="vertical">
-					<com.google.android.material.imageview.ShapeableImageView
+					<ImageView
 						android:id="@+id/rd4p5v762yun"
-						app:shapeAppearanceOverlay="@style/cr100"
-						android:layout_width="48dp"
+						android:layout_width="28dp"
 						android:layout_height="28dp"
 						android:layout_marginBottom="4dp"
-						android:src="@android:drawable/star_big_on"
-						android:scaleType="fitXY"
+						android:src="@drawable/ic_card"
+						android:scaleType="centerCrop"
+						android:tint="#347454"
+						android:contentDescription="Thẻ từ"
 					/>
 					<TextView
 						android:id="@+id/r0z05hegxrq2"
@@ -554,14 +558,15 @@
 					android:gravity="center_horizontal"
 					android:layout_marginEnd="2dp"
 					android:orientation="vertical">
-					<com.google.android.material.imageview.ShapeableImageView
+					<ImageView
 						android:id="@+id/rsvk2crarh5"
-						app:shapeAppearanceOverlay="@style/cr100"
-						android:layout_width="48dp"
+						android:layout_width="28dp"
 						android:layout_height="28dp"
 						android:layout_marginBottom="4dp"
-						android:src="@android:drawable/star_big_on"
-						android:scaleType="fitXY"
+						android:src="@drawable/ic_quetanh"
+						android:scaleType="centerCrop"
+						android:tint="#347454"
+						android:contentDescription="Quét ảnh"
 					/>
 					<TextView
 						android:id="@+id/r5j9bowfbqig"
@@ -581,14 +586,15 @@
 					android:gravity="center_horizontal"
 					android:layout_marginEnd="2dp"
 					android:orientation="vertical">
-					<com.google.android.material.imageview.ShapeableImageView
+					<ImageView
 						android:id="@+id/rmz2u9mdomy"
-						app:shapeAppearanceOverlay="@style/cr100"
-						android:layout_width="48dp"
+						android:layout_width="28dp"
 						android:layout_height="28dp"
 						android:layout_marginBottom="4dp"
-						android:src="@android:drawable/star_big_on"
-						android:scaleType="fitXY"
+						android:src="@drawable/ic_history"
+						android:scaleType="centerCrop"
+						android:tint="#347454"
+						android:contentDescription="Lịch sử"
 					/>
 					<TextView
 						android:id="@+id/r5o2ovxmo85a"
@@ -607,14 +613,15 @@
 					android:layout_weight="1"
 					android:gravity="center_horizontal"
 					android:orientation="vertical">
-					<com.google.android.material.imageview.ShapeableImageView
+					<ImageView
 						android:id="@+id/r9t4x423qnnd"
-						app:shapeAppearanceOverlay="@style/cr100"
-						android:layout_width="48dp"
+						android:layout_width="28dp"
 						android:layout_height="28dp"
 						android:layout_marginBottom="4dp"
-						android:src="@android:drawable/star_big_on"
-						android:scaleType="fitXY"
+						android:src="@drawable/ic_profile"
+						android:scaleType="centerCrop"
+						android:tint="#347454"
+						android:contentDescription="Cá nhân"
 					/>
 					<TextView
 						android:id="@+id/rfb2bod3mt29"
@@ -627,6 +634,4 @@
 					/>
 				</LinearLayout>
 			</LinearLayout>
-		</LinearLayout>
-	</ScrollView>
 </LinearLayout>

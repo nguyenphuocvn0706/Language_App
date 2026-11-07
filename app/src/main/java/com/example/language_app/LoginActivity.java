@@ -6,9 +6,7 @@ import android.text.method.PasswordTransformationMethod;
 import android.util.Patterns;
 import android.view.View;
 import android.widget.EditText;
-import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
@@ -64,9 +62,8 @@ public class LoginActivity extends AppCompatActivity {
                     .addOnCompleteListener(this, signInTask -> {
                         if (!signInTask.isSuccessful()) {
                             loginButton.setEnabled(true);
-                            Toast.makeText(this,
-                                    "Email hoặc mật khẩu không đúng",
-                                    Toast.LENGTH_LONG).show();
+                            AppDialog.message(this, "Đăng nhập không thành công",
+                                    "Email hoặc mật khẩu không đúng.");
                             return;
                         }
 
@@ -74,9 +71,8 @@ public class LoginActivity extends AppCompatActivity {
                         if (user == null) {
                             loginButton.setEnabled(true);
                             auth.signOut();
-                            Toast.makeText(this,
-                                    "Không thể kiểm tra tài khoản",
-                                    Toast.LENGTH_LONG).show();
+                            AppDialog.message(this, "Không thể kiểm tra tài khoản",
+                                    "Hãy thử đăng nhập lại.");
                             return;
                         }
 
@@ -86,19 +82,15 @@ public class LoginActivity extends AppCompatActivity {
 
                             if (!reloadTask.isSuccessful()) {
                                 auth.signOut();
-                                Toast.makeText(this,
-                                        "Không thể kiểm tra xác minh email. Hãy thử lại.",
-                                        Toast.LENGTH_LONG).show();
+                                AppDialog.message(this, "Không thể kiểm tra email",
+                                        "Hãy kiểm tra kết nối rồi thử lại.");
                                 return;
                             }
 
                             if (!user.isEmailVerified()) {
                                 auth.signOut();
-                                new AlertDialog.Builder(this)
-                                        .setTitle("Email chưa được xác minh")
-                                        .setMessage("Hãy mở email, nhấn liên kết xác minh rồi đăng nhập lại.")
-                                        .setPositiveButton("Đã hiểu", null)
-                                        .show();
+                                AppDialog.message(this, "Email chưa được xác minh",
+                                        "Hãy mở email, nhấn liên kết xác minh rồi đăng nhập lại.");
                                 return;
                             }
 
