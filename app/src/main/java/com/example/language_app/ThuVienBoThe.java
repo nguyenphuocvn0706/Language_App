@@ -27,10 +27,10 @@ public class ThuVienBoThe extends AppCompatActivity {
         View button3 = findViewById(R.id.rn2i41jefjv);
         button3.setOnClickListener(v -> Log.d(TAG, "Pressed"));
 
-        findViewById(R.id.r947dwq3op88).setOnClickListener(v -> openHome());
-        findViewById(R.id.rg7f5my8hnlk).setOnClickListener(v -> showComingSoon("Quét ảnh"));
-        findViewById(R.id.r90oitkzmzsh).setOnClickListener(v -> showComingSoon("Lịch sử"));
-        findViewById(R.id.rb2mov3vy4gt).setOnClickListener(v -> {
+        findViewById(R.id.rjrra92w3cjj).setOnClickListener(v -> openHome());
+        findViewById(R.id.rt585stvgec).setOnClickListener(v -> showComingSoon("Quét ảnh"));
+        findViewById(R.id.recwu6dhemii).setOnClickListener(v -> showComingSoon("Lịch sử"));
+        findViewById(R.id.rxuil1b4j7nn).setOnClickListener(v -> {
             if (FirebaseAuth.getInstance().getCurrentUser() == null) {
                 AppDialog.show(this, "Cần đăng nhập",
                         "Hãy đăng nhập để sử dụng trang cá nhân và lưu thông tin của bạn.",

@@ -9,12 +9,12 @@
 	<ScrollView 
 		android:id="@+id/rzplljxew6hr"
 		android:layout_width="match_parent"
-		android:layout_height="wrap_content"
+		android:layout_height="0dp"
 		android:layout_weight="1"
 		android:background="@drawable/cr28bf8f7f0">
 		<LinearLayout
 			android:layout_width="match_parent"
-			android:layout_height="match_parent"
+			android:layout_height="wrap_content"
 			android:orientation="vertical">
 			<LinearLayout
 				android:id="@+id/rapozcpxldz"
@@ -695,165 +695,156 @@
 					android:text="Thẻ và trạng thái học được lưu trên máy, sẵn sàng để ôn ngay cả khi không có mạng."
 				/>
 			</LinearLayout>
-			<LinearLayout
-				android:id="@+id/rj1vy4l1hu4"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:gravity="center_vertical"
-				android:background="#FFFFFF"
-				android:paddingVertical="8dp"
-				android:paddingHorizontal="12dp"
-				android:orientation="horizontal">
-				<LinearLayout
-					android:id="@+id/r947dwq3op88"
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:gravity="center_horizontal"
-					android:layout_marginEnd="2dp"
-					android:orientation="vertical">
-					<com.google.android.material.imageview.ShapeableImageView
-						android:id="@+id/r8w5ysf8kzrb"
-						app:shapeAppearanceOverlay="@style/cr100"
-						android:layout_width="48dp"
-						android:layout_height="28dp"
-						android:layout_marginBottom="4dp"
-						android:src="@drawable/ic_tv_home"
-						android:scaleType="fitXY"
-					/>
-					<TextView
-						android:id="@+id/r3sehnuhxydp"
-						android:textColor="#758078"
-						android:textSize="10sp"
-						android:textStyle="bold"
-						android:layout_height="wrap_content"
-						android:layout_width="wrap_content"
-						android:text="Trang chủ"
-					/>
-				</LinearLayout>
-				<LinearLayout
-					android:id="@+id/r5mqi5m98alp"
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:gravity="center_horizontal"
-					android:layout_marginEnd="2dp"
-					android:orientation="vertical">
-					<com.google.android.material.imageview.ShapeableImageView
-						android:id="@+id/rdhx7667ccjm"
-						app:shapeAppearanceOverlay="@style/cr100"
-						android:layout_width="48dp"
-						android:layout_height="28dp"
-						android:layout_marginBottom="4dp"
-						android:src="@drawable/ic_tv_cards"
-						android:scaleType="fitXY"
-					/>
-					<TextView
-						android:id="@+id/r04e3b8lsmba"
-						android:textColor="#347454"
-						android:textSize="10sp"
-						android:textStyle="bold"
-						android:layout_height="wrap_content"
-						android:layout_width="wrap_content"
-						android:text="Thẻ từ"
-					/>
-				</LinearLayout>
-				<LinearLayout
-					android:id="@+id/rg7f5my8hnlk"
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:gravity="center_horizontal"
-					android:layout_marginEnd="2dp"
-					android:orientation="vertical">
-					<com.google.android.material.imageview.ShapeableImageView
-						android:id="@+id/rkv8ypax2wc"
-						app:shapeAppearanceOverlay="@style/cr100"
-						android:layout_width="48dp"
-						android:layout_height="28dp"
-						android:layout_marginBottom="4dp"
-						android:src="@drawable/ic_tv_scan"
-						android:scaleType="fitXY"
-					/>
-					<TextView
-						android:id="@+id/rygpz7n6005h"
-						android:textColor="#758078"
-						android:textSize="10sp"
-						android:textStyle="bold"
-						android:layout_height="wrap_content"
-						android:layout_width="wrap_content"
-						android:text="Quét ảnh"
-					/>
-				</LinearLayout>
-				<LinearLayout
-					android:id="@+id/r90oitkzmzsh"
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:gravity="center_horizontal"
-					android:layout_marginEnd="2dp"
-					android:orientation="vertical">
-					<com.google.android.material.imageview.ShapeableImageView
-						android:id="@+id/rrjwpldnhb8i"
-						app:shapeAppearanceOverlay="@style/cr100"
-						android:layout_width="48dp"
-						android:layout_height="28dp"
-						android:layout_marginBottom="4dp"
-						android:src="@drawable/ic_tv_history"
-						android:scaleType="fitXY"
-					/>
-					<TextView
-						android:id="@+id/rbltc3flw7qe"
-						android:textColor="#758078"
-						android:textSize="10sp"
-						android:textStyle="bold"
-						android:layout_height="wrap_content"
-						android:layout_width="wrap_content"
-						android:text="Lịch sử"
-					/>
-				</LinearLayout>
-				<LinearLayout
-					android:id="@+id/rb2mov3vy4gt"
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:gravity="center_horizontal"
-					android:orientation="vertical">
-					<com.google.android.material.imageview.ShapeableImageView
-						android:id="@+id/rj0devyw6plm"
-						app:shapeAppearanceOverlay="@style/cr100"
-						android:layout_width="48dp"
-						android:layout_height="28dp"
-						android:layout_marginBottom="4dp"
-						android:src="@drawable/ic_tv_profile"
-						android:scaleType="fitXY"
-					/>
-					<TextView
-						android:id="@+id/ryim7tdz3iw8"
-						android:textColor="#758078"
-						android:textSize="10sp"
-						android:textStyle="bold"
-						android:layout_height="wrap_content"
-						android:layout_width="wrap_content"
-						android:text="Cá nhân"
-					/>
-				</LinearLayout>
-			</LinearLayout>
-			<LinearLayout
-				android:id="@+id/rjoy6w2brghp"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:gravity="center_horizontal"
-				android:paddingVertical="8dp"
-				android:orientation="vertical">
-				<LinearLayout
-					android:id="@+id/rkdp41rkgy2f"
-					android:layout_width="108dp"
-					android:layout_height="4dp"
-					android:background="@drawable/cr4b233d32"
-					android:orientation="vertical">
-				</LinearLayout>
-			</LinearLayout>
+
 		</LinearLayout>
 	</ScrollView>
+	<LinearLayout
+		android:id="@+id/rxtg85qu0yaq"
+		android:layout_width="match_parent"
+		android:layout_height="72dp"
+		android:gravity="center_vertical"
+		android:background="#FFFFFF"
+		android:paddingHorizontal="12dp"
+		android:orientation="horizontal">
+		<LinearLayout
+			android:id="@+id/rjrra92w3cjj"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:gravity="center_horizontal"
+			android:layout_marginEnd="2dp"
+			android:orientation="vertical">
+
+			<ImageView
+				android:id="@+id/rjauc29t3zhn"
+				android:layout_width="28dp"
+				android:layout_height="28dp"
+				android:layout_marginBottom="4dp"
+				android:scaleType="centerCrop"
+				android:src="@drawable/ic_home"
+				android:tint="#758078"
+				android:contentDescription="Trang chủ" />
+
+			<TextView
+				android:id="@+id/r3em4upfmj9e"
+				android:textColor="#758078"
+				android:textSize="10sp"
+				android:textStyle="bold"
+				android:layout_height="wrap_content"
+				android:layout_width="wrap_content"
+				android:text="Trang chủ"
+			/>
+		</LinearLayout>
+		<LinearLayout
+			android:id="@+id/rt3469uxsr2"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:gravity="center_horizontal"
+			android:layout_marginEnd="2dp"
+			android:orientation="vertical">
+			<ImageView
+				android:id="@+id/rd4p5v762yun"
+				android:layout_width="28dp"
+				android:layout_height="28dp"
+				android:layout_marginBottom="4dp"
+				android:src="@drawable/ic_card"
+				android:scaleType="centerCrop"
+				android:tint="#347454"
+				android:contentDescription="Thẻ từ"
+			/>
+			<TextView
+				android:id="@+id/r0z05hegxrq2"
+				android:textColor="#347454"
+				android:textSize="10sp"
+				android:textStyle="bold"
+				android:layout_height="wrap_content"
+				android:layout_width="wrap_content"
+				android:text="Thẻ từ"
+			/>
+		</LinearLayout>
+		<LinearLayout
+			android:id="@+id/rt585stvgec"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:gravity="center_horizontal"
+			android:layout_marginEnd="2dp"
+			android:orientation="vertical">
+			<ImageView
+				android:id="@+id/rsvk2crarh5"
+				android:layout_width="28dp"
+				android:layout_height="28dp"
+				android:layout_marginBottom="4dp"
+				android:src="@drawable/ic_quetanh"
+				android:scaleType="centerCrop"
+				android:tint="#758078"
+				android:contentDescription="Quét ảnh"
+			/>
+			<TextView
+				android:id="@+id/r5j9bowfbqig"
+				android:textColor="#758078"
+				android:textSize="10sp"
+				android:textStyle="bold"
+				android:layout_height="wrap_content"
+				android:layout_width="wrap_content"
+				android:text="Quét ảnh"
+			/>
+		</LinearLayout>
+		<LinearLayout
+			android:id="@+id/recwu6dhemii"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:gravity="center_horizontal"
+			android:layout_marginEnd="2dp"
+			android:orientation="vertical">
+			<ImageView
+				android:id="@+id/rmz2u9mdomy"
+				android:layout_width="28dp"
+				android:layout_height="28dp"
+				android:layout_marginBottom="4dp"
+				android:src="@drawable/ic_history"
+				android:scaleType="centerCrop"
+				android:tint="#758078"
+				android:contentDescription="Lịch sử"
+			/>
+			<TextView
+				android:id="@+id/r5o2ovxmo85a"
+				android:textColor="#758078"
+				android:textSize="10sp"
+				android:textStyle="bold"
+				android:layout_height="wrap_content"
+				android:layout_width="wrap_content"
+				android:text="Lịch sử"
+			/>
+		</LinearLayout>
+		<LinearLayout
+			android:id="@+id/rxuil1b4j7nn"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:gravity="center_horizontal"
+			android:orientation="vertical">
+			<ImageView
+				android:id="@+id/r9t4x423qnnd"
+				android:layout_width="28dp"
+				android:layout_height="28dp"
+				android:layout_marginBottom="4dp"
+				android:src="@drawable/ic_profile"
+				android:scaleType="centerCrop"
+				android:tint="#758078"
+				android:contentDescription="Cá nhân"
+			/>
+			<TextView
+				android:id="@+id/rfb2bod3mt29"
+				android:textColor="#758078"
+				android:textSize="10sp"
+				android:textStyle="bold"
+				android:layout_height="wrap_content"
+				android:layout_width="wrap_content"
+				android:text="Cá nhân"
+			/>
+		</LinearLayout>
+	</LinearLayout>
 </LinearLayout>
