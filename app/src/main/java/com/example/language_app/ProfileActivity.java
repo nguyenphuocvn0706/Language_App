@@ -26,6 +26,14 @@ public class ProfileActivity extends AppCompatActivity {
         findViewById(R.id.profile_avatar).setOnClickListener(v ->
                 startActivity(new Intent(this, AvatarActivity.class)));
         findViewById(R.id.profile_home).setOnClickListener(v -> finish());
+        findViewById(R.id.profile_cards).setOnClickListener(v ->
+                startActivity(new Intent(this, ThuVienBoThe.class)));
+        findViewById(R.id.profile_scan).setOnClickListener(v ->
+                AppDialog.message(this, "Sắp ra mắt",
+                        "Tính năng Quét ảnh đang được hoàn thiện."));
+        findViewById(R.id.profile_history).setOnClickListener(v ->
+                AppDialog.message(this, "Sắp ra mắt",
+                        "Tính năng Lịch sử đang được hoàn thiện."));
         findViewById(R.id.profile_logout).setOnClickListener(v -> {
             if (FirebaseAuth.getInstance().getCurrentUser() == null) {
                 AppDialog.message(this, "Cần đăng nhập", "Hãy đăng nhập để sử dụng trang cá nhân.");

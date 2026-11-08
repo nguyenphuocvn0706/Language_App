@@ -20,7 +20,16 @@ public class SettingsActivity extends AppCompatActivity {
         setContentView(R.layout.screen_settings);
 
         findViewById(R.id.settings_back).setOnClickListener(v -> finish());
+        findViewById(R.id.settings_home).setOnClickListener(v -> openHome());
         findViewById(R.id.settings_profile).setOnClickListener(v -> finish());
+        findViewById(R.id.settings_cards).setOnClickListener(v ->
+                startActivity(new Intent(this, ThuVienBoThe.class)));
+        findViewById(R.id.settings_scan).setOnClickListener(v ->
+                AppDialog.message(this, "Sắp ra mắt",
+                        "Tính năng Quét ảnh đang được hoàn thiện."));
+        findViewById(R.id.settings_history).setOnClickListener(v ->
+                AppDialog.message(this, "Sắp ra mắt",
+                        "Tính năng Lịch sử đang được hoàn thiện."));
         findViewById(R.id.settings_change_password).setOnClickListener(v ->
                 startActivity(new Intent(this, ChangePasswordActivity.class)));
         findViewById(R.id.settings_change_email).setOnClickListener(v ->
@@ -98,6 +107,12 @@ public class SettingsActivity extends AppCompatActivity {
                                 });
                             });
                 });
+    }
+
+    private void openHome() {
+        Intent intent = new Intent(this, HomeActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
     }
 
     private void openWelcome() {

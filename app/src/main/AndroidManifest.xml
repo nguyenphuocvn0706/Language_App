@@ -12,6 +12,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Language_App">
         <activity android:name=".HomeActivity" android:exported="false" />
+        <activity android:name=".ThuVienBoThe" android:exported="false" />
         <activity android:name=".ProfileActivity" android:exported="false" />
         <activity android:name=".AvatarActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" />
