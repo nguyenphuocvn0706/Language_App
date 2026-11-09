@@ -249,17 +249,17 @@
                 android:background="@drawable/profile_card"
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp">
-                <LinearLayout style="@style/ProfileMenuRow">
+                <LinearLayout android:id="@+id/profile_library" style="@style/ProfileMenuRow">
                     <ImageView style="@style/ProfileMenuIcon" android:src="@drawable/ic_layers" android:contentDescription="" />
                     <TextView style="@style/ProfileMenuText" android:text="Bộ thẻ của tôi" />
                     <TextView style="@style/ProfileMenuTrailing" android:text="0 bộ  ›" />
                 </LinearLayout>
-                <LinearLayout style="@style/ProfileMenuRow">
+                <LinearLayout android:id="@+id/profile_history" style="@style/ProfileMenuRow">
                     <ImageView style="@style/ProfileMenuIcon" android:src="@drawable/ic_history1" android:contentDescription="" />
                     <TextView style="@style/ProfileMenuText" android:text="Lịch sử tra cứu" />
                     <TextView style="@style/ProfileMenuTrailing" android:text="Xem tất cả  ›" />
                 </LinearLayout>
-                <LinearLayout style="@style/ProfileMenuRow">
+                <LinearLayout android:id="@+id/profile_language" style="@style/ProfileMenuRow">
                     <ImageView style="@style/ProfileMenuIcon" android:src="@drawable/ic_clouddownload" android:contentDescription="" />
                     <TextView style="@style/ProfileMenuText" android:text="Ngôn ngữ &amp; đồng bộ" />
                     <TextView style="@style/ProfileMenuTrailing" android:text="Cài đặt  ›" />
@@ -290,15 +290,15 @@
             <ImageView style="@style/ProfileNavIcon" android:src="@drawable/ic_home" android:contentDescription="" />
             <TextView style="@style/ProfileNavLabel" android:text="Trang chủ" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/profile_cards" style="@style/ProfileNavItem">
+        <LinearLayout android:id="@+id/profile_tab_library" style="@style/ProfileNavItem">
             <ImageView style="@style/ProfileNavIcon" android:src="@drawable/ic_card" android:contentDescription="" />
             <TextView style="@style/ProfileNavLabel" android:text="Thẻ từ" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/profile_scan" style="@style/ProfileNavItem">
+        <LinearLayout android:id="@+id/profile_tab_scan" style="@style/ProfileNavItem">
             <ImageView style="@style/ProfileNavIcon" android:src="@drawable/ic_quetanh" android:contentDescription="" />
             <TextView style="@style/ProfileNavLabel" android:text="Quét ảnh" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/profile_history" style="@style/ProfileNavItem">
+        <LinearLayout android:id="@+id/profile_tab_history" style="@style/ProfileNavItem">
             <ImageView style="@style/ProfileNavIcon" android:src="@drawable/ic_history" android:contentDescription="" />
             <TextView style="@style/ProfileNavLabel" android:text="Lịch sử" />
         </LinearLayout>

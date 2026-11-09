@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<style name="cr100">
-		<item name="cornerSize">100dp</item>
-	</style>
+	<!-- cr100 và cr12 được khai báo tập trung trong styles.xml để tránh trùng tài nguyên. -->
 	<style name="AvatarCircle">
 		<item name="cornerSize">50%</item>
 	</style>
-<style name="cr12">
-		<item name="cornerSize">12dp</item>
-	</style>
-<style name="cr22">
+	<style name="cr22">
 		<item name="cornerSize">22dp</item>
 	</style>
 </resources>

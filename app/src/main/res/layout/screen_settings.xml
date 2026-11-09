@@ -146,15 +146,15 @@
             <ImageView style="@style/ProfileNavIcon" android:src="@drawable/ic_home" android:contentDescription="" />
             <TextView style="@style/ProfileNavLabel" android:text="Trang chủ" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/settings_cards" style="@style/ProfileNavItem">
+        <LinearLayout android:id="@+id/settings_tab_library" style="@style/ProfileNavItem">
             <ImageView style="@style/ProfileNavIcon" android:src="@drawable/ic_card" android:contentDescription="" />
             <TextView style="@style/ProfileNavLabel" android:text="Thẻ từ" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/settings_scan" style="@style/ProfileNavItem">
+        <LinearLayout android:id="@+id/settings_tab_scan" style="@style/ProfileNavItem">
             <ImageView style="@style/ProfileNavIcon" android:src="@drawable/ic_quetanh" android:contentDescription="" />
             <TextView style="@style/ProfileNavLabel" android:text="Quét ảnh" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/settings_history" style="@style/ProfileNavItem">
+        <LinearLayout android:id="@+id/settings_tab_history" style="@style/ProfileNavItem">
             <ImageView style="@style/ProfileNavIcon" android:src="@drawable/ic_history" android:contentDescription="" />
             <TextView style="@style/ProfileNavLabel" android:text="Lịch sử" />
         </LinearLayout>

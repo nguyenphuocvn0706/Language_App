@@ -509,7 +509,7 @@
 						android:layout_marginBottom="4dp"
 						android:scaleType="centerCrop"
 						android:src="@drawable/ic_home"
-						android:tint="#347454"
+						app:tint="#347454"
 						android:contentDescription="Trang chủ" />
 
 					<TextView
@@ -537,7 +537,7 @@
 						android:layout_marginBottom="4dp"
 						android:src="@drawable/ic_card"
 						android:scaleType="centerCrop"
-						android:tint="#347454"
+						app:tint="#347454"
 						android:contentDescription="Thẻ từ"
 					/>
 					<TextView
@@ -565,7 +565,7 @@
 						android:layout_marginBottom="4dp"
 						android:src="@drawable/ic_quetanh"
 						android:scaleType="centerCrop"
-						android:tint="#347454"
+						app:tint="#347454"
 						android:contentDescription="Quét ảnh"
 					/>
 					<TextView
@@ -593,7 +593,7 @@
 						android:layout_marginBottom="4dp"
 						android:src="@drawable/ic_history"
 						android:scaleType="centerCrop"
-						android:tint="#347454"
+						app:tint="#347454"
 						android:contentDescription="Lịch sử"
 					/>
 					<TextView
@@ -620,7 +620,7 @@
 						android:layout_marginBottom="4dp"
 						android:src="@drawable/ic_profile"
 						android:scaleType="centerCrop"
-						android:tint="#347454"
+						app:tint="#347454"
 						android:contentDescription="Cá nhân"
 					/>
 					<TextView

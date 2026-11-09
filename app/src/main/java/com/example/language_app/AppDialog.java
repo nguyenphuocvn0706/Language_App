@@ -3,6 +3,7 @@ package com.example.language_app;
 import android.app.Activity;
 import android.app.Dialog;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.InputType;
 import android.view.Gravity;
@@ -13,16 +14,16 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-final class AppDialog {
-    interface PasswordAction {
+public final class AppDialog {
+    public interface PasswordAction {
         void onConfirm(String password, PasswordPrompt prompt);
     }
 
-    interface TextAction {
+    public interface TextAction {
         void onConfirm(String value, PasswordPrompt prompt);
     }
 
-    static final class PasswordPrompt {
+    public static final class PasswordPrompt {
         private final Dialog dialog;
         private final TextView confirm;
         private final TextView cancel;
@@ -53,18 +54,18 @@ final class AppDialog {
 
     private AppDialog() { }
 
-    static void message(Activity activity, String title, String message) {
+    public static void message(Activity activity, String title, String message) {
         show(activity, title, message, "Đã hiểu", null, null, false);
     }
 
-    static void show(Activity activity, String title, String message,
+    public static void show(Activity activity, String title, String message,
                      String positiveText, Runnable onPositive,
                      String negativeText, boolean destructive) {
         show(activity, title, message, positiveText, onPositive,
                 negativeText, null, destructive);
     }
 
-    static void show(Activity activity, String title, String message,
+    public static void show(Activity activity, String title, String message,
                      String positiveText, Runnable onPositive,
                      String negativeText, Runnable onNegative, boolean destructive) {
         Dialog dialog = new Dialog(activity);
@@ -89,7 +90,7 @@ final class AppDialog {
         display(activity, dialog, card);
     }
 
-    static void password(Activity activity, String title, String message,
+    public static void password(Activity activity, String title, String message,
                          String confirmText, PasswordAction action) {
         Dialog dialog = new Dialog(activity);
         LinearLayout card = card(activity, title, message);
@@ -133,7 +134,7 @@ final class AppDialog {
         display(activity, dialog, card);
     }
 
-    static void text(Activity activity, String title, String message, String initial,
+    public static void text(Activity activity, String title, String message, String initial,
                      TextAction action) {
         Dialog dialog = new Dialog(activity);
         LinearLayout card = card(activity, title, message);
@@ -179,7 +180,7 @@ final class AppDialog {
         heading.setText(title);
         heading.setTextColor(Color.rgb(35, 61, 50));
         heading.setTextSize(20);
-        heading.setTypeface(null, 1);
+        heading.setTypeface(null, Typeface.BOLD);
         card.addView(heading);
         TextView detail = new TextView(activity);
         detail.setText(message);
@@ -213,7 +214,7 @@ final class AppDialog {
         view.setText(label);
         view.setGravity(Gravity.CENTER);
         view.setTextSize(14);
-        view.setTypeface(null, 1);
+        view.setTypeface(null, Typeface.BOLD);
         view.setClickable(true);
         view.setFocusable(true);
         view.setTextColor(filled ? Color.WHITE : Color.rgb(52, 116, 84));

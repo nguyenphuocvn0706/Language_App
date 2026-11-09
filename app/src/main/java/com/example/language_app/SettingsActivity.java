@@ -5,6 +5,9 @@ import android.os.Bundle;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.language_app.screens.LichSuTraCuu;
+import com.example.language_app.screens.NhanDienVanBan;
+import com.example.language_app.screens.ThuVienBoThe;
 import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -20,35 +23,42 @@ public class SettingsActivity extends AppCompatActivity {
         setContentView(R.layout.screen_settings);
 
         findViewById(R.id.settings_back).setOnClickListener(v -> finish());
-        findViewById(R.id.settings_home).setOnClickListener(v -> openHome());
+        findViewById(R.id.settings_home).setOnClickListener(v -> openTab(HomeActivity.class));
         findViewById(R.id.settings_profile).setOnClickListener(v -> finish());
-        findViewById(R.id.settings_cards).setOnClickListener(v ->
-                startActivity(new Intent(this, ThuVienBoThe.class)));
-        findViewById(R.id.settings_scan).setOnClickListener(v ->
-                AppDialog.message(this, "Sắp ra mắt",
-                        "Tính năng Quét ảnh đang được hoàn thiện."));
-        findViewById(R.id.settings_history).setOnClickListener(v ->
-                AppDialog.message(this, "Sắp ra mắt",
-                        "Tính năng Lịch sử đang được hoàn thiện."));
         findViewById(R.id.settings_change_password).setOnClickListener(v ->
                 startActivity(new Intent(this, ChangePasswordActivity.class)));
         findViewById(R.id.settings_change_email).setOnClickListener(v ->
                 startActivity(new Intent(this, ChangeEmailActivity.class)));
         findViewById(R.id.settings_logout).setOnClickListener(v -> confirmLogout());
         findViewById(R.id.settings_delete_account).setOnClickListener(v -> confirmDeleteAccount());
+
+        // Figma: bottom navigation.
+        findViewById(R.id.settings_tab_library).setOnClickListener(v -> openTab(ThuVienBoThe.class));
+        findViewById(R.id.settings_tab_scan).setOnClickListener(v -> openTab(NhanDienVanBan.class));
+        findViewById(R.id.settings_tab_history).setOnClickListener(v -> openTab(LichSuTraCuu.class));
+    }
+
+    /** Bottom navigation behaves like the Figma prototype: replace the current tab. */
+    private void openTab(Class<?> target) {
+        Intent intent = new Intent(this, target);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
             finish();
             return;
         }
         refreshProfileHeader();
         AvatarStore.load(this, findViewById(R.id.settings_avatar));
-        FirebaseAuth.getInstance().getCurrentUser().reload()
-                .addOnSuccessListener(ignored -> refreshProfileHeader());
+        user.reload()
+                .addOnSuccessListener(ignored -> refreshProfileHeader())
+                .addOnFailureListener(ignored -> { /* giữ dữ liệu đang hiển thị nếu mất mạng */ });
     }
 
     private void refreshProfileHeader() {
@@ -107,12 +117,6 @@ public class SettingsActivity extends AppCompatActivity {
                                 });
                             });
                 });
-    }
-
-    private void openHome() {
-        Intent intent = new Intent(this, HomeActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        startActivity(intent);
     }
 
     private void openWelcome() {

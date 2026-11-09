@@ -5,6 +5,10 @@ import android.os.Bundle;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.language_app.screens.LichSuTraCuu;
+import com.example.language_app.screens.NgonNguVaDongBo;
+import com.example.language_app.screens.NhanDienVanBan;
+import com.example.language_app.screens.ThuVienBoThe;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
@@ -25,15 +29,18 @@ public class ProfileActivity extends AppCompatActivity {
         findViewById(R.id.profile_edit_name).setOnClickListener(v -> changeDisplayName());
         findViewById(R.id.profile_avatar).setOnClickListener(v ->
                 startActivity(new Intent(this, AvatarActivity.class)));
-        findViewById(R.id.profile_home).setOnClickListener(v -> finish());
-        findViewById(R.id.profile_cards).setOnClickListener(v ->
-                startActivity(new Intent(this, ThuVienBoThe.class)));
-        findViewById(R.id.profile_scan).setOnClickListener(v ->
-                AppDialog.message(this, "Sắp ra mắt",
-                        "Tính năng Quét ảnh đang được hoàn thiện."));
-        findViewById(R.id.profile_history).setOnClickListener(v ->
-                AppDialog.message(this, "Sắp ra mắt",
-                        "Tính năng Lịch sử đang được hoàn thiện."));
+        findViewById(R.id.profile_home).setOnClickListener(v -> openTab(HomeActivity.class));
+
+        // Figma: profile shortcuts.
+        findViewById(R.id.profile_library).setOnClickListener(v -> openTab(ThuVienBoThe.class));
+        findViewById(R.id.profile_history).setOnClickListener(v -> openTab(LichSuTraCuu.class));
+        findViewById(R.id.profile_language).setOnClickListener(v ->
+                startActivity(new Intent(this, NgonNguVaDongBo.class)));
+
+        // Figma: bottom navigation.
+        findViewById(R.id.profile_tab_library).setOnClickListener(v -> openTab(ThuVienBoThe.class));
+        findViewById(R.id.profile_tab_scan).setOnClickListener(v -> openTab(NhanDienVanBan.class));
+        findViewById(R.id.profile_tab_history).setOnClickListener(v -> openTab(LichSuTraCuu.class));
         findViewById(R.id.profile_logout).setOnClickListener(v -> {
             if (FirebaseAuth.getInstance().getCurrentUser() == null) {
                 AppDialog.message(this, "Cần đăng nhập", "Hãy đăng nhập để sử dụng trang cá nhân.");
@@ -53,14 +60,16 @@ public class ProfileActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
             finish();
             return;
         }
         refreshProfile();
         AvatarStore.load(this, findViewById(R.id.profile_avatar));
-        FirebaseAuth.getInstance().getCurrentUser().reload()
-                .addOnSuccessListener(ignored -> refreshProfile());
+        user.reload()
+                .addOnSuccessListener(ignored -> refreshProfile())
+                .addOnFailureListener(ignored -> { /* giữ dữ liệu đang hiển thị nếu mất mạng */ });
     }
 
     private void refreshProfile() {
@@ -74,6 +83,14 @@ public class ProfileActivity extends AppCompatActivity {
                 ? "Người học" : displayName);
         subtitle.setText(user.getEmail() == null ? "Tài khoản đã đăng nhập" : user.getEmail());
         sync.setText("Tài khoản của bạn");
+    }
+
+    /** Bottom navigation behaves like the Figma prototype: replace the current tab. */
+    private void openTab(Class<?> target) {
+        Intent intent = new Intent(this, target);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
     }
 
     private void changeDisplayName() {
