@@ -17,8 +17,6 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.firebase.auth.FirebaseAuth;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -49,16 +47,8 @@ public class ThuVienBoThe extends AppCompatActivity {
                 showComingSoon("Quét ảnh", "Tính năng Quét ảnh đang được hoàn thiện."));
         findViewById(R.id.recwu6dhemii).setOnClickListener(v ->
                 showComingSoon("Lịch sử", "Tính năng Lịch sử đang được hoàn thiện."));
-        findViewById(R.id.rxuil1b4j7nn).setOnClickListener(v -> {
-            if (FirebaseAuth.getInstance().getCurrentUser() == null) {
-                AppDialog.show(this, "Cần đăng nhập",
-                        "Hãy đăng nhập để sử dụng trang cá nhân và lưu thông tin của bạn.",
-                        "Đăng nhập", () -> startActivity(new Intent(this, LoginActivity.class)),
-                        "Để sau", false);
-            } else {
-                startActivity(new Intent(this, ProfileActivity.class));
-            }
-        });
+        findViewById(R.id.rxuil1b4j7nn).setOnClickListener(v ->
+                startActivity(new Intent(this, ProfileActivity.class)));
 
         renderDecks();
     }

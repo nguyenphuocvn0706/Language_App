@@ -20,7 +20,9 @@ final class AvatarStore {
 
     private static String accountKey() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        return user == null ? null : "avatar_" + user.getUid();
+        // Guests keep a local profile under a fixed key so the profile screen
+        // works without an account (and does not collide with any real uid).
+        return user == null ? "avatar_guest" : "avatar_" + user.getUid();
     }
 
     static boolean load(Context context, ImageView imageView) {
@@ -53,7 +55,6 @@ final class AvatarStore {
 
     static void save(Context context, Bitmap bitmap) throws IOException {
         String key = accountKey();
-        if (key == null) throw new IOException("Cần đăng nhập để lưu ảnh đại diện");
         String safeName = key.replaceAll("[^a-zA-Z0-9_-]", "_");
         File file = new File(context.getFilesDir(), safeName + ".png");
         try (FileOutputStream output = new FileOutputStream(file)) {

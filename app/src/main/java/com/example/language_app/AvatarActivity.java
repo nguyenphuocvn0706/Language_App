@@ -16,7 +16,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.io.IOException;
-import com.google.firebase.auth.FirebaseAuth;
 
 public class AvatarActivity extends AppCompatActivity {
     private final ActivityResultLauncher<PickVisualMediaRequest> photoPicker =
@@ -30,11 +29,6 @@ public class AvatarActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
-            startActivity(new Intent(this, LoginActivity.class));
-            finish();
-            return;
-        }
         setContentView(R.layout.screen_avatar);
 
         cropView = findViewById(R.id.avatar_crop_view);
