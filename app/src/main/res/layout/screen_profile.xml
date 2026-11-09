@@ -259,7 +259,9 @@
                     <TextView style="@style/ProfileMenuText" android:text="Lịch sử tra cứu" />
                     <TextView style="@style/ProfileMenuTrailing" android:text="Xem tất cả  ›" />
                 </LinearLayout>
-                <LinearLayout style="@style/ProfileMenuRow">
+                <LinearLayout style="@style/ProfileMenuRow"
+                    android:id="@+id/languageandsync_clickable"
+                    android:clickable="true">
                     <ImageView style="@style/ProfileMenuIcon" android:src="@drawable/ic_clouddownload" android:contentDescription="" />
                     <TextView style="@style/ProfileMenuText" android:text="Ngôn ngữ &amp; đồng bộ" />
                     <TextView style="@style/ProfileMenuTrailing" android:text="Cài đặt  ›" />

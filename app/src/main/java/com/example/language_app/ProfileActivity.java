@@ -3,7 +3,9 @@ package com.example.language_app;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -49,6 +51,15 @@ public class ProfileActivity extends AppCompatActivity {
                 AppDialog.message(this, "Sắp ra mắt",
                         "Tính năng Lịch sử đang được hoàn thiện."));
         findViewById(R.id.profile_logout).setOnClickListener(v -> onAccountRow());
+        LinearLayout myLayout = findViewById(R.id.languageandsync_clickable);
+        myLayout.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // Create an intent to navigate to the target activity
+                Intent intent = new Intent(ProfileActivity.this, LanguageAndSyncActivity.class);
+                startActivity(intent);
+            }
+        });
     }
 
     @Override
