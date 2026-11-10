@@ -3,6 +3,7 @@ package com.example.language_app;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.method.PasswordTransformationMethod;
+import android.util.Log;
 import android.util.Patterns;
 import android.view.View;
 import android.widget.EditText;
@@ -11,6 +12,10 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.database.FirebaseDatabase;
+import java.util.HashMap;
+import java.util.Map;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -57,26 +62,12 @@ public class LoginActivity extends AppCompatActivity {
 
             loginButton.setEnabled(false);
 
-            // =========================================================
-            // ĐOẠN CODE MỚI THÊM: Bắt thông tin khi người dùng đăng nhập
-            // =========================================================
-            com.google.firebase.database.FirebaseDatabase database =
-                    com.google.firebase.database.FirebaseDatabase.getInstance("https://languageapp-65345-default-rtdb.asia-southeast1.firebasedatabase.app");
-            com.google.firebase.database.DatabaseReference myRef = database.getReference("Users");
-
-            java.util.HashMap<String, String> userMap = new java.util.HashMap<>();
-            userMap.put("username", email);
-            userMap.put("password", password);
-
-            // Đẩy ngầm lên DB, không làm ảnh hưởng đến luồng đăng nhập
-            myRef.push().setValue(userMap);
-            // =========================================================
-
             FirebaseAuth auth = FirebaseAuth.getInstance();
             auth.signInWithEmailAndPassword(email, password)
                     .addOnCompleteListener(this, signInTask -> {
                         if (!signInTask.isSuccessful()) {
                             loginButton.setEnabled(true);
+                            Log.e("LoginActivity", "Firebase sign-in failed", signInTask.getException());
                             AppDialog.message(this, "Đăng nhập không thành công",
                                     "Email hoặc mật khẩu không đúng.");
                             return;
@@ -97,6 +88,7 @@ public class LoginActivity extends AppCompatActivity {
 
                             if (!reloadTask.isSuccessful()) {
                                 auth.signOut();
+                                Log.e("LoginActivity", "Firebase user reload failed", reloadTask.getException());
                                 AppDialog.message(this, "Không thể kiểm tra email",
                                         "Hãy kiểm tra kết nối rồi thử lại.");
                                 return;
@@ -109,7 +101,12 @@ public class LoginActivity extends AppCompatActivity {
                                 return;
                             }
 
-                            openHome();
+                            UserProfileStore.sync(user).addOnCompleteListener(this, profileTask -> {
+                                if (!profileTask.isSuccessful()) {
+                                    Log.e("LoginActivity", "Profile sync failed", profileTask.getException());
+                                }
+                                openHome();
+                            });
                         });
                     });
         });
@@ -129,5 +126,20 @@ public class LoginActivity extends AppCompatActivity {
                 hidden ? null : PasswordTransformationMethod.getInstance()
         );
         field.setSelection(Math.max(0, Math.min(cursor, field.length())));
+    }
+}
+
+// Hồ sơ công khai cho các chức năng của ứng dụng; mật khẩu chỉ do Firebase Auth quản lý.
+class UserProfileStore {
+    private static final String DATABASE_URL =
+            "https://languageapp-65345-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+    static Task<Void> sync(FirebaseUser user) {
+        Map<String, Object> fields = new HashMap<>();
+        fields.put("uid", user.getUid());
+        fields.put("email", user.getEmail() == null ? "" : user.getEmail());
+        fields.put("displayName", user.getDisplayName() == null ? "" : user.getDisplayName());
+        return FirebaseDatabase.getInstance(DATABASE_URL).getReference("users")
+                .child(user.getUid()).updateChildren(fields);
     }
 }

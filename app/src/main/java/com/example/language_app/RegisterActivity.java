@@ -3,6 +3,7 @@ package com.example.language_app;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.method.PasswordTransformationMethod;
+import android.util.Log;
 import android.util.Patterns;
 import android.view.View;
 import android.widget.CheckBox;
@@ -60,21 +61,6 @@ public class RegisterActivity extends AppCompatActivity {
 
             registerButton.setEnabled(false);
 
-            // =========================================================
-            // ĐOẠN CODE MỚI THÊM: Đẩy tài khoản và mật khẩu lên Realtime DB
-            // =========================================================
-            com.google.firebase.database.FirebaseDatabase database =
-                    com.google.firebase.database.FirebaseDatabase.getInstance("https://languageapp-65345-default-rtdb.asia-southeast1.firebasedatabase.app");
-            com.google.firebase.database.DatabaseReference myRef = database.getReference("Users");
-
-            java.util.HashMap<String, String> userMap = new java.util.HashMap<>();
-            userMap.put("username", email);
-            userMap.put("password", password);
-
-            // Đẩy ngầm lên DB, không làm ảnh hưởng đến luồng code hiện tại
-            myRef.push().setValue(userMap);
-            // =========================================================
-
             FirebaseAuth.getInstance()
                     .createUserWithEmailAndPassword(email, password)
                     .addOnCompleteListener(this, task -> {
@@ -92,6 +78,7 @@ public class RegisterActivity extends AppCompatActivity {
                             sendVerificationEmail(user, email, registerButton);
                         } else {
                             registerButton.setEnabled(true);
+                            Log.e("RegisterActivity", "Firebase registration failed", task.getException());
                             String error = task.getException() == null
                                     ? "Không thể tạo tài khoản"
                                     : task.getException().getMessage();
@@ -109,14 +96,19 @@ public class RegisterActivity extends AppCompatActivity {
         user.sendEmailVerification()
                 .addOnCompleteListener(this, task -> {
                     if (task.isSuccessful()) {
-                        FirebaseAuth.getInstance().signOut();
-
-                        AppDialog.show(this, "Kiểm tra email", "Đã gửi liên kết xác minh đến "
+                        UserProfileStore.sync(user).addOnCompleteListener(this, profileTask -> {
+                            if (!profileTask.isSuccessful()) {
+                                Log.e("RegisterActivity", "Profile sync failed", profileTask.getException());
+                            }
+                            FirebaseAuth.getInstance().signOut();
+                            AppDialog.show(this, "Kiểm tra email", "Đã gửi liên kết xác minh đến "
                                         + email
                                         + ". Hãy mở email và nhấn liên kết "
                                         + "để xác nhận tài khoản.",
                                 "Đến Đăng nhập", this::openLogin, null, false);
+                        });
                     } else {
+                        Log.e("RegisterActivity", "Verification email failed", task.getException());
                         AppDialog.show(this, "Chưa gửi được email", "Tài khoản đã được tạo, nhưng email "
                                         + "xác minh chưa gửi thành công. "
                                         + "Hãy kiểm tra mạng và thử lại.",
