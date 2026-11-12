@@ -37,7 +37,7 @@ class NhanDienVanBan : BaseActivity() {
         val cameraScene = findViewById<ImageView>(R.id.r8c6v9tqkki7)
         ImageLoaderUtil.loadImage(
             this,
-            "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/rrzea7zk_expires_30_days.png",
+            R.drawable.figma_rrzea7zk,
             cameraScene
         )
     }

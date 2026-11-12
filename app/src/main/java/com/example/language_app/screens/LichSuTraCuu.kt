@@ -44,17 +44,17 @@ class LichSuTraCuu : BaseActivity() {
      */
     private fun loadAllImages() {
         val imageConfigs = listOf(
-            R.id.r2pmsed8nnpb to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/pacd6qx8_expires_30_days.png",
-            R.id.rje3z8powgb to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/cxv2ejsy_expires_30_days.png",
-            R.id.ra91c2ur1nrg to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/w14gufx6_expires_30_days.png",
-            R.id.r0qe5npsgj50g to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/qlkd11th_expires_30_days.png",
-            R.id.r291fqgx0afr to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/w53t2jes_expires_30_days.png",
-            R.id.rygahzui9lo to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/m9eu7m7y_expires_30_days.png",
-            R.id.roszpuin5q to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/gr3ely1r_expires_30_days.png",
-            R.id.rxweuaukid9m to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/7rn7ckp6_expires_30_days.png",
-            R.id.rtdprukiogt to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/9qmtxkcb_expires_30_days.png",
-            R.id.ren69arw4374 to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/vym52mmn_expires_30_days.png",
-            R.id.rs2wlrizcwam to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/8f3un6vr_expires_30_days.png"
+            R.id.r2pmsed8nnpb to R.drawable.figma_pacd6qx8,
+            R.id.rje3z8powgb to R.drawable.figma_cxv2ejsy,
+            R.id.ra91c2ur1nrg to R.drawable.figma_w14gufx6,
+            R.id.r0qe5npsgj50g to R.drawable.figma_qlkd11th,
+            R.id.r291fqgx0afr to R.drawable.figma_w53t2jes,
+            R.id.rygahzui9lo to R.drawable.figma_m9eu7m7y,
+            R.id.roszpuin5q to R.drawable.figma_gr3ely1r,
+            R.id.rxweuaukid9m to R.drawable.figma_7rn7ckp6,
+            R.id.rtdprukiogt to R.drawable.figma_9qmtxkcb,
+            R.id.ren69arw4374 to R.drawable.figma_vym52mmn,
+            R.id.rs2wlrizcwam to R.drawable.figma_8f3un6vr
         )
 
         for ((imageViewId, imageUrl) in imageConfigs) {

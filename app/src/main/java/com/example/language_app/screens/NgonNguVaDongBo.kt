@@ -36,18 +36,18 @@ class NgonNguVaDongBo : BaseActivity() {
      */
     private fun loadAllImages() {
         val imageConfigs = listOf(
-            R.id.r6ogup1mw80x to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/fss83phw_expires_30_days.png",
-            R.id.rwj071vqjbw to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/sm7l7q4g_expires_30_days.png",
-            R.id.rjdd3bimdgj to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/qr5281p1_expires_30_days.png",
-            R.id.rxtbkkzk6y2 to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/nv6o1nkt_expires_30_days.png",
-            R.id.rxmbnb4b3fm8 to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/c0k4o6n8_expires_30_days.png",
-            R.id.rf723yf976zp to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/zyptfmde_expires_30_days.png",
-            R.id.rsc39119dmy to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/w00ni51n_expires_30_days.png",
-            R.id.rczu2tlr3z08 to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/2d1tkwgo_expires_30_days.png",
-            R.id.r3jkrptm2ed4 to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/xi3p9gis_expires_30_days.png",
-            R.id.riq86qn09ic to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/ddiinvdl_expires_30_days.png",
-            R.id.rk7pd0524amh to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/7iollvib_expires_30_days.png",
-            R.id.r7gig3zxqcoc to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/eul3rbld_expires_30_days.png"
+            R.id.r6ogup1mw80x to R.drawable.figma_fss83phw,
+            R.id.rwj071vqjbw to R.drawable.figma_sm7l7q4g,
+            R.id.rjdd3bimdgj to R.drawable.figma_qr5281p1,
+            R.id.rxtbkkzk6y2 to R.drawable.figma_nv6o1nkt,
+            R.id.rxmbnb4b3fm8 to R.drawable.figma_c0k4o6n8,
+            R.id.rf723yf976zp to R.drawable.figma_zyptfmde,
+            R.id.rsc39119dmy to R.drawable.figma_w00ni51n,
+            R.id.rczu2tlr3z08 to R.drawable.figma_2d1tkwgo,
+            R.id.r3jkrptm2ed4 to R.drawable.figma_xi3p9gis,
+            R.id.riq86qn09ic to R.drawable.figma_ddiinvdl,
+            R.id.rk7pd0524amh to R.drawable.figma_7iollvib,
+            R.id.r7gig3zxqcoc to R.drawable.figma_eul3rbld
         )
 
         for ((imageViewId, imageUrl) in imageConfigs) {

@@ -37,14 +37,14 @@ class ChiTietTuVung : BaseActivity() {
      */
     private fun loadAllImages() {
         val imageConfigs = listOf(
-            R.id.rt2migmiedv to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/kntgd6zh_expires_30_days.png",
-            R.id.ri5hixk2jl3i to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/fplwfsal_expires_30_days.png",
-            R.id.rd4sbei838pk to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/78gkwtqp_expires_30_days.png",
-            R.id.r1v4xw62nlfx to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/jzgmkzef_expires_30_days.png",
-            R.id.r9eh44y396su to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/dyvmpism_expires_30_days.png",
-            R.id.rbnp6yj9stae to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/l1l5qfxo_expires_30_days.png",
-            R.id.rrqffe5fcz6o to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/uhnr73df_expires_30_days.png",
-            R.id.rsavx945y5y to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/3trvy6rx_expires_30_days.png"
+            R.id.rt2migmiedv to R.drawable.figma_kntgd6zh,
+            R.id.ri5hixk2jl3i to R.drawable.figma_fplwfsal,
+            R.id.rd4sbei838pk to R.drawable.figma_78gkwtqp,
+            R.id.r1v4xw62nlfx to R.drawable.figma_jzgmkzef,
+            R.id.r9eh44y396su to R.drawable.figma_dyvmpism,
+            R.id.rbnp6yj9stae to R.drawable.figma_l1l5qfxo,
+            R.id.rrqffe5fcz6o to R.drawable.figma_uhnr73df,
+            R.id.rsavx945y5y to R.drawable.figma_3trvy6rx
         )
 
         for ((imageViewId, imageUrl) in imageConfigs) {

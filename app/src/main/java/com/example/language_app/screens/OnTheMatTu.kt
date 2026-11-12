@@ -35,13 +35,13 @@ class OnTheMatTu : BaseActivity() {
      */
     private fun loadAllImages() {
         val imageConfigs = listOf(
-            R.id.r65k4koeayab to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/vw11pb6j_expires_30_days.png",
-            R.id.rled6vjydzw8 to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/zxc4rrmg_expires_30_days.png",
-            R.id.r5uzbubwet4p to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/8lrqwwl0_expires_30_days.png",
-            R.id.rofhchvrk8e9 to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/65eyy3jr_expires_30_days.png",
-            R.id.r15jqpds5guu to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/eihmdgd3_expires_30_days.png",
-            R.id.rwcxb0ybph7m to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/vrcv8d0d_expires_30_days.png",
-            R.id.rgxkf8jkpj4n to "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/WxkFv6e3MU/bpj7pz1k_expires_30_days.png"
+            R.id.r65k4koeayab to R.drawable.figma_vw11pb6j,
+            R.id.rled6vjydzw8 to R.drawable.figma_zxc4rrmg,
+            R.id.r5uzbubwet4p to R.drawable.figma_8lrqwwl0,
+            R.id.rofhchvrk8e9 to R.drawable.figma_65eyy3jr,
+            R.id.r15jqpds5guu to R.drawable.figma_eihmdgd3,
+            R.id.rwcxb0ybph7m to R.drawable.figma_vrcv8d0d,
+            R.id.rgxkf8jkpj4n to R.drawable.figma_bpj7pz1k
         )
 
         for ((imageViewId, imageUrl) in imageConfigs) {

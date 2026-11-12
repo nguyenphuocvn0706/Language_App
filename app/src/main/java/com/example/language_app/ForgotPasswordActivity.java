@@ -5,68 +5,41 @@ import android.os.Bundle;
 import android.util.Patterns;
 import android.view.View;
 import android.widget.EditText;
-
 import androidx.appcompat.app.AppCompatActivity;
-
-import com.google.firebase.auth.FirebaseAuth;
+import org.json.JSONObject;
 
 public class ForgotPasswordActivity extends AppCompatActivity {
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.screen_forgot_password);
-
         EditText emailInput = findViewById(R.id.forgot_email);
         View sendButton = findViewById(R.id.rr7wkd1yatuo);
-        boolean fromChangePassword = getIntent().getBooleanExtra("from_change_password", false);
-        if (fromChangePassword) {
-            emailInput.setText(getIntent().getStringExtra("account_email"));
-            emailInput.setEnabled(false);
-        }
+        String accountEmail = getIntent().getStringExtra("account_email");
+        if (accountEmail != null) emailInput.setText(accountEmail);
 
-        // Nút quay lại Đăng nhập.
-        findViewById(R.id.rye4h78q2bro)
-                .setOnClickListener(v -> finish());
-        findViewById(R.id.r1bpmujyuive)
-                .setOnClickListener(v -> finish());
-
+        findViewById(R.id.rye4h78q2bro).setOnClickListener(v -> finish());
+        findViewById(R.id.r1bpmujyuive).setOnClickListener(v -> finish());
         sendButton.setOnClickListener(v -> {
             String email = emailInput.getText().toString().trim();
-
             if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
                 emailInput.setError("Vui lòng nhập email hợp lệ");
                 return;
             }
-
             sendButton.setEnabled(false);
-
-            FirebaseAuth.getInstance()
-                    .sendPasswordResetEmail(email)
-                    .addOnCompleteListener(this, task -> {
-                        sendButton.setEnabled(true);
-
-                        if (task.isSuccessful()) {
-                            if (fromChangePassword) {
-                                FirebaseAuth.getInstance().signOut();
-                            }
-                            AppDialog.show(this, "Kiểm tra email",
-                                    "Chúng tôi đã gửi liên kết đặt lại mật khẩu đến email của bạn. Vui lòng kiểm tra hòm thư (bao gồm cả thư rác/Spam).",
-                                    "Về Đăng nhập", () -> {
-                                        if (fromChangePassword) {
-                                            Intent intent = new Intent(this, LoginActivity.class);
-                                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                                                    | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                                            startActivity(intent);
-                                        } else {
-                                            finish();
-                                        }
-                                    }, null, false);
-                        } else {
-                            AppDialog.message(this, "Không gửi được email",
-                                    "Hãy kiểm tra kết nối mạng rồi thử lại.");
-                        }
-                    });
+            JSONObject request = new JSONObject();
+            try { request.put("email", email); } catch (Exception ignored) { }
+            AuthApi.post(this, "/api/auth/forgot-password", request, (status, body) -> {
+                sendButton.setEnabled(true);
+                if (status == 200) {
+                    Intent intent = new Intent(this, ResetPasswordActivity.class);
+                    intent.putExtra("email", email);
+                    startActivity(intent);
+                } else {
+                    AppDialog.message(this, "Không gửi được mã",
+                            body.optString("error", "Hãy thử lại."));
+                }
+            });
         });
     }
 }

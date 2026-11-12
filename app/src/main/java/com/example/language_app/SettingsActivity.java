@@ -8,15 +8,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.language_app.screens.LichSuTraCuu;
 import com.example.language_app.screens.NhanDienVanBan;
 import com.example.language_app.screens.ThuVienBoThe;
-import com.google.firebase.auth.EmailAuthProvider;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
+import org.json.JSONObject;
 
 public class SettingsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+        if (getSharedPreferences("auth", MODE_PRIVATE).getString("token", "").isEmpty()) {
             finish();
             return;
         }
@@ -49,72 +47,65 @@ public class SettingsActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        if (user == null) {
+        if (getSharedPreferences("auth", MODE_PRIVATE).getString("token", "").isEmpty()) {
             finish();
             return;
         }
         refreshProfileHeader();
         AvatarStore.load(this, findViewById(R.id.settings_avatar));
-        user.reload()
-                .addOnSuccessListener(ignored -> refreshProfileHeader())
-                .addOnFailureListener(ignored -> { /* giữ dữ liệu đang hiển thị nếu mất mạng */ });
     }
 
     private void refreshProfileHeader() {
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         TextView name = findViewById(R.id.settings_name);
         TextView subtitle = findViewById(R.id.settings_subtitle);
-        if (user == null) return;
-        String displayName = user.getDisplayName();
-        name.setText(displayName == null || displayName.trim().isEmpty()
-                ? "Người học" : displayName);
-        subtitle.setText(user.getEmail() == null ? "Tài khoản đã đăng nhập" : user.getEmail());
+        name.setText(getSharedPreferences("auth", MODE_PRIVATE)
+                .getString("display_name", "Người học"));
+        subtitle.setText(getSharedPreferences("auth", MODE_PRIVATE).getString("email", ""));
+        AuthApi.authenticated(this, "GET", "/api/profile", null, (status, body) -> {
+            if (status == 200 && body.optJSONObject("user") != null) {
+                JSONObject user = body.optJSONObject("user");
+                name.setText(user.optString("display_name", "Người học"));
+                subtitle.setText(user.optString("email", ""));
+                getSharedPreferences("auth", MODE_PRIVATE).edit()
+                        .putString("display_name", user.optString("display_name", "Người học"))
+                        .putString("email", user.optString("email", ""))
+                        .apply();
+            }
+        });
     }
 
     private void confirmLogout() {
         AppDialog.show(this, "Đăng xuất?",
                 "Bạn sẽ cần đăng nhập lại để sử dụng trang cá nhân.",
                 "Đăng xuất", () -> {
-                    FirebaseAuth.getInstance().signOut();
+                    getSharedPreferences("auth", MODE_PRIVATE).edit().clear().apply();
                     openWelcome();
                 }, "Hủy", false);
     }
 
     private void confirmDeleteAccount() {
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        if (user == null) return;
-        String email = user.getEmail();
-        if (email == null || email.isEmpty()) {
-            AppDialog.message(this, "Không thể xóa tài khoản",
-                    "Tài khoản này không có email để xác minh.");
-            return;
-        }
-
         AppDialog.password(this, "Xóa tài khoản vĩnh viễn?",
-                "Tài khoản sẽ bị xóa khỏi Firebase và không thể hoàn tác. Nhập mật khẩu để xác nhận.",
+                "Tài khoản sẽ bị xóa và không thể hoàn tác. Nhập mật khẩu để xác nhận.",
                 "Xóa tài khoản", (password, prompt) -> {
                     prompt.setBusy(true);
-                    user.reauthenticate(EmailAuthProvider.getCredential(email, password))
-                            .addOnCompleteListener(this, authTask -> {
-                                if (!authTask.isSuccessful()) {
-                                    prompt.setBusy(false);
-                                    prompt.showError("Mật khẩu không đúng hoặc phiên đăng nhập đã hết hạn.");
-                                    return;
+                    JSONObject request = new JSONObject();
+                    try { request.put("currentPassword", password); }
+                    catch (Exception ignored) { }
+                    AuthApi.authenticated(this, "DELETE", "/api/profile", request,
+                            (status, body) -> {
+                                prompt.setBusy(false);
+                                if (status == 200) {
+                                    String userId = getSharedPreferences("auth", MODE_PRIVATE)
+                                            .getString("user_id", "");
+                                    AvatarStore.deleteForUser(this, "backend_" + userId);
+                                    getSharedPreferences("auth", MODE_PRIVATE).edit().clear().apply();
+                                    prompt.dismiss();
+                                    AppDialog.show(this, "Đã xóa tài khoản",
+                                            "Tài khoản của bạn đã được xóa.",
+                                            "Tiếp tục", this::openWelcome, null, false);
+                                } else {
+                                    prompt.showError(body.optString("error", "Không xóa được tài khoản."));
                                 }
-                                user.delete().addOnCompleteListener(this, deleteTask -> {
-                                    prompt.setBusy(false);
-                                    if (deleteTask.isSuccessful()) {
-                                        AvatarStore.deleteForUser(this, user.getUid());
-                                        FirebaseAuth.getInstance().signOut();
-                                        prompt.dismiss();
-                                        AppDialog.show(this, "Đã xóa tài khoản",
-                                                "Tài khoản của bạn đã được xóa. Bạn sẽ trở về màn hình chào mừng.",
-                                                "Tiếp tục", this::openWelcome, null, false);
-                                    } else {
-                                        prompt.showError("Không xóa được tài khoản. Hãy thử lại.");
-                                    }
-                                });
                             });
                 });
     }

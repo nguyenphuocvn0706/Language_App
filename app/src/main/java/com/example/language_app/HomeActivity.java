@@ -9,7 +9,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.language_app.screens.LichSuTraCuu;
 import com.example.language_app.screens.NhanDienVanBan;
 import com.example.language_app.screens.ThuVienBoThe;
-import com.google.firebase.auth.FirebaseAuth;
 
 import java.io.File;
 
@@ -20,7 +19,7 @@ public class HomeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.screen_home);
 
-        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+        if (getSharedPreferences("auth", MODE_PRIVATE).getString("token", "").isEmpty()) {
             getSharedPreferences("profile_settings", MODE_PRIVATE).edit()
                     .remove("guest_display_name")
                     .remove("avatar_guest")
@@ -66,7 +65,11 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void openProfile() {
-        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+        if (!getSharedPreferences("auth", MODE_PRIVATE).getString("token", "").isEmpty()) {
+            startActivity(new Intent(this, ProfileActivity.class));
+            return;
+        }
+        if (getSharedPreferences("auth", MODE_PRIVATE).getString("token", "").isEmpty()) {
             AppDialog.show(this, "Cần đăng nhập",
                     "Hãy đăng nhập để sử dụng trang cá nhân và lưu thông tin của bạn.",
                     "Đăng nhập", () -> startActivity(new Intent(this, LoginActivity.class)),

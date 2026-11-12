@@ -3,7 +3,6 @@ package com.example.language_app;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.method.PasswordTransformationMethod;
-import android.util.Log;
 import android.util.Patterns;
 import android.view.View;
 import android.widget.CheckBox;
@@ -11,8 +10,7 @@ import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
+import org.json.JSONObject;
 
 public class RegisterActivity extends AppCompatActivity {
 
@@ -24,6 +22,7 @@ public class RegisterActivity extends AppCompatActivity {
         findViewById(R.id.r2eubijus004).setOnClickListener(v -> finish());
         findViewById(R.id.r36gsr06vn5l).setOnClickListener(v -> openLogin());
 
+        EditText nameInput = findViewById(R.id.register_name);
         EditText emailInput = findViewById(R.id.register_email);
         EditText passwordInput = findViewById(R.id.register_password);
         EditText confirmInput = findViewById(R.id.register_confirm_password);
@@ -38,11 +37,16 @@ public class RegisterActivity extends AppCompatActivity {
 
         registerButton.setOnClickListener(v -> {
             String email = emailInput.getText().toString().trim();
+            String displayName = nameInput.getText().toString().trim();
             String password = passwordInput.getText().toString();
             String confirm = confirmInput.getText().toString();
 
             if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
                 emailInput.setError("Email không hợp lệ");
+                return;
+            }
+            if (displayName.isEmpty() || displayName.length() > 100) {
+                nameInput.setError("Tên hiển thị phải có từ 1 đến 100 ký tự");
                 return;
             }
             if (password.length() < 8) {
@@ -60,65 +64,25 @@ public class RegisterActivity extends AppCompatActivity {
             }
 
             registerButton.setEnabled(false);
-
-            FirebaseAuth.getInstance()
-                    .createUserWithEmailAndPassword(email, password)
-                    .addOnCompleteListener(this, task -> {
-                        if (task.isSuccessful()) {
-                            FirebaseUser user =
-                                    FirebaseAuth.getInstance().getCurrentUser();
-
-                            if (user == null) {
-                                registerButton.setEnabled(true);
-                                AppDialog.message(this, "Không thể hoàn tất đăng ký",
-                                        "Không lấy được tài khoản vừa tạo. Hãy thử lại.");
-                                return;
-                            }
-
-                            sendVerificationEmail(user, email, registerButton);
-                        } else {
-                            registerButton.setEnabled(true);
-                            Log.e("RegisterActivity", "Firebase registration failed", task.getException());
-                            String error = task.getException() == null
-                                    ? "Không thể tạo tài khoản"
-                                    : task.getException().getMessage();
-                            AppDialog.message(this, "Không thể tạo tài khoản", error);
-                        }
-                    });
+            JSONObject request = new JSONObject();
+            try {
+                request.put("email", email);
+                request.put("password", password);
+                request.put("displayName", displayName);
+            } catch (Exception ignored) { }
+            AuthApi.post(this, "/api/auth/register", request, (status, body) -> {
+                registerButton.setEnabled(true);
+                if (status == 201) {
+                    Intent intent = new Intent(this, VerifyEmailActivity.class);
+                    intent.putExtra("email", email);
+                    startActivity(intent);
+                    finish();
+                } else {
+                    AppDialog.message(this, "Không thể tạo tài khoản",
+                            body.optString("error", "Hãy thử lại."));
+                }
+            });
         });
-    }
-
-    private void sendVerificationEmail(
-            FirebaseUser user, String email, View registerButton) {
-
-        registerButton.setEnabled(false);
-
-        user.sendEmailVerification()
-                .addOnCompleteListener(this, task -> {
-                    if (task.isSuccessful()) {
-                        UserProfileStore.sync(user).addOnCompleteListener(this, profileTask -> {
-                            if (!profileTask.isSuccessful()) {
-                                Log.e("RegisterActivity", "Profile sync failed", profileTask.getException());
-                            }
-                            FirebaseAuth.getInstance().signOut();
-                            AppDialog.show(this, "Kiểm tra email", "Đã gửi liên kết xác minh đến "
-                                        + email
-                                        + ". Hãy mở email và nhấn liên kết "
-                                        + "để xác nhận tài khoản.",
-                                "Đến Đăng nhập", this::openLogin, null, false);
-                        });
-                    } else {
-                        Log.e("RegisterActivity", "Verification email failed", task.getException());
-                        AppDialog.show(this, "Chưa gửi được email", "Tài khoản đã được tạo, nhưng email "
-                                        + "xác minh chưa gửi thành công. "
-                                        + "Hãy kiểm tra mạng và thử lại.",
-                                "Thử lại", () -> sendVerificationEmail(user, email, registerButton),
-                                "Để sau", () -> {
-                                    FirebaseAuth.getInstance().signOut();
-                                    openLogin();
-                                }, false);
-                    }
-                });
     }
 
     private void openLogin() {

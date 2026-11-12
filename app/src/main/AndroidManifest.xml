@@ -17,9 +17,12 @@
         <activity android:name=".SettingsActivity" android:exported="false" />
         <activity android:name=".ChangePasswordActivity" android:exported="false" />
         <activity android:name=".ChangeEmailActivity" android:exported="false" />
+        <activity android:name=".VerifyChangeEmailActivity" android:exported="false" />
         <activity android:name=".LoginActivity" android:exported="false" />
         <activity android:name=".RegisterActivity" android:exported="false" />
+        <activity android:name=".VerifyEmailActivity" android:exported="false" />
         <activity android:name=".ForgotPasswordActivity" android:exported="false" />
+        <activity android:name=".ResetPasswordActivity" android:exported="false" />
 
         <!-- Các màn hình học tập (Kotlin) -->
         <activity android:name=".screens.ChiTietTuVung" android:exported="false" />

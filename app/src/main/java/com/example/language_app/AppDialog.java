@@ -11,6 +11,8 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -94,17 +96,27 @@ public final class AppDialog {
                          String confirmText, PasswordAction action) {
         Dialog dialog = new Dialog(activity);
         LinearLayout card = card(activity, title, message);
+        FrameLayout passwordField = new FrameLayout(activity);
+        passwordField.setBackground(shape(activity, Color.WHITE, 12, Color.rgb(227, 231, 221)));
         EditText input = new EditText(activity);
         input.setHint("Mật khẩu hiện tại");
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         input.setSingleLine(true);
         input.setTextColor(Color.rgb(35, 61, 50));
         input.setTextSize(15);
-        input.setPadding(dp(activity, 14), 0, dp(activity, 14), 0);
-        input.setBackground(shape(activity, Color.WHITE, 12, Color.rgb(227, 231, 221)));
+        input.setPadding(dp(activity, 14), 0, dp(activity, 54), 0);
+        input.setBackgroundColor(Color.TRANSPARENT);
+        passwordField.addView(input, new FrameLayout.LayoutParams(-1, -1));
+        ImageView eye = new ImageView(activity);
+        eye.setImageResource(R.drawable.ic_password_visibility);
+        eye.setPadding(dp(activity, 14), dp(activity, 14), dp(activity, 14), dp(activity, 14));
+        FrameLayout.LayoutParams eyeParams = new FrameLayout.LayoutParams(
+                dp(activity, 48), -1, Gravity.END);
+        passwordField.addView(eye, eyeParams);
+        PasswordVisibility.bind(input, eye);
         LinearLayout.LayoutParams inputParams = new LinearLayout.LayoutParams(-1, dp(activity, 54));
         inputParams.topMargin = dp(activity, 22);
-        card.addView(input, inputParams);
+        card.addView(passwordField, inputParams);
 
         TextView error = new TextView(activity);
         error.setTextColor(Color.rgb(185, 75, 75));
