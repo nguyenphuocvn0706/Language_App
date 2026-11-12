@@ -287,23 +287,23 @@
         android:orientation="horizontal"
         android:paddingHorizontal="12dp">
         <LinearLayout android:id="@+id/profile_home" style="@style/ProfileNavItem">
-            <ImageView style="@style/ProfileNavIcon" android:src="@drawable/ic_home" android:contentDescription="" />
+            <ImageView style="@style/ProfileNavIcon" android:tint="#758078" android:src="@drawable/ic_home" android:contentDescription="" />
             <TextView style="@style/ProfileNavLabel" android:text="Trang chủ" />
         </LinearLayout>
         <LinearLayout android:id="@+id/profile_tab_library" style="@style/ProfileNavItem">
-            <ImageView style="@style/ProfileNavIcon" android:src="@drawable/ic_card" android:contentDescription="" />
+            <ImageView style="@style/ProfileNavIcon" android:tint="#758078" android:src="@drawable/ic_card" android:contentDescription="" />
             <TextView style="@style/ProfileNavLabel" android:text="Thẻ từ" />
         </LinearLayout>
         <LinearLayout android:id="@+id/profile_tab_scan" style="@style/ProfileNavItem">
-            <ImageView style="@style/ProfileNavIcon" android:src="@drawable/ic_quetanh" android:contentDescription="" />
+            <ImageView style="@style/ProfileNavIcon" android:tint="#758078" android:src="@drawable/ic_scan_line" android:contentDescription="" />
             <TextView style="@style/ProfileNavLabel" android:text="Quét ảnh" />
         </LinearLayout>
         <LinearLayout android:id="@+id/profile_tab_history" style="@style/ProfileNavItem">
-            <ImageView style="@style/ProfileNavIcon" android:src="@drawable/ic_history" android:contentDescription="" />
+            <ImageView style="@style/ProfileNavIcon" android:tint="#758078" android:src="@drawable/ic_history" android:contentDescription="" />
             <TextView style="@style/ProfileNavLabel" android:text="Lịch sử" />
         </LinearLayout>
         <LinearLayout style="@style/ProfileNavItem">
-            <ImageView style="@style/ProfileNavIcon" android:background="@drawable/profile_circle" android:src="@drawable/ic_profile" android:contentDescription="" />
+            <ImageView style="@style/ProfileNavIcon" android:background="@drawable/cr100be8f0df" android:tint="#347454" android:src="@drawable/ic_profile" android:contentDescription="" />
             <TextView style="@style/ProfileNavLabel" android:text="Cá nhân" android:textColor="#347454" android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
