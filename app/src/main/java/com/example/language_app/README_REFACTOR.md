@@ -94,12 +94,25 @@ The utility layer was originally written in Kotlin and has been migrated to Java
   - Prevents null reference exceptions
   - Provides optional user-facing error messages
 
+### Language packs and guest profile
+
+- **`LanguagePackStore`** persists the languages listed on the “Ngôn ngữ & đồng bộ” screen
+  (`SharedPreferences` name `language_packs`) and exposes a catalog of Google ML Kit
+  translation models. Models are downloaded/deleted through `RemoteModelManager`; the
+  store only remembers which languages the user chose and the Wi-Fi-only preference.
+- **`screens/NgonNguVaDongBo`** uses a `RecyclerView` of packs with real download, cancel
+  and delete actions, and a sync card that reads the `auth` preferences instead of Firebase.
+- **Guest profile:** `ProfileActivity` works without an account. Guests get a locally stored
+  display name (`profile_settings`), use `AvatarStore`’s `avatar_guest` slot, and can browse
+  every tab and the language screen. Account-only actions (settings, password/email change,
+  logout, sync) prompt the login screen.
+
 ## Migration Results
 
 | Item | Before | After |
 |------|--------|-------|
 | Kotlin source files | 27 | 0 |
-| Java source files | 20 | 43 |
+| Java source files | 20 | 44 |
 | Build language | Kotlin + Java | Java only |
 | Dead Kotlin files | 4 | removed |
 
