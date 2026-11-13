@@ -10,23 +10,12 @@ import com.example.language_app.screens.LichSuTraCuu;
 import com.example.language_app.screens.NhanDienVanBan;
 import com.example.language_app.screens.ThuVienBoThe;
 
-import java.io.File;
-
 public class HomeActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.screen_home);
-
-        if (getSharedPreferences("auth", MODE_PRIVATE).getString("token", "").isEmpty()) {
-            getSharedPreferences("profile_settings", MODE_PRIVATE).edit()
-                    .remove("guest_display_name")
-                    .remove("avatar_guest")
-                    .remove("avatar_file_avatar_guest")
-                    .apply();
-            new File(getFilesDir(), "avatar_guest.png").delete();
-        }
 
         bindNavigation();
     }
@@ -45,8 +34,8 @@ public class HomeActivity extends AppCompatActivity {
         openOnClick(R.id.rws2ga7cbm7, ThuVienBoThe.class);   // Xem bộ thẻ
         openOnClick(R.id.r9rd5lh7xvyr, NhanDienVanBan.class); // Quét ảnh
 
-        // Cá nhân: yêu cầu đăng nhập.
-        openOnClick(R.id.rxuil1b4j7nn, this::openProfile);
+        // Cá nhân: dùng được không cần tài khoản.
+        openOnClick(R.id.rxuil1b4j7nn, ProfileActivity.class);
     }
 
     private void openOnClick(int viewId, Class<?> target) {
@@ -62,20 +51,5 @@ public class HomeActivity extends AppCompatActivity {
 
     private void openScreen(Class<?> target) {
         startActivity(new Intent(this, target));
-    }
-
-    private void openProfile() {
-        if (!getSharedPreferences("auth", MODE_PRIVATE).getString("token", "").isEmpty()) {
-            startActivity(new Intent(this, ProfileActivity.class));
-            return;
-        }
-        if (getSharedPreferences("auth", MODE_PRIVATE).getString("token", "").isEmpty()) {
-            AppDialog.show(this, "Cần đăng nhập",
-                    "Hãy đăng nhập để sử dụng trang cá nhân và lưu thông tin của bạn.",
-                    "Đăng nhập", () -> startActivity(new Intent(this, LoginActivity.class)),
-                    "Để sau", false);
-        } else {
-            startActivity(new Intent(this, ProfileActivity.class));
-        }
     }
 }
