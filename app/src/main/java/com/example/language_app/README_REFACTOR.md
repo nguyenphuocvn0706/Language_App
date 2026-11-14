@@ -107,6 +107,35 @@ The utility layer was originally written in Kotlin and has been migrated to Java
   every tab and the language screen. Account-only actions (settings, password/email change,
   logout, sync) prompt the login screen.
 
+### Text scanning (phase 1)
+
+The scanning feature is on-device only: no backend OCR or translation endpoint is involved.
+
+- **`screens/NhanDienVanBan`** hosts a CameraX `PreviewView` (`scan_preview`) inside the
+  Figma viewfinder. It asks for `CAMERA` at open time, binds `Preview` + `ImageCapture` to the
+  activity lifecycle, and captures into a JPEG in the cache directory. The gallery button uses
+  the system photo picker (`PickVisualMedia`). Both paths open `VanBanVaBanDich` with the image
+  location and a `camera` / `gallery` source label. If the permission is denied, the screen
+  keeps the Figma scene as a placeholder and only offers the gallery.
+- **`utils/ScanImage`** decodes the image off the main thread, downsamples it to a 2048 px
+  longest side and applies the EXIF orientation before OCR (camera photos are stored unrotated).
+- **`utils/TextScanner`** wraps ML Kit Text Recognition (Latin model, bundled in the APK). It
+  merges the recognised lines into one paragraph and reports failures through a callback.
+- **`utils/TranslationHelper`** translates English → Vietnamese with ML Kit Translate. It checks
+  the downloaded models through `RemoteModelManager`; missing packs are downloaded first,
+  honouring `LanguagePackStore.autoWifi`, before translating. Errors distinguish a failed model
+  download (offer the language screen) from a failed translation (offer a retry).
+- **`screens/VanBanVaBanDich`** fills the Figma cards with the recognised text and the
+  translation, shows the image origin and time, and keeps the three static word cards and the
+  temporary save toast. A 30-second watchdog recovers the UI if the OCR engine never answers.
+
+Dependencies: CameraX `1.6.2` (`camera-core`, `camera-camera2`, `camera-lifecycle`,
+`camera-view`), `com.google.mlkit:text-recognition:16.0.1`, `androidx.exifinterface:1.4.2`
+and the existing `com.google.mlkit:translate:17.0.3`.
+
+Not in this phase: object recognition, scan history storage, saving words to decks, typed-text
+translation, language auto-detection (the UI is fixed to English → Vietnamese).
+
 ## Migration Results
 
 | Item | Before | After |
