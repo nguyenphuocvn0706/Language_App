@@ -130,11 +130,52 @@ The scanning feature is on-device only: no backend OCR or translation endpoint i
   temporary save toast. A 30-second watchdog recovers the UI if the OCR engine never answers.
 
 Dependencies: CameraX `1.6.2` (`camera-core`, `camera-camera2`, `camera-lifecycle`,
-`camera-view`), `com.google.mlkit:text-recognition:16.0.1`, `androidx.exifinterface:1.4.2`
-and the existing `com.google.mlkit:translate:17.0.3`.
+`camera-view`), `com.google.mlkit:text-recognition:16.0.1`, `androidx.exifinterface:1.4.2`,
+OkHttp `4.12.1` and the existing `com.google.mlkit:translate:17.0.3`.
 
 Not in this phase: object recognition, scan history storage, saving words to decks, typed-text
 translation, language auto-detection (the UI is fixed to English → Vietnamese).
+
+### Reading, dictionary and phrase lookup (phase 2)
+
+The scan result screen is now a tappable reader. Everything still runs on the device; the only
+network calls are the free dictionary API and, optionally, Gemini for idiom explanations and Q&A.
+
+- **Tap a word** on `screens/VanBanVaBanDich`. `utils/WordTokenizer` keeps character offsets and
+  the containing sentence, so the tapped word and its context are exact even when the OCR output
+  spans several lines. The word (or the whole idiom) gets a translucent highlight.
+- **`screens/WordSheetFragment`** is a Material bottom sheet with three parts:
+  - the English dictionary entry (`utils/DictionaryClient`, `dictionaryapi.dev`, no API key);
+  - the Vietnamese translation of the word, the first definition, the example and the sentence,
+    produced by the existing `utils/TranslationHelper`;
+  - a phrase card when the tap belongs to a fixed expression.
+- **Offline phrase index:** `assets/phrases.tsv` (~22k idioms, proverbs and phrasal verbs) is
+  loaded once in the background by `utils/PhraseIndex`. `utils/PhraseMatcher` only searches
+  windows that contain the tapped word (max 12 tokens) and retries lemma forms, so
+  "kicked the bucket" still finds "kick the bucket".
+- **AI explanations:** `utils/PhraseRepository` + `utils/LlmClient` ask Gemini for the Vietnamese
+  meaning, explanation and example of the matched expression, and can also detect an expression
+  that is missing from the bundled list. Results (including misses) are cached in memory.
+- **Ask AI about this word** opens `screens/ChatActivity`, a small chat grounded in the scanned
+  text with suggestion chips (summarise, main idea, translate all).
+- **Saving words:** `screens/WordSheetFragment` has a "Lưu vào bộ thẻ" button. Cards are stored by
+  `data/LocalCardRepository` behind the `data/CardRepository` interface (device-generated UUIDs,
+  `created_at` / `updated_at` / `deleted_at`, soft delete). `data/SavedWords` assigns the default
+  deck and increments the counts shown by `DeckStore`. The bookmark icon on the static
+  "adventure" card uses the same path. A remote implementation can be added later without
+  touching the UI.
+
+Setup and caveats:
+
+- `GEMINI_API_KEY` is read from `local.properties` at build time (see the `buildConfigField` in
+  `app/build.gradle.kts`); `local.properties` is git-ignored. Without a key the sheet still shows
+  the dictionary/translation and the offline phrase card, and the chat explains that Q&A is off.
+- The key is compiled into the APK. This is a temporary arrangement for testing; production
+  should proxy Gemini through a backend.
+- `phrases.tsv` comes from the McGraw-Hill Dictionary of American Idioms and Phrasal Verbs; check
+  the licence before shipping the app commercially.
+- The translation model is downloaded on first use, so the very first lookup needs internet.
+
 
 ## Migration Results
 

@@ -15,10 +15,10 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.language_app.DeckStore;
 import com.example.language_app.R;
 import com.example.language_app.data.LocalCardRepository;
 import com.example.language_app.data.SavedWord;
+import com.example.language_app.data.SavedWords;
 import com.example.language_app.utils.DictionaryClient;
 import com.example.language_app.utils.LlmClient;
 import com.example.language_app.utils.PhraseInsight;
@@ -396,7 +396,7 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
             saveToDeckButton.setText(R.string.save_to_deck);
             return;
         }
-        String deckId = defaultDeckId();
+        String deckId = SavedWords.defaultDeckId(requireContext());
         boolean saved = new LocalCardRepository(requireContext())
                 .contains(deckId, lastInsight.word);
         saveToDeckButton.setEnabled(!saved);
@@ -413,11 +413,9 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         card.definitionEn = lastInsight.primaryDefinition();
         card.exampleEn = lastInsight.primaryExample();
         card.sentence = lastInsight.sentence;
-        card.deckId = defaultDeckId();
 
         saveToDeckButton.setEnabled(false);
-        new LocalCardRepository(requireContext()).save(card,
-                new com.example.language_app.data.CardRepository.Callback() {
+        SavedWords.save(requireContext(), card, new com.example.language_app.data.CardRepository.Callback() {
             @Override
             public void onSaved(SavedWord saved) {
                 if (getView() == null) {
@@ -436,11 +434,6 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
                 Toast.makeText(requireContext(), R.string.save_failed, Toast.LENGTH_SHORT).show();
             }
         });
-    }
-
-    private String defaultDeckId() {
-        java.util.List<DeckStore.Deck> decks = DeckStore.load(requireContext());
-        return decks.isEmpty() ? "seed-everyday" : decks.get(0).id;
     }
 
     private void bindDefinitions(WordInsight insight) {
