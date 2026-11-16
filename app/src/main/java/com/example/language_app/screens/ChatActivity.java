@@ -5,6 +5,7 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.appcompat.widget.Toolbar;
@@ -26,7 +27,11 @@ public class ChatActivity extends BaseActivity {
     public static final String EXTRA_TEXT = "com.example.language_app.extra.CHAT_TEXT";
     public static final String EXTRA_QUESTION = "com.example.language_app.extra.CHAT_QUESTION";
 
+    private static final String STATE_TEXTS = "chat_texts";
+    private static final String STATE_ROLES = "chat_roles";
+
     private List<ChatMessage> messages = new ArrayList<>();
+    private boolean restored;
     private ChatAdapter adapter;
     private boolean waiting;
     private String document = "";
@@ -42,7 +47,47 @@ public class ChatActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        restoreMessages(savedInstanceState);
         setContentView(R.layout.activity_chat);
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        ArrayList<String> texts = new ArrayList<>();
+        ArrayList<Integer> roles = new ArrayList<>();
+        for (ChatMessage message : messages) {
+            texts.add(message.text);
+            roles.add(message.role == ChatMessage.Role.USER ? 0 : 1);
+        }
+        outState.putStringArrayList(STATE_TEXTS, texts);
+        outState.putIntegerArrayList(STATE_ROLES, roles);
+    }
+
+    private void restoreMessages(Bundle savedInstanceState) {
+        if (savedInstanceState == null) {
+            return;
+        }
+        ArrayList<String> texts = savedInstanceState.getStringArrayList(STATE_TEXTS);
+        ArrayList<Integer> roles = savedInstanceState.getIntegerArrayList(STATE_ROLES);
+        if (texts == null || roles == null) {
+            return;
+        }
+        int count = Math.min(texts.size(), roles.size());
+        for (int i = 0; i < count; i++) {
+            messages.add(new ChatMessage(
+                    roles.get(i) == 0 ? ChatMessage.Role.USER : ChatMessage.Role.AI,
+                    texts.get(i)));
+        }
+        // Bỏ câu trả lời đang chờ dở: tiến trình mạng đã chết cùng activity cũ.
+        if (!messages.isEmpty()) {
+            ChatMessage last = messages.get(messages.size() - 1);
+            if (last.role == ChatMessage.Role.AI
+                    && last.text.equals(getString(R.string.chat_typing))) {
+                messages.remove(messages.size() - 1);
+            }
+        }
+        restored = true;
     }
 
     @Override
@@ -99,7 +144,7 @@ public class ChatActivity extends BaseActivity {
             suggestionChips.setVisibility(View.GONE);
         }
 
-        if (initialQuestion != null && !initialQuestion.trim().isEmpty()) {
+        if (!restored && initialQuestion != null && !initialQuestion.trim().isEmpty()) {
             send(initialQuestion);
         }
         scrollToBottom();
