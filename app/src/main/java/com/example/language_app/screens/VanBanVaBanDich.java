@@ -162,7 +162,7 @@ public class VanBanVaBanDich extends BaseActivity {
         String time = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
         String origin;
         if (NhanDienVanBan.SOURCE_TYPED.equals(imageSource)) {
-            origin = "Văn bản gõ tay";
+            origin = getString(R.string.source_typed);
         } else if (NhanDienVanBan.SOURCE_GALLERY.equals(imageSource)) {
             origin = "Ảnh từ thư viện";
         } else {
