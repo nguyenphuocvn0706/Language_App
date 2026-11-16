@@ -22,9 +22,6 @@ import androidx.core.content.ContextCompat;
 
 import com.example.language_app.AppDialog;
 import com.example.language_app.R;
-import com.example.language_app.data.CardRepository;
-import com.example.language_app.data.SavedWord;
-import com.example.language_app.data.SavedWords;
 import com.example.language_app.utils.BaseActivity;
 import com.example.language_app.utils.ButtonManagerUtil;
 import com.example.language_app.utils.PhraseIndex;
@@ -399,24 +396,12 @@ public class VanBanVaBanDich extends BaseActivity {
             ScreenNavigator.switchTab(this, NhanDienVanBan.class);
         });
 
-        // Figma: Word initial -> Chi tiết từ vựng.
-        buttonConfigs.put(R.id.rz397oudk83, () -> openVocabularyDetail("curiosity"));
-        buttonConfigs.put(R.id.rdsavihv821m, () -> openVocabularyDetail("adventure"));
-        buttonConfigs.put(R.id.rfhk0ik622vh, () -> openVocabularyDetail("notice"));
-
         // Sao chép bản dịch đang hiển thị.
         buttonConfigs.put(R.id.r6djr8dmoc2u, this::copyTranslation);
 
         // Figma chưa định nghĩa đích cho các điều khiển này.
         buttonConfigs.put(R.id.r7l0ym6m9s6y, () -> onButtonPressed("More options"));
         buttonConfigs.put(R.id.rd0qh0r94q1j, () -> onButtonPressed("Edit source text"));
-        buttonConfigs.put(R.id.rlqtufh9uf6, () -> onButtonPressed("Listen to curiosity"));
-        buttonConfigs.put(R.id.r2wa0pwtowlx, () -> saveStaticWord("adventure", "cuộc phiêu lưu"));
-        buttonConfigs.put(R.id.rhhh905pc6z, () -> onButtonPressed("Listen to notice"));
-        buttonConfigs.put(R.id.rgg7tntxd1d9, () -> {
-            Toast.makeText(this, "Đã lưu đoạn văn vào lịch sử", Toast.LENGTH_SHORT).show();
-            onButtonPressed("Save text to history");
-        });
 
         ButtonManagerUtil.setupButtons(this, buttonConfigs);
     }
@@ -429,30 +414,6 @@ public class VanBanVaBanDich extends BaseActivity {
         if (clipboard == null) return;
         clipboard.setPrimaryClip(ClipData.newPlainText("Bản dịch", text));
         Toast.makeText(this, "Đã sao chép bản dịch", Toast.LENGTH_SHORT).show();
-    }
-
-    private void openVocabularyDetail(String word) {
-        logLifecycle("Opening vocabulary detail for " + word);
-        ScreenNavigator.open(this, ChiTietTuVung.class);
-    }
-
-    /** Lưu một trong ba thẻ từ tĩnh vào bộ thẻ mặc định. */
-    private void saveStaticWord(String word, String meaningVi) {
-        SavedWord card = new SavedWord(word);
-        card.meaningVi = meaningVi;
-        SavedWords.save(this, card, new CardRepository.Callback() {
-            @Override
-            public void onSaved(SavedWord saved) {
-                Toast.makeText(VanBanVaBanDich.this, R.string.saved_to_deck,
-                        Toast.LENGTH_SHORT).show();
-            }
-
-            @Override
-            public void onError(Exception error) {
-                Toast.makeText(VanBanVaBanDich.this, R.string.save_failed,
-                        Toast.LENGTH_SHORT).show();
-            }
-        });
     }
 
     private void onButtonPressed(String buttonName) {

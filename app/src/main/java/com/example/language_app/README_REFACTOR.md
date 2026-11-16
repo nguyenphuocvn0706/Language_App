@@ -126,8 +126,10 @@ The scanning feature is on-device only: no backend OCR or translation endpoint i
   honouring `LanguagePackStore.autoWifi`, before translating. Errors distinguish a failed model
   download (offer the language screen) from a failed translation (offer a retry).
 - **`screens/VanBanVaBanDich`** fills the Figma cards with the recognised text and the
-  translation, shows the image origin and time, and keeps the three static word cards and the
-  temporary save toast. A 30-second watchdog recovers the UI if the OCR engine never answers.
+  translation and shows the image origin and time. The result screen is intentionally limited to
+  the original text, the translation and the "Chạm một từ để tra nghĩa" hint; the old static
+  word cards and the unused "save to history" button were removed. A 30-second watchdog recovers
+  the UI if the OCR engine never answers.
 
 Dependencies: CameraX `1.6.2` (`camera-core`, `camera-camera2`, `camera-lifecycle`,
 `camera-view`), `com.google.mlkit:text-recognition:16.0.1`, `androidx.exifinterface:1.4.2`,
@@ -173,9 +175,8 @@ network calls are the free dictionary API and, optionally, Gemini for idiom expl
 - **Saving words:** `screens/WordSheetFragment` has a "Lưu vào bộ thẻ" button. Cards are stored by
   `data/LocalCardRepository` behind the `data/CardRepository` interface (device-generated UUIDs,
   `created_at` / `updated_at` / `deleted_at`, soft delete). `data/SavedWords` assigns the default
-  deck and increments the counts shown by `DeckStore`. The bookmark icon on the static
-  "adventure" card uses the same path. A remote implementation can be added later without
-  touching the UI.
+  deck and increments the counts shown by `DeckStore`. A remote implementation can be added
+  later without touching the UI.
 
 Setup and caveats:
 
