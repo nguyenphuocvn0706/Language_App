@@ -1,6 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
 }
+
+val localPropertiesText = providers.fileContents(
+    rootProject.layout.projectDirectory.file("local.properties"),
+).asText.orNull.orEmpty()
+val geminiApiKey = Properties()
+    .apply { load(localPropertiesText.reader()) }
+    .getProperty("GEMINI_API_KEY")
+    .orEmpty()
 
 android {
     namespace = "com.example.language_app"
@@ -16,6 +26,12 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField(
+            "String",
+            "GEMINI_API_KEY",
+            "\"${geminiApiKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
+        )
     }
 
     buildTypes {
@@ -31,6 +47,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 }
 

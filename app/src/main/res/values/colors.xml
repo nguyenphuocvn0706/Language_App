@@ -2,4 +2,7 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Translucent highlight drawn behind the tapped word. -->
+    <color name="word_highlight">#66FFC107</color>
 </resources>

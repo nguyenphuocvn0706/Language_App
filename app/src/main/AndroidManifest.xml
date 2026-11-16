@@ -39,6 +39,7 @@
         <activity android:name=".screens.NhanDienDoVatDaLuuThanhCong" android:exported="false" android:theme="@style/Theme.Language_App.Dialog" />
         <activity android:name=".screens.NhanDienVanBan" android:exported="false" />
         <activity android:name=".screens.VanBanVaBanDich" android:exported="false" />
+        <activity android:name=".screens.ChatActivity" android:exported="false" />
         <activity android:name=".screens.OnTheMatNghia" android:exported="false" />
         <activity android:name=".screens.OnTheMatTu" android:exported="false" />
         <activity android:name=".screens.ThuVienBoThe" android:exported="false" />

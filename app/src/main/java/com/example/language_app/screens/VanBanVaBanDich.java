@@ -8,21 +8,35 @@ import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Layout;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.BackgroundColorSpan;
+import android.view.GestureDetector;
+import android.view.MotionEvent;
+import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.core.content.ContextCompat;
 
 import com.example.language_app.AppDialog;
 import com.example.language_app.R;
 import com.example.language_app.utils.BaseActivity;
 import com.example.language_app.utils.ButtonManagerUtil;
+import com.example.language_app.utils.PhraseIndex;
+import com.example.language_app.utils.PhraseMatcher;
 import com.example.language_app.utils.ScanImage;
 import com.example.language_app.utils.ScreenNavigator;
 import com.example.language_app.utils.TextScanner;
 import com.example.language_app.utils.TranslationHelper;
+import com.example.language_app.utils.WordTokenizer;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -48,6 +62,10 @@ public class VanBanVaBanDich extends BaseActivity {
     private Runnable ocrTimeout;
     private TextView sourceView;
     private TextView translationView;
+    private SpannableString content;
+    private BackgroundColorSpan highlight;
+    private GestureDetector gestureDetector;
+    private List<WordTokenizer.Word> words = new ArrayList<>();
     private TextScanner scanner;
     private TranslationHelper translationHelper;
     private String imageLocation;
@@ -65,6 +83,36 @@ public class VanBanVaBanDich extends BaseActivity {
         sourceView = findViewById(R.id.r5pix3wgtto);
         translationView = findViewById(R.id.rzaik44bcrk);
         ocrTimeout = this::onOcrTimeout;
+
+        content = new SpannableString("Chưa có ảnh để nhận diện");
+        sourceView.setText(content);
+
+        // Nạp danh sách cụm từ ngoại tuyến ở luồng nền để lần chạm đầu tiên không bị trễ.
+        PhraseIndex.get().preload(this);
+
+        // Màn kết quả hiện văn bản đã nhận diện; mỗi từ có thể được chạm để mở sheet.
+        getSupportFragmentManager().setFragmentResultListener(
+                WordSheetFragment.REQUEST_PHRASE_SPAN, this, (requestKey, result) -> {
+                    int start = result.getInt(WordSheetFragment.RESULT_START, -1);
+                    int end = result.getInt(WordSheetFragment.RESULT_END, -1);
+                    if (start >= 0 && end > start) {
+                        highlight(start, end);
+                    }
+                });
+
+        gestureDetector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onDown(MotionEvent event) {
+                return true;
+            }
+
+            @Override
+            public boolean onSingleTapUp(MotionEvent event) {
+                handleTap(event.getX(), event.getY());
+                return true;
+            }
+        });
+        sourceView.setOnTouchListener((view, event) -> gestureDetector.onTouchEvent(event));
 
         readImage();
         setupAllButtons();
@@ -144,7 +192,9 @@ public class VanBanVaBanDich extends BaseActivity {
                     askRetry();
                     return;
                 }
-                sourceView.setText(cleaned);
+                content = new SpannableString(cleaned);
+                sourceView.setText(content);
+                words = WordTokenizer.tokenize(cleaned);
                 translate(cleaned);
             }
 
@@ -205,7 +255,8 @@ public class VanBanVaBanDich extends BaseActivity {
         askRetry();
     }
 
-    private void onImageError(Exception error) {        mainHandler.removeCallbacks(ocrTimeout);
+    private void onImageError(Exception error) {
+        mainHandler.removeCallbacks(ocrTimeout);
         processing = false;
         logLifecycle("Cannot read scan image: " + error.getMessage());
         if (isFinishing() || isDestroyed()) return;
@@ -220,6 +271,92 @@ public class VanBanVaBanDich extends BaseActivity {
                 "Thử lại", this::recognise,
                 "Chụp lại ảnh", () -> ScreenNavigator.switchTab(this, NhanDienVanBan.class),
                 false);
+    }
+
+    /**
+     * Bấm vào một từ trong văn bản đã nhận diện để mở màn từ vựng. Cũng bắt được
+     * phạm vi của cụm từ (thành ngữ, tục ngữ, phrasal verb) để highlight cả cụm.
+     */
+    private void handleTap(float rawX, float rawY) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        if (getSupportFragmentManager().isStateSaved()) {
+            // Activity đã lưu state (ví dụ vừa bị đưa xuống nền); không mở sheet nữa
+            // để tránh IllegalStateException của FragmentManager.
+            return;
+        }
+        if (sourceView.getLayout() == null) {
+            return;
+        }
+        Layout layout = sourceView.getLayout();
+        int x = (int) (rawX - sourceView.getTotalPaddingLeft());
+        int y = (int) (rawY - sourceView.getTotalPaddingTop());
+        if (x < 0 || y < 0 || x >= layout.getWidth() || y >= layout.getHeight()) {
+            return;
+        }
+
+        int line = layout.getLineForVertical(y);
+        if (line < 0 || line >= layout.getLineCount()) {
+            return;
+        }
+        if (y < layout.getLineTop(line) || y > layout.getLineBottom(line)) {
+            return;
+        }
+        float lineLeft = layout.getLineLeft(line);
+        float lineRight = layout.getLineRight(line);
+        if (x < lineLeft - 8f || x > lineRight + 8f) {
+            return;
+        }
+
+        int lineStart = layout.getLineStart(line);
+        int lineEnd = layout.getLineEnd(line);
+        int offset = layout.getOffsetForHorizontal(line, x);
+        offset = Math.max(lineStart, Math.min(offset, Math.max(lineStart, lineEnd - 1)));
+
+        WordTokenizer.Word word = WordTokenizer.findWordAt(words, offset);
+        if (word == null && offset > 0) {
+            // Taps gần mép phải của một từ resolve về offset ngay sau nó.
+            word = WordTokenizer.findWordAt(words, offset - 1);
+        }
+        if (word == null) {
+            return;
+        }
+
+        String sentence = word.getSentence();
+        int sentenceStart = word.getSentenceStart();
+
+        String phrase = "";
+        int phraseStart = -1;
+        int phraseEnd = -1;
+        PhraseMatcher.Match match = null;
+        if (sentence != null && sentenceStart >= 0) {
+            match = PhraseIndex.get().findIn(sentence, word.getStart() - sentenceStart);
+        }
+        if (match != null) {
+            phrase = match.getText();
+            phraseStart = sentenceStart + match.getStart();
+            phraseEnd = sentenceStart + match.getEnd();
+            highlight(phraseStart, phraseEnd);
+        } else {
+            highlight(word.getStart(), word.getEnd());
+        }
+
+        WordSheetFragment.newInstance(word.getText(), sentence, sentenceStart, phrase)
+                .show(getSupportFragmentManager(), "word_sheet");
+    }
+
+    /** Vẽ highlight mờ phía sau từ / cụm từ đang được chạm. */
+    private void highlight(int start, int end) {
+        if (content == null || start < 0 || end <= start) {
+            return;
+        }
+        if (highlight != null) {
+            content.removeSpan(highlight);
+        }
+        highlight = new BackgroundColorSpan(ContextCompat.getColor(this, R.color.word_highlight));
+        content.setSpan(highlight, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sourceView.invalidate();
     }
 
     private void setupAllButtons() {

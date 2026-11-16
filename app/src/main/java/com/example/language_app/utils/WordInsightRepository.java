@@ -150,4 +150,9 @@ public final class WordInsightRepository {
         cache.put(LemmaUtils.normalize(insight.word), insight);
         listener.onResult(insight);
     }
+
+    /** Giải phóng model dịch khi sheet đóng. */
+    public void close() {
+        translationHelper.close();
+    }
 }
