@@ -83,4 +83,12 @@
     <string name="chat_document_missing">No text loaded. Go back and paste some text first.</string>
     <string name="chat_typing">…</string>
     <string name="chat_error_prefix">⚠ %1$s</string>
+
+    <!-- Typed text -->
+    <string name="typed_text_title">Nhập văn bản</string>
+    <string name="typed_text_hint">Dán hoặc gõ đoạn văn tiếng Anh…</string>
+    <string name="typed_text_empty">Hãy nhập văn bản trước khi dịch.</string>
+    <string name="translate">Dịch</string>
+    <string name="cancel">Huỷ</string>
+    <string name="source_typed">Văn bản gõ tay</string>
 </resources>

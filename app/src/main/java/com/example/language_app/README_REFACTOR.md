@@ -133,8 +133,20 @@ Dependencies: CameraX `1.6.2` (`camera-core`, `camera-camera2`, `camera-lifecycl
 `camera-view`), `com.google.mlkit:text-recognition:16.0.1`, `androidx.exifinterface:1.4.2`,
 OkHttp `4.12.1` and the existing `com.google.mlkit:translate:17.0.3`.
 
-Not in this phase: object recognition, scan history storage, saving words to decks, typed-text
-translation, language auto-detection (the UI is fixed to English → Vietnamese).
+Not in this phase: object recognition, scan history storage, saving words to decks,
+language auto-detection (the UI is fixed to English → Vietnamese).
+
+### Typed-text translation
+
+The "Nhập văn bản" button on `screens/NhanDienVanBan` no longer shows a placeholder toast. It
+opens `res/layout/dialog_typed_text.xml`, a multi-line `TextInputLayout` (max 5,000 characters,
+counter enabled) in a Material dialog. "Dịch" validates the input and opens the same
+`screens/VanBanVaBanDich` result screen with `VanBanVaBanDich.EXTRA_TYPED_TEXT` and the
+`NhanDienVanBan.SOURCE_TYPED` label instead of an image path. The result screen skips OCR and
+camera setup, shows the typed paragraph as the original text, labels the origin "Văn bản gõ tay",
+and runs the normal ML Kit translation, tap-to-word lookup, phrase detection, AI explanation and
+save-to-deck flow. Re-opening the dialog does not keep previous text, and an empty input keeps
+the dialog open with an inline error.
 
 ### Reading, dictionary and phrase lookup (phase 2)
 

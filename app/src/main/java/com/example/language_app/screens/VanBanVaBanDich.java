@@ -59,6 +59,9 @@ public class VanBanVaBanDich extends BaseActivity {
     /** Chặn trường hợp OCR không bao giờ trả về (driver NNAPI lỗi trên một số máy/emulator). */
     private static final long OCR_TIMEOUT_MS = 30_000L;
 
+    /** Văn bản gõ tay, dùng thay cho ảnh khi màn quét mở hộp thoại nhập liệu. */
+    public static final String EXTRA_TYPED_TEXT = "com.example.language_app.extra.TYPED_TEXT";
+
     private final ExecutorService imageExecutor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
@@ -72,6 +75,7 @@ public class VanBanVaBanDich extends BaseActivity {
     private TextScanner scanner;
     private TranslationHelper translationHelper;
     private String imageLocation;
+    private String typedText;
     private String imageSource;
     private boolean processing;
 
@@ -121,6 +125,10 @@ public class VanBanVaBanDich extends BaseActivity {
         setupAllButtons();
         showTimestamp();
 
+        if (typedText != null && !typedText.trim().isEmpty()) {
+            showText(typedText.trim());
+            return;
+        }
         if (imageLocation == null) {
             sourceView.setText("Chưa có ảnh để nhận diện");
             translationView.setText("Hãy quay lại màn quét và chọn một ảnh.");
@@ -141,16 +149,25 @@ public class VanBanVaBanDich extends BaseActivity {
     private void readImage() {
         Intent intent = getIntent();
         imageLocation = intent == null ? null : intent.getStringExtra(NhanDienVanBan.EXTRA_IMAGE);
+        typedText = intent == null ? null : intent.getStringExtra(EXTRA_TYPED_TEXT);
         imageSource = intent == null ? null : intent.getStringExtra(NhanDienVanBan.EXTRA_SOURCE);
-        if (imageSource == null) imageSource = NhanDienVanBan.SOURCE_CAMERA;
+        if (imageSource == null) {
+            imageSource = typedText != null ? NhanDienVanBan.SOURCE_TYPED
+                    : NhanDienVanBan.SOURCE_CAMERA;
+        }
     }
 
     private void showTimestamp() {
         TextView subtitle = findViewById(R.id.rhzn5hvj7xc);
         String time = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
-        String origin = NhanDienVanBan.SOURCE_GALLERY.equals(imageSource)
-                ? "Ảnh từ thư viện"
-                : "Ảnh từ máy ảnh";
+        String origin;
+        if (NhanDienVanBan.SOURCE_TYPED.equals(imageSource)) {
+            origin = "Văn bản gõ tay";
+        } else if (NhanDienVanBan.SOURCE_GALLERY.equals(imageSource)) {
+            origin = "Ảnh từ thư viện";
+        } else {
+            origin = "Ảnh từ máy ảnh";
+        }
         subtitle.setText(origin + " · Hôm nay, " + time);
     }
 
@@ -195,10 +212,7 @@ public class VanBanVaBanDich extends BaseActivity {
                     askRetry();
                     return;
                 }
-                content = new SpannableString(cleaned);
-                sourceView.setText(content);
-                words = WordTokenizer.tokenize(cleaned);
-                translate(cleaned);
+                showText(cleaned);
             }
 
             @Override
@@ -212,6 +226,14 @@ public class VanBanVaBanDich extends BaseActivity {
                 askRetry();
             }
         });
+    }
+
+    /** Hiển thị văn bản đã có (OCR xong hoặc người dùng gõ tay) và bắt đầu dịch. */
+    private void showText(String text) {
+        content = new SpannableString(text);
+        sourceView.setText(content);
+        words = WordTokenizer.tokenize(text);
+        translate(text);
     }
 
     private void translate(String text) {

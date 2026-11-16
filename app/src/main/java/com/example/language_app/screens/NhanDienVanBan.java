@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.os.Bundle;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.Toast;
 
@@ -14,6 +15,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.camera.core.Camera;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageCapture;
@@ -30,6 +32,8 @@ import com.example.language_app.R;
 import com.example.language_app.utils.BaseActivity;
 import com.example.language_app.utils.ButtonManagerUtil;
 import com.example.language_app.utils.ScreenNavigator;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
 import com.google.common.util.concurrent.ListenableFuture;
 
 import java.io.File;
@@ -58,6 +62,7 @@ public class NhanDienVanBan extends BaseActivity {
 
     public static final String SOURCE_CAMERA = "camera";
     public static final String SOURCE_GALLERY = "gallery";
+    public static final String SOURCE_TYPED = "typed";
 
     private PreviewView previewView;
     private View shutter;
@@ -137,7 +142,8 @@ public class NhanDienVanBan extends BaseActivity {
         buttonConfigs.put(R.id.rk1xczzvt7q9, this::switchCamera);
 
         // Các điều khiển chưa có đích trong Figma.
-        buttonConfigs.put(R.id.rd3y1m9ba0j, () -> onButtonPressed("Text input"));
+        // "Nhập văn bản": dịch đoạn văn gõ tay, dùng chung màn kết quả.
+        buttonConfigs.put(R.id.rd3y1m9ba0j, this::enterText);
         buttonConfigs.put(R.id.reiprl6ys58i, () -> onButtonPressed("Help"));
         buttonConfigs.put(R.id.rbwke3xdlq7w, () -> onButtonPressed("Alignment tip"));
 
@@ -304,6 +310,49 @@ public class NhanDienVanBan extends BaseActivity {
         Intent intent = new Intent(this, VanBanVaBanDich.class);
         intent.putExtra(EXTRA_IMAGE, location);
         intent.putExtra(EXTRA_SOURCE, source);
+        startActivity(intent);
+    }
+
+    /**
+     * Mở hộp thoại để dán/gõ văn bản. Nội dung được đưa sang màn kết quả với chế độ
+     * văn bản gõ tay, nên vẫn dịch, chạm từ và lưu thẻ như luồng OCR.
+     */
+    private void enterText() {
+        View content = getLayoutInflater().inflate(R.layout.dialog_typed_text, null);
+        TextInputEditText input = content.findViewById(R.id.typedText);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.typed_text_title)
+                .setView(content)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.translate, null)
+                .create();
+
+        dialog.setOnShowListener(ignored -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+                String text = input.getText() == null ? "" : input.getText().toString().trim();
+                if (text.isEmpty()) {
+                    input.setError(getString(R.string.typed_text_empty));
+                    input.requestFocus();
+                    return;
+                }
+                dialog.dismiss();
+                openTypedResult(text);
+            });
+            input.requestFocus();
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setSoftInputMode(
+                        WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+            }
+        });
+
+        dialog.show();
+    }
+
+    private void openTypedResult(String text) {
+        Intent intent = new Intent(this, VanBanVaBanDich.class);
+        intent.putExtra(VanBanVaBanDich.EXTRA_TYPED_TEXT, text);
+        intent.putExtra(EXTRA_SOURCE, SOURCE_TYPED);
         startActivity(intent);
     }
 
