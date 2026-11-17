@@ -1,9 +1,13 @@
 package com.example.language_app.utils;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.LruCache;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Combines a dictionary lookup with ML Kit translation. Results are cached by
@@ -20,6 +24,9 @@ public final class WordInsightRepository {
         void onError(Exception error);
     }
 
+    /** Không để việc chọn nghĩa bằng AI làm chậm/treo tra từ khi mạng kém. */
+    private static final long SENSE_TIMEOUT_MS = 5_000L;
+
     private final DictionaryClient dictionary = new DictionaryClient();
     private final TranslationHelper translationHelper;
     private final LruCache<String, WordInsight> cache;
@@ -30,7 +37,7 @@ public final class WordInsightRepository {
     }
 
     public void load(String rawWord, String sentence, Listener listener) {
-        String key = LemmaUtils.normalize(rawWord);
+        String key = cacheKey(rawWord, sentence);
         WordInsight cached = cache.get(key);
         if (cached != null) {
             listener.onResult(cached);
@@ -76,8 +83,67 @@ public final class WordInsightRepository {
             insight.senses.addAll(entry.senses);
         }
 
-        listener.onStatus("Translating…");
-        translateFields(insight, 0, listener);
+        chooseSense(insight, listener);
+    }
+
+    /**
+     * Từ đa nghĩa (ví dụ "school": trường học / đàn cá) phải chọn đúng nghĩa
+     * theo câu đang đọc. Gemini trả về chỉ số định nghĩa phù hợp; nếu không có
+     * mạng, key hoặc quá 5 giây thì dùng nghĩa đầu tiên như trước.
+     */
+    private void chooseSense(WordInsight insight, Listener listener) {
+        if (insight.senses.size() < 2 || insight.sentence.isEmpty()
+                || !LlmClient.isConfigured()) {
+            listener.onStatus("Translating…");
+            translateFields(insight, 0, listener);
+            return;
+        }
+
+        List<String> definitions = new ArrayList<>();
+        for (DictionaryClient.Sense sense : insight.senses) {
+            definitions.add(sense.definition);
+        }
+
+        listener.onStatus("Choosing the right meaning…");
+        Handler handler = new Handler(Looper.getMainLooper());
+        boolean[] settled = {false};
+
+        Runnable fallback = () -> {
+            if (settled[0]) {
+                return;
+            }
+            settled[0] = true;
+            listener.onStatus("Translating…");
+            translateFields(insight, 0, listener);
+        };
+        handler.postDelayed(fallback, SENSE_TIMEOUT_MS);
+
+        LlmClient.get().selectSense(insight.word, insight.sentence, definitions,
+                new LlmClient.IndexCallback() {
+                    @Override
+                    public void onSuccess(int index) {
+                        if (settled[0]) {
+                            return;
+                        }
+                        settled[0] = true;
+                        handler.removeCallbacks(fallback);
+                        DictionaryClient.Sense chosen = insight.senses.remove(index);
+                        insight.senses.add(0, chosen);
+                        listener.onStatus("Translating…");
+                        translateFields(insight, 0, listener);
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        if (settled[0]) {
+                            return;
+                        }
+                        settled[0] = true;
+                        handler.removeCallbacks(fallback);
+                        listener.onStatus("Translating…");
+                        translateFields(insight, 0, listener);
+                    }
+                });
     }
 
     private void translateFields(WordInsight insight, int step, Listener listener) {
@@ -147,8 +213,14 @@ public final class WordInsightRepository {
     }
 
     private void finish(WordInsight insight, Listener listener) {
-        cache.put(LemmaUtils.normalize(insight.word), insight);
+        cache.put(cacheKey(insight.word, insight.sentence), insight);
         listener.onResult(insight);
+    }
+
+    /** Cùng một từ ở câu khác nhau có thể mang nghĩa khác, nên khoá cache gồm cả câu. */
+    private static String cacheKey(String word, String sentence) {
+        String context = sentence == null ? "" : sentence.trim().toLowerCase(Locale.ROOT);
+        return LemmaUtils.normalize(word) + "|" + context;
     }
 
     /** Giải phóng model dịch khi sheet đóng. */

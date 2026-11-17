@@ -43,6 +43,13 @@ public final class LlmClient {
         void onError(String message);
     }
 
+    /** Callback for the context-aware dictionary sense picker. */
+    public interface IndexCallback {
+        void onSuccess(int index);
+
+        void onError(String message);
+    }
+
     private static final String TAG = "LlmClient";
     private static final String MODEL = "gemini-2.5-flash";
     /**
@@ -173,6 +180,68 @@ public final class LlmClient {
                     @Override
                     public void onSuccess(String text) {
                         callback.onSuccess(text);
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        callback.onError(message);
+                    }
+                });
+    }
+
+    /**
+     * Asks Gemini which dictionary definition matches the word in the given sentence.
+     * Returns a zero-based index into {@code definitions}; the model answers with a
+     * one-based number so the prompt stays simple.
+     */
+    public void selectSense(String word, String sentence, List<String> definitions,
+                            IndexCallback callback) {
+        JSONObject generationConfig;
+        try {
+            generationConfig = new JSONObject()
+                    .put("temperature", 0)
+                    .put("maxOutputTokens", 64)
+                    .put("responseMimeType", "application/json")
+                    .put("responseSchema", new JSONObject()
+                            .put("type", "OBJECT")
+                            .put("properties", new JSONObject()
+                                    .put("index", new JSONObject().put("type", "INTEGER")))
+                            .put("required", new JSONArray().put("index")))
+                    .put("thinkingConfig", new JSONObject().put("thinkingBudget", 0));
+        } catch (JSONException error) {
+            callback.onError("Could not build the sense request.");
+            return;
+        }
+
+        String systemInstruction =
+                "You are an English-Vietnamese dictionary editor. Choose the dictionary "
+                        + "definition that best matches how the target word is used in the "
+                        + "provided sentence. Use the sentence context, the part of speech and "
+                        + "the definition wording. Answer with JSON only. The index is "
+                        + "one-based and must refer to one of the numbered definitions.";
+
+        StringBuilder prompt = new StringBuilder();
+        prompt.append("Word: ").append(word).append('\n');
+        prompt.append("Sentence: ").append(sentence).append("\n\nDefinitions:\n");
+        for (int i = 0; i < definitions.size(); i++) {
+            prompt.append(i + 1).append(". ").append(definitions.get(i)).append('\n');
+        }
+        prompt.append("\nReturn the number of the definition that fits the sentence best.");
+
+        send(systemInstruction, new ArrayList<>(), prompt.toString(), generationConfig,
+                new Callback() {
+                    @Override
+                    public void onSuccess(String text) {
+                        try {
+                            int index = new JSONObject(text).optInt("index", 0) - 1;
+                            if (index < 0 || index >= definitions.size()) {
+                                callback.onError("Gemini returned an invalid sense index.");
+                            } else {
+                                callback.onSuccess(index);
+                            }
+                        } catch (JSONException error) {
+                            callback.onError("Could not read the Gemini sense.");
+                        }
                     }
 
                     @Override
