@@ -41,6 +41,7 @@
         <activity android:name=".screens.VanBanVaBanDich" android:exported="false" />
         <activity android:name=".screens.ChatActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".screens.BoTheChiTiet" android:exported="false" />
         <activity android:name=".screens.OnTheMatNghia" android:exported="false" />
         <activity android:name=".screens.OnTheMatTu" android:exported="false" />
         <activity android:name=".screens.ThuVienBoThe" android:exported="false" />

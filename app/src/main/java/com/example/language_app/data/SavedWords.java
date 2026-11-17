@@ -7,8 +7,8 @@ import com.example.language_app.DeckStore;
 import java.util.List;
 
 /**
- * Ghép {@link LocalCardRepository} với {@link DeckStore}: lưu từ và cập nhật số lượng
- * hiển thị của bộ thẻ trong một lần gọi.
+ * Ghép {@link LocalCardRepository} với {@link DeckStore}: lưu từ, chọn bộ thẻ mặc
+ * định và tính số lượng hiển thị từ dữ liệu thật thay vì các con số seed.
  */
 public final class SavedWords {
 
@@ -24,39 +24,31 @@ public final class SavedWords {
         return decks.isEmpty() ? "seed-everyday" : decks.get(0).id;
     }
 
-    /** Lưu thẻ từ; tự điền bộ thẻ mặc định và tăng số lượng của bộ thẻ khi là từ mới. */
+    /** Lưu thẻ từ; tự điền bộ thẻ mặc định nếu người gọi không chọn bộ. */
     public static void save(Context context, SavedWord card, CardRepository.Callback callback) {
         if (card.deckId == null || card.deckId.isEmpty()) {
             card.deckId = defaultDeckId(context);
         }
-        LocalCardRepository repository = new LocalCardRepository(context);
-        boolean existed = repository.contains(card.deckId, card.word);
-
-        repository.save(card, new CardRepository.Callback() {
-            @Override
-            public void onSaved(SavedWord saved) {
-                if (!existed) {
-                    bumpDeck(context, saved.deckId);
-                }
-                callback.onSaved(saved);
-            }
-
-            @Override
-            public void onError(Exception error) {
-                callback.onError(error);
-            }
-        });
+        new LocalCardRepository(context).save(card, callback);
     }
 
-    private static void bumpDeck(Context context, String deckId) {
+    /**
+     * Danh sách bộ thẻ kèm số liệu tính từ các thẻ còn hiệu lực.
+     *
+     * <p>Chưa có lịch ôn tập nên mọi thẻ đều được coi là đang học và đến hạn ôn.
+     * Nhờ vậy số trên thư viện luôn khớp với số từ người dùng thực sự đã lưu.
+     */
+    public static List<DeckStore.Deck> decksWithCounts(Context context) {
         List<DeckStore.Deck> decks = DeckStore.load(context);
+        LocalCardRepository repository = new LocalCardRepository(context);
         for (DeckStore.Deck deck : decks) {
-            if (deckId.equals(deck.id)) {
-                deck.total += 1;
-                deck.learning += 1;
-                DeckStore.save(context, decks);
-                return;
-            }
+            int total = repository.activeCards(deck.id).size();
+            deck.total = total;
+            deck.due = total;
+            deck.learning = total;
+            deck.remembered = 0;
+            deck.mastered = 0;
         }
+        return decks;
     }
 }

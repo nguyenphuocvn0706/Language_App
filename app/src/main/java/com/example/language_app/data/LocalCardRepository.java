@@ -104,6 +104,8 @@ public final class LocalCardRepository implements CardRepository {
             }
             result.add(card);
         }
+        // Mới lưu trước, để bộ thẻ và phiên ôn tập bắt đầu từ từ gần nhất.
+        result.sort((left, right) -> Long.compare(right.createdAt, left.createdAt));
         return result;
     }
 
