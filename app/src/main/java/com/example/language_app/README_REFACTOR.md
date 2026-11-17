@@ -172,10 +172,19 @@ network calls are the free dictionary API and, optionally, Gemini for idiom expl
   that is missing from the bundled list. Results (including misses) are cached in memory.
 - **Context-aware meaning:** when the dictionary returns more than one sense,
   `utils/WordInsightRepository` asks Gemini (`LlmClient.selectSense`) which numbered definition
-  fits the tapped sentence, then translates that sense, its example and the part of speech. The
-  lookup cache key includes the sentence, so the same word can show different meanings in
-  different passages. Without a working Gemini answer (offline, missing key, or no reply within
-  5 seconds) the first dictionary sense is used as before.
+  fits the tapped sentence. The same response supplies the short Vietnamese meaning of the word
+  in that context and a translation of the chosen definition's example, so the word card,
+  definition, example and the saved card all agree. The lookup cache key includes the sentence,
+  so the same word can show different meanings in different passages. Without a working Gemini
+  answer (offline, missing key, or no reply within 5 seconds) the first dictionary sense and the
+  normal ML Kit translations are used as before.
+- **Phrase-aware translation:** when the phrase card knows the meaning of an expression that
+  starts with the tapped word ("school of fish" → "đàn cá"), `screens/WordSheetFragment` uses that
+  meaning for the word translation and for the saved card instead of ML Kit's context-free
+  translation of the single word ("trường học"). It also re-translates the "In context" sentence,
+  and `screens/VanBanVaBanDich` re-translates the whole text with every known phrase replaced by a
+  temporary token before substituting the Vietnamese meaning. Other words stay on-device with
+  ML Kit.
 - **Ask AI about this word** opens `screens/ChatActivity`, a small chat grounded in the scanned
   text with suggestion chips (summarise, main idea, translate all).
 - **Saving words:** `screens/WordSheetFragment` has a "Lưu vào bộ thẻ" button. When more than one

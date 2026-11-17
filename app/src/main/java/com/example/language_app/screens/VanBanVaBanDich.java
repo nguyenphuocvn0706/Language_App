@@ -41,6 +41,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Văn Bản Và Bản Dịch (Text &amp; Translation) Activity.
@@ -48,8 +50,8 @@ import java.util.concurrent.Executors;
  * <p>Màn kết quả nhận ảnh từ màn quét ({@link NhanDienVanBan}), nhận diện chữ bằng
  * {@link TextScanner} rồi dịch Anh → Việt bằng {@link TranslationHelper}. Trong lúc xử lý,
  * phần văn bản gốc và bản dịch hiển thị trạng thái thay vì nội dung mẫu của Figma.
- *
- * <p>Ba thẻ từ gợi ý và nút "Lưu vào lịch sử" vẫn giữ nguyên hành vi tạm thời của giai đoạn 1.
+ * Chạm một từ để mở {@link WordSheetFragment}; khi sheet nhận ra một cụm cố định, bản
+ * dịch của câu được dịch lại để cụm đó mang đúng nghĩa tiếng Việt.
  */
 public class VanBanVaBanDich extends BaseActivity {
 
@@ -75,6 +77,17 @@ public class VanBanVaBanDich extends BaseActivity {
     private String typedText;
     private String imageSource;
     private boolean processing;
+    /** Tăng mỗi lần dịch để kết quả cũ không ghi đè bản mới nhất. */
+    private int translationId;
+    private final List<PhraseFix> phraseFixes = new ArrayList<>();
+
+    /** Một cụm đã biết nghĩa, được thay bằng token trước khi dịch lại cả đoạn. */
+    private static final class PhraseFix {
+        int start;
+        int end;
+        String token;
+        String meaning;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -99,8 +112,10 @@ public class VanBanVaBanDich extends BaseActivity {
                 WordSheetFragment.REQUEST_PHRASE_SPAN, this, (requestKey, result) -> {
                     int start = result.getInt(WordSheetFragment.RESULT_START, -1);
                     int end = result.getInt(WordSheetFragment.RESULT_END, -1);
+                    String meaning = result.getString(WordSheetFragment.RESULT_MEANING, "");
                     if (start >= 0 && end > start) {
                         highlight(start, end);
+                        correctPhraseTranslation(start, end, meaning);
                     }
                 });
 
@@ -230,6 +245,7 @@ public class VanBanVaBanDich extends BaseActivity {
         content = new SpannableString(text);
         sourceView.setText(content);
         words = WordTokenizer.tokenize(text);
+        phraseFixes.clear();
         translate(text);
     }
 
@@ -237,6 +253,7 @@ public class VanBanVaBanDich extends BaseActivity {
         translationView.setText("Đang dịch sang tiếng Việt…");
         if (translationHelper == null) translationHelper = new TranslationHelper(this);
 
+        final int requestId = ++translationId;
         // ML Kit dịch tốt nhất với đoạn văn liền mạch, nên gộp các dòng lại.
         String paragraph = text.replaceAll("\\s+", " ").trim();
         translationHelper.translate(paragraph, new TranslationHelper.Callback() {
@@ -247,6 +264,7 @@ public class VanBanVaBanDich extends BaseActivity {
 
             @Override
             public void onSuccess(String translated) {
+                if (requestId != translationId) return;
                 translationView.setText(translated);
             }
 
@@ -264,6 +282,83 @@ public class VanBanVaBanDich extends BaseActivity {
                             "Thử lại", () -> translate(paragraph),
                             "Đóng", null, false);
                 }
+            }
+        });
+    }
+
+    /**
+     * ML Kit dịch từng từ nên cụm cố định như "school of fish" dễ thành
+     * "ngôi trường cá". Khi sheet đã biết nghĩa của cụm, dịch lại cả đoạn với
+     * từng cụm được thay bằng một token rồi gắn nghĩa tiếng Việt vào đúng chỗ.
+     */
+    private void correctPhraseTranslation(int start, int end, String meaning) {
+        if (meaning == null || meaning.isEmpty() || content == null) {
+            return;
+        }
+        String text = content.toString();
+        if (start < 0 || end > text.length() || start >= end) {
+            return;
+        }
+        for (PhraseFix fix : phraseFixes) {
+            if (fix.start == start && fix.end == end) {
+                if (!meaning.equals(fix.meaning)) {
+                    fix.meaning = meaning;
+                    retranslateWithPhraseFixes();
+                }
+                return;
+            }
+            if (start < fix.end && end > fix.start) {
+                // Hai cụm chồng nhau thì giữ cụm đã sửa trước.
+                return;
+            }
+        }
+        if (phraseFixes.size() >= 26) {
+            return;
+        }
+
+        PhraseFix fix = new PhraseFix();
+        fix.start = start;
+        fix.end = end;
+        fix.meaning = meaning;
+        fix.token = "ZQXQ" + (char) ('A' + phraseFixes.size());
+        phraseFixes.add(fix);
+        retranslateWithPhraseFixes();
+    }
+
+    private void retranslateWithPhraseFixes() {
+        String marked = content.toString();
+        // Thay từ cuối lên để offset của các cụm phía trước không đổi.
+        List<PhraseFix> descending = new ArrayList<>(phraseFixes);
+        descending.sort((left, right) -> Integer.compare(right.start, left.start));
+        for (PhraseFix fix : descending) {
+            marked = marked.substring(0, fix.start) + fix.token + marked.substring(fix.end);
+        }
+
+        final int requestId = ++translationId;
+        if (translationHelper == null) translationHelper = new TranslationHelper(this);
+        translationHelper.translate(marked, new TranslationHelper.Callback() {
+            @Override
+            public void onDownloadingModel() {
+                // Bản dịch cũ vẫn dùng được, không cần đổi trạng thái.
+            }
+
+            @Override
+            public void onSuccess(String translated) {
+                if (requestId != translationId || isFinishing() || isDestroyed()) {
+                    return;
+                }
+                String corrected = translated;
+                for (PhraseFix fix : phraseFixes) {
+                    corrected = Pattern.compile(fix.token, Pattern.CASE_INSENSITIVE)
+                            .matcher(corrected)
+                            .replaceAll(Matcher.quoteReplacement(fix.meaning));
+                }
+                translationView.setText(corrected);
+            }
+
+            @Override
+            public void onError(String message, boolean modelMissing) {
+                // Giữ bản dịch cũ nếu lần dịch lại thất bại.
             }
         });
     }
