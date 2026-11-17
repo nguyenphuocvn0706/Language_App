@@ -15,6 +15,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.example.language_app.DeckStore;
 import com.example.language_app.R;
 import com.example.language_app.data.LocalCardRepository;
 import com.example.language_app.data.SavedWord;
@@ -30,7 +31,9 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -396,11 +399,18 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
             saveToDeckButton.setText(R.string.save_to_deck);
             return;
         }
-        String deckId = SavedWords.defaultDeckId(requireContext());
-        boolean saved = new LocalCardRepository(requireContext())
-                .contains(deckId, lastInsight.word);
+        boolean saved = isWordSaved(lastInsight.word);
         saveToDeckButton.setEnabled(!saved);
         saveToDeckButton.setText(saved ? R.string.saved_to_deck : R.string.save_to_deck);
+    }
+
+    private boolean isWordSaved(String word) {
+        String key = word == null ? "" : word.trim().toLowerCase(Locale.ROOT);
+        for (SavedWord card : new LocalCardRepository(requireContext()).activeCards(null)) {
+            String stored = card.word == null ? "" : card.word.trim().toLowerCase(Locale.ROOT);
+            if (stored.equals(key)) return true;
+        }
+        return false;
     }
 
     private void saveWord() {
@@ -414,6 +424,35 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         card.exampleEn = lastInsight.primaryExample();
         card.sentence = lastInsight.sentence;
 
+        chooseDeck(card);
+    }
+
+    /** Cho người dùng chọn bộ thẻ khi có nhiều hơn một bộ. */
+    private void chooseDeck(SavedWord card) {
+        List<DeckStore.Deck> decks = SavedWords.decksWithCounts(requireContext());
+        if (decks.size() <= 1) {
+            saveToDeck(card, decks.isEmpty() ? null : decks.get(0).id);
+            return;
+        }
+
+        String[] labels = new String[decks.size()];
+        for (int i = 0; i < decks.size(); i++) {
+            DeckStore.Deck deck = decks.get(i);
+            labels[i] = deck.name + " · " + deck.total + " từ";
+        }
+
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Lưu vào bộ thẻ nào?")
+                .setSingleChoiceItems(labels, 0, (dialog, which) -> {
+                    dialog.dismiss();
+                    saveToDeck(card, decks.get(which).id);
+                })
+                .setNegativeButton("Huỷ", null)
+                .show();
+    }
+
+    private void saveToDeck(SavedWord card, String deckId) {
+        if (deckId != null) card.deckId = deckId;
         saveToDeckButton.setEnabled(false);
         SavedWords.save(requireContext(), card, new com.example.language_app.data.CardRepository.Callback() {
             @Override

@@ -172,11 +172,21 @@ network calls are the free dictionary API and, optionally, Gemini for idiom expl
   that is missing from the bundled list. Results (including misses) are cached in memory.
 - **Ask AI about this word** opens `screens/ChatActivity`, a small chat grounded in the scanned
   text with suggestion chips (summarise, main idea, translate all).
-- **Saving words:** `screens/WordSheetFragment` has a "Lưu vào bộ thẻ" button. Cards are stored by
-  `data/LocalCardRepository` behind the `data/CardRepository` interface (device-generated UUIDs,
-  `created_at` / `updated_at` / `deleted_at`, soft delete). `data/SavedWords` assigns the default
-  deck and increments the counts shown by `DeckStore`. A remote implementation can be added
-  later without touching the UI.
+- **Saving words:** `screens/WordSheetFragment` has a "Lưu vào bộ thẻ" button. When more than one
+  deck exists it asks which deck to use; otherwise cards go to the first deck. Cards are stored
+  by `data/LocalCardRepository` behind the `data/CardRepository` interface (device-generated
+  UUIDs, `created_at` / `updated_at` / `deleted_at`, soft delete). A remote implementation can be
+  added later without touching the UI.
+- **Deck library:** `screens/ThuVienBoThe` no longer trusts the seeded numbers. Every deck's
+  total/due/learning counts are computed from the active cards in `data/SavedWords` /
+  `LocalCardRepository`, so the library always matches what the user saved. Tapping a deck (or
+  "Xem N từ") opens `screens/BoTheChiTiet`, which lists the deck's words with phonetic, meaning
+  and saved date, opens full details on tap, and soft-deletes a word after confirmation. Deleting
+  a deck also soft-deletes its cards so they are not left orphaned.
+- **Review:** "Ôn N từ" opens `screens/OnTheMatTu` / `screens/OnTheMatNghia` with the real cards
+  of that deck. The front shows the word and phonetic, the back shows the Vietnamese meaning,
+  English definition and example, and the three rating buttons move to the next card (the last
+  one finishes the session with a summary toast).
 
 Setup and caveats:
 

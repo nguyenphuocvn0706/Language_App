@@ -1,22 +1,40 @@
 package com.example.language_app.screens;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
 
+import com.example.language_app.DeckStore;
 import com.example.language_app.R;
+import com.example.language_app.data.LocalCardRepository;
+import com.example.language_app.data.SavedWord;
 import com.example.language_app.utils.BaseActivity;
 import com.example.language_app.utils.ButtonManagerUtil;
 import com.example.language_app.utils.ImageLoaderUtil;
-import com.example.language_app.utils.ScreenNavigator;
 
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
  * Ôn Thể Mát Từ (Word Flashcard) Activity
- * Displays flashcard-based learning exercise focused on word vocabulary.
+ * Displays the front of a flashcard built from the words saved in a deck.
  */
 public class OnTheMatTu extends BaseActivity {
+
+    public static final String EXTRA_DECK_ID = "com.example.language_app.extra.DECK_ID";
+    public static final String EXTRA_INDEX = "com.example.language_app.extra.CARD_INDEX";
+
+    private final List<SavedWord> cards = new ArrayList<>();
+    private DeckStore.Deck deck;
+    private String deckId;
+    private int index;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,7 +45,67 @@ public class OnTheMatTu extends BaseActivity {
     @Override
     protected void setupUI() {
         loadAllImages();
+        if (!loadCards()) return;
+        bindCard();
         setupAllButtons();
+    }
+
+    /** Đọc bộ thẻ và thẻ hiện tại; đóng màn nếu không có dữ liệu. */
+    private boolean loadCards() {
+        Intent intent = getIntent();
+        deckId = intent == null ? null : intent.getStringExtra(EXTRA_DECK_ID);
+        index = intent == null ? 0 : intent.getIntExtra(EXTRA_INDEX, 0);
+
+        deck = findDeck(deckId);
+        if (deck == null) {
+            Toast.makeText(this, "Không tìm thấy bộ thẻ", Toast.LENGTH_SHORT).show();
+            finish();
+            return false;
+        }
+
+        cards.addAll(new LocalCardRepository(this).activeCards(deckId));
+        if (cards.isEmpty()) {
+            Toast.makeText(this, "Bộ thẻ chưa có từ để ôn", Toast.LENGTH_SHORT).show();
+            finish();
+            return false;
+        }
+
+        index = Math.max(0, Math.min(index, cards.size() - 1));
+        return true;
+    }
+
+    private DeckStore.Deck findDeck(String id) {
+        if (id == null) return null;
+        for (DeckStore.Deck candidate : DeckStore.load(this)) {
+            if (id.equals(candidate.id)) return candidate;
+        }
+        return null;
+    }
+
+    private void bindCard() {
+        SavedWord card = cards.get(index);
+
+        ((TextView) findViewById(R.id.ril6dkmz9hi)).setText(deck.name);
+        ((TextView) findViewById(R.id.rku96ouqikih))
+                .setText("Phiên ôn tập · " + cards.size() + " từ");
+        ((TextView) findViewById(R.id.rse7y2lnxli))
+                .setText("Thẻ " + (index + 1) + " / " + cards.size());
+
+        int remaining = cards.size() - index - 1;
+        ((TextView) findViewById(R.id.r11odqpgw80n)).setText(
+                remaining == 0 ? "Thẻ cuối cùng · Cố lên!" : "Còn " + remaining + " từ · Cứ tiếp tục!");
+
+        ((TextView) findViewById(R.id.rzjxp7z56xse))
+                .setText("Đã lưu " + formatDate(card.createdAt));
+        ((TextView) findViewById(R.id.r3r90v1gzgc7)).setText(card.word);
+
+        TextView phonetic = findViewById(R.id.rt16e3tlyzvl);
+        if (card.phonetic == null || card.phonetic.trim().isEmpty()) {
+            phonetic.setVisibility(android.view.View.GONE);
+        } else {
+            phonetic.setVisibility(android.view.View.VISIBLE);
+            phonetic.setText(card.phonetic);
+        }
     }
 
     /**
@@ -66,12 +144,23 @@ public class OnTheMatTu extends BaseActivity {
         Map<Integer, Runnable> buttonConfigs = new HashMap<>();
         buttonConfigs.put(R.id.rled6vjydzw8, this::finish);
         buttonConfigs.put(R.id.rzaypz371qv, () -> onButtonPressed("Card category"));
-        buttonConfigs.put(R.id.ruljyxhlpoi, () -> {
-            logLifecycle("Flipping card to meaning side");
-            ScreenNavigator.open(this, OnTheMatNghia.class);
-        });
+        buttonConfigs.put(R.id.ruljyxhlpoi, this::openMeaning);
 
         ButtonManagerUtil.setupButtons(this, buttonConfigs);
+    }
+
+    private void openMeaning() {
+        logLifecycle("Flipping card to meaning side");
+        Intent intent = new Intent(this, OnTheMatNghia.class);
+        intent.putExtra(EXTRA_DECK_ID, deckId);
+        intent.putExtra(EXTRA_INDEX, index);
+        startActivity(intent);
+        finish();
+    }
+
+    private static String formatDate(long millis) {
+        if (millis <= 0L) return "gần đây";
+        return new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date(millis));
     }
 
     /**
@@ -80,7 +169,6 @@ public class OnTheMatTu extends BaseActivity {
      * @param buttonName Display name of the pressed button
      */
     private void onButtonPressed(String buttonName) {
-        System.out.println("Pressed");
         logLifecycle(buttonName + " pressed");
     }
 }
