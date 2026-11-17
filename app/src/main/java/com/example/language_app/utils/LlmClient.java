@@ -44,8 +44,15 @@ public final class LlmClient {
     }
 
     /** Callback for the context-aware dictionary sense picker. */
-    public interface IndexCallback {
-        void onSuccess(int index);
+    public interface SenseCallback {
+        /**
+         * @param index zero-based index of the definition that fits the sentence.
+         * @param translationVi short Vietnamese meaning of the word in that context;
+         *                      empty when the model did not provide one.
+         * @param exampleVi Vietnamese translation of the chosen definition's example;
+         *                  empty when the definition has no example.
+         */
+        void onSuccess(int index, String translationVi, String exampleVi);
 
         void onError(String message);
     }
@@ -162,7 +169,10 @@ public final class LlmClient {
                         + "the expression is used. Use the meaning from meaning_vi, not the "
                         + "literal rendering.\n")
                 .append("- example_en and example_vi: one short example sentence and its "
-                        + "natural Vietnamese translation, using the meaning from meaning_vi.\n")
+                        + "natural Vietnamese translation. The expression must keep the meaning "
+                        + "given in meaning_vi inside that translation; never translate one of "
+                        + "its words literally (for \"school of fish\" write \"đàn cá\", never "
+                        + "\"trường cá\" or \"trường học\").\n")
                 .append("- used_in_meaning: true when the expression is used here with the "
                         + "meaning you described above; false when the words are meant literally "
                         + "(for example \"he kicked the bucket across the yard\").\n");
@@ -190,23 +200,29 @@ public final class LlmClient {
     }
 
     /**
-     * Asks Gemini which dictionary definition matches the word in the given sentence.
-     * Returns a zero-based index into {@code definitions}; the model answers with a
-     * one-based number so the prompt stays simple.
+     * Asks Gemini which dictionary definition matches the word in the given sentence and
+     * how that sense should be said in Vietnamese. Returns a zero-based index into
+     * {@code definitions}; the model answers with a one-based number so the prompt stays
+     * simple.
      */
     public void selectSense(String word, String sentence, List<String> definitions,
-                            IndexCallback callback) {
+                            SenseCallback callback) {
         JSONObject generationConfig;
         try {
             generationConfig = new JSONObject()
                     .put("temperature", 0)
-                    .put("maxOutputTokens", 64)
+                    .put("maxOutputTokens", 192)
                     .put("responseMimeType", "application/json")
                     .put("responseSchema", new JSONObject()
                             .put("type", "OBJECT")
                             .put("properties", new JSONObject()
-                                    .put("index", new JSONObject().put("type", "INTEGER")))
-                            .put("required", new JSONArray().put("index")))
+                                    .put("index", new JSONObject().put("type", "INTEGER"))
+                                    .put("translation_vi", new JSONObject().put("type", "STRING"))
+                                    .put("example_vi", new JSONObject().put("type", "STRING")))
+                            .put("required", new JSONArray()
+                                    .put("index")
+                                    .put("translation_vi")
+                                    .put("example_vi")))
                     .put("thinkingConfig", new JSONObject().put("thinkingBudget", 0));
         } catch (JSONException error) {
             callback.onError("Could not build the sense request.");
@@ -218,7 +234,11 @@ public final class LlmClient {
                         + "definition that best matches how the target word is used in the "
                         + "provided sentence. Use the sentence context, the part of speech and "
                         + "the definition wording. Answer with JSON only. The index is "
-                        + "one-based and must refer to one of the numbered definitions.";
+                        + "one-based and must refer to one of the numbered definitions. The "
+                        + "translation_vi field is the short Vietnamese meaning of the word as "
+                        + "used in this sentence, never a word-for-word gloss of another sense. "
+                        + "The example_vi field translates the example of the definition you "
+                        + "chose, and must use translation_vi for the target word.";
 
         StringBuilder prompt = new StringBuilder();
         prompt.append("Word: ").append(word).append('\n');
@@ -226,18 +246,29 @@ public final class LlmClient {
         for (int i = 0; i < definitions.size(); i++) {
             prompt.append(i + 1).append(". ").append(definitions.get(i)).append('\n');
         }
-        prompt.append("\nReturn the number of the definition that fits the sentence best.");
+        prompt.append("\nReturn the number of the definition that fits the sentence best, "
+                + "the Vietnamese meaning of the word in this sentence, and a Vietnamese "
+                + "translation of that definition's example (empty when it has none).\n")
+                .append("Examples:\n")
+                .append("- In \"I study at school.\" the education definition fits and "
+                        + "translation_vi is \"trường học\".\n")
+                .append("- In \"We saw a school of fish.\" the group-of-fish definition fits "
+                        + "and translation_vi is \"đàn\", not \"trường học\".\n")
+                .append("Keep translation_vi to one to three words.");
 
         send(systemInstruction, new ArrayList<>(), prompt.toString(), generationConfig,
                 new Callback() {
                     @Override
                     public void onSuccess(String text) {
                         try {
-                            int index = new JSONObject(text).optInt("index", 0) - 1;
+                            JSONObject json = new JSONObject(text);
+                            int index = json.optInt("index", 0) - 1;
+                            String translation = json.optString("translation_vi", "").trim();
+                            String example = json.optString("example_vi", "").trim();
                             if (index < 0 || index >= definitions.size()) {
                                 callback.onError("Gemini returned an invalid sense index.");
                             } else {
-                                callback.onSuccess(index);
+                                callback.onSuccess(index, translation, example);
                             }
                         } catch (JSONException error) {
                             callback.onError("Could not read the Gemini sense.");
@@ -329,6 +360,7 @@ public final class LlmClient {
                 String message = error.getMessage() == null
                         ? "Network error."
                         : "Network error: " + error.getMessage();
+                Log.w(TAG, "Request failed: " + message);
                 mainHandler.post(() -> callback.onError(message));
             }
 
@@ -350,6 +382,7 @@ public final class LlmClient {
                             return;
                         }
                         String message = errorMessage(code, raw);
+                        Log.w(TAG, model + " returned " + code + ": " + message);
                         mainHandler.post(() -> callback.onError(message));
                         return;
                     }

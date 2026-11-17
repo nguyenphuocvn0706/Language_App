@@ -3,6 +3,7 @@ package com.example.language_app.utils;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.util.LruCache;
 
 import java.util.ArrayList;
@@ -10,9 +11,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Combines a dictionary lookup with ML Kit translation. Results are cached by
- * lowercase word, which is fast and predictable for a prototype even though the
- * same word can have different senses in different sentences.
+ * Combines a dictionary lookup with ML Kit translation. Results are cached by word
+ * plus sentence, because the same word can mean different things in different
+ * passages.
  */
 public final class WordInsightRepository {
 
@@ -26,6 +27,7 @@ public final class WordInsightRepository {
 
     /** Không để việc chọn nghĩa bằng AI làm chậm/treo tra từ khi mạng kém. */
     private static final long SENSE_TIMEOUT_MS = 5_000L;
+    private static final String TAG = "WordInsightRepository";
 
     private final DictionaryClient dictionary = new DictionaryClient();
     private final TranslationHelper translationHelper;
@@ -101,7 +103,11 @@ public final class WordInsightRepository {
 
         List<String> definitions = new ArrayList<>();
         for (DictionaryClient.Sense sense : insight.senses) {
-            definitions.add(sense.definition);
+            StringBuilder line = new StringBuilder(sense.definition);
+            if (sense.example != null && !sense.example.isEmpty()) {
+                line.append(" | Example: ").append(sense.example);
+            }
+            definitions.add(line.toString());
         }
 
         listener.onStatus("Choosing the right meaning…");
@@ -113,15 +119,16 @@ public final class WordInsightRepository {
                 return;
             }
             settled[0] = true;
+            Log.w(TAG, "Sense selection timed out for " + insight.word);
             listener.onStatus("Translating…");
             translateFields(insight, 0, listener);
         };
         handler.postDelayed(fallback, SENSE_TIMEOUT_MS);
 
         LlmClient.get().selectSense(insight.word, insight.sentence, definitions,
-                new LlmClient.IndexCallback() {
+                new LlmClient.SenseCallback() {
                     @Override
-                    public void onSuccess(int index) {
+                    public void onSuccess(int index, String translationVi, String exampleVi) {
                         if (settled[0]) {
                             return;
                         }
@@ -129,6 +136,17 @@ public final class WordInsightRepository {
                         handler.removeCallbacks(fallback);
                         DictionaryClient.Sense chosen = insight.senses.remove(index);
                         insight.senses.add(0, chosen);
+                        // Gemini đã dịch từ theo đúng nghĩa trong câu, nên không
+                        // để ML Kit dịch lại từ đứng một mình (school → trường học).
+                        if (translationVi != null && !translationVi.isEmpty()) {
+                            insight.translatedWord = translationVi;
+                        }
+                        // Ví dụ của nghĩa vừa chọn cũng phải dùng nghĩa đó, tránh
+                        // "school of mackerel" thành "ngôi trường của cá thu".
+                        if (exampleVi != null && !exampleVi.isEmpty()
+                                && chosen.example != null && !chosen.example.isEmpty()) {
+                            insight.translatedExample = exampleVi;
+                        }
                         listener.onStatus("Translating…");
                         translateFields(insight, 0, listener);
                     }
@@ -140,6 +158,7 @@ public final class WordInsightRepository {
                         }
                         settled[0] = true;
                         handler.removeCallbacks(fallback);
+                        Log.w(TAG, "Sense selection failed for " + insight.word + ": " + message);
                         listener.onStatus("Translating…");
                         translateFields(insight, 0, listener);
                     }
@@ -167,6 +186,18 @@ public final class WordInsightRepository {
         }
 
         if (text.isEmpty()) {
+            translateFields(insight, step + 1, listener);
+            return;
+        }
+
+        // Nghĩa của từ đã được Gemini dịch theo ngữ cảnh; bỏ qua bước dịch từ đơn.
+        if (step == 0 && !insight.translatedWord.isEmpty()) {
+            translateFields(insight, step + 1, listener);
+            return;
+        }
+
+        // Ví dụ của nghĩa đã được Gemini dịch cùng lúc.
+        if (step == 2 && !insight.translatedExample.isEmpty()) {
             translateFields(insight, step + 1, listener);
             return;
         }
@@ -215,6 +246,11 @@ public final class WordInsightRepository {
     private void finish(WordInsight insight, Listener listener) {
         cache.put(cacheKey(insight.word, insight.sentence), insight);
         listener.onResult(insight);
+    }
+
+    /** Dịch một đoạn ngắn, dùng để sửa bản dịch câu khi đã biết nghĩa của cụm. */
+    public void translateText(String text, TranslationHelper.Callback callback) {
+        translationHelper.translate(text, callback);
     }
 
     /** Cùng một từ ở câu khác nhau có thể mang nghĩa khác, nên khoá cache gồm cả câu. */
