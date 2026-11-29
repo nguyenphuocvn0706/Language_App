@@ -18,8 +18,10 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.camera.core.Camera;
 import androidx.camera.core.CameraSelector;
+import androidx.camera.core.FocusMeteringAction;
 import androidx.camera.core.ImageCapture;
 import androidx.camera.core.ImageCaptureException;
+import androidx.camera.core.MeteringPoint;
 import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
@@ -39,6 +41,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Nhận Diện Văn Bản (Text Recognition) Activity.
@@ -59,12 +62,23 @@ public class NhanDienVanBan extends BaseActivity {
     public static final String EXTRA_IMAGE = "com.example.language_app.extra.IMAGE";
     /** Nguồn ảnh: {@link #SOURCE_CAMERA} hoặc {@link #SOURCE_GALLERY}. */
     public static final String EXTRA_SOURCE = "com.example.language_app.extra.SOURCE";
+    /**
+     * Vùng khung ngắm cần cắt, dạng {@code float[6]}: left, top, right, bottom (pixel so với
+     * preview) và chiều rộng, chiều cao preview. Chỉ có khi ảnh chụp từ camera.
+     */
+    public static final String EXTRA_CROP = "com.example.language_app.extra.CROP";
+    /** Ảnh chụp từ camera trước bị lật ngang so với preview. */
+    public static final String EXTRA_MIRRORED = "com.example.language_app.extra.MIRRORED";
 
     public static final String SOURCE_CAMERA = "camera";
     public static final String SOURCE_GALLERY = "gallery";
     public static final String SOURCE_TYPED = "typed";
 
+    /** Ảnh quét cũ hơn mốc này được coi là rác (ứng dụng từng bị kill giữa chừng). */
+    private static final long STALE_SCAN_MS = TimeUnit.HOURS.toMillis(1);
+
     private PreviewView previewView;
+    private View viewfinder;
     private View shutter;
     private ImageView flashButton;
     private ImageCapture imageCapture;
@@ -97,11 +111,22 @@ public class NhanDienVanBan extends BaseActivity {
     @Override
     protected void setupUI() {
         previewView = findViewById(R.id.scan_preview);
+        viewfinder = findViewById(R.id.rkwy18749f7e);
         shutter = findViewById(R.id.rlt13qlg8ijj);
         flashButton = findViewById(R.id.r8d2zphbmx4a);
         // Ảnh Figma chỉ lộ ra khi chưa có camera (chưa cấp quyền hoặc máy lỗi camera).
         previewView.setBackgroundResource(R.drawable.figma_rrzea7zk);
 
+        // Clickable để preview nhận trọn cử chỉ chạm; trả false để ScrollView vẫn cuộn được.
+        previewView.setClickable(true);
+        previewView.setOnTouchListener((view, event) -> {
+            if (event.getAction() == android.view.MotionEvent.ACTION_UP) {
+                focusAt(event.getX(), event.getY());
+            }
+            return false;
+        });
+
+        deleteStaleScanFiles();
         setupAllButtons();
 
         if (hasCameraPermission()) {
@@ -210,8 +235,9 @@ public class NhanDienVanBan extends BaseActivity {
             Preview preview = new Preview.Builder().build();
             preview.setSurfaceProvider(previewView.getSurfaceProvider());
 
+            // Ưu tiên ảnh nét cho OCR thay vì chụp nhanh; văn bản nhỏ vẫn đọc được.
             imageCapture = new ImageCapture.Builder()
-                    .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                    .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
                     .build();
 
             CameraSelector selector = frontCamera
@@ -233,6 +259,22 @@ public class NhanDienVanBan extends BaseActivity {
     private void updateCaptureRotation() {
         if (imageCapture == null || previewView.getDisplay() == null) return;
         imageCapture.setTargetRotation(previewView.getDisplay().getRotation());
+    }
+
+    /** Chạm vào preview để lấy nét và đo sáng đúng chỗ đặt văn bản. */
+    private void focusAt(float x, float y) {
+        if (camera == null) return;
+        try {
+            MeteringPoint point = previewView.getMeteringPointFactory().createPoint(x, y);
+            camera.getCameraControl().startFocusAndMetering(
+                    new FocusMeteringAction.Builder(
+                            point,
+                            FocusMeteringAction.FLAG_AF | FocusMeteringAction.FLAG_AE)
+                            .setAutoCancelDuration(3, TimeUnit.SECONDS)
+                            .build());
+        } catch (Exception error) {
+            logLifecycle("Focus failed: " + error.getMessage());
+        }
     }
 
     private void toggleTorch() {
@@ -280,23 +322,73 @@ public class NhanDienVanBan extends BaseActivity {
         ImageCapture.OutputFileOptions options =
                 new ImageCapture.OutputFileOptions.Builder(file).build();
 
+        // Đo khung ngắm ngay trước khi chụp: vị trí có thể đổi theo kích thước màn hình.
+        float[] crop = viewfinderCrop();
+
         shutter.setEnabled(false);
         imageCapture.takePicture(options, ContextCompat.getMainExecutor(this),
                 new ImageCapture.OnImageSavedCallback() {
                     @Override
                     public void onImageSaved(@NonNull ImageCapture.OutputFileResults results) {
                         shutter.setEnabled(true);
-                        openResult(file.getAbsolutePath(), SOURCE_CAMERA);
+                        openResult(file.getAbsolutePath(), SOURCE_CAMERA, crop, frontCamera);
                     }
 
                     @Override
                     public void onError(@NonNull ImageCaptureException error) {
                         shutter.setEnabled(true);
+                        // Ảnh dở dang không dùng được, xoá luôn khỏi cache.
+                        //noinspection ResultOfMethodCallIgnored
+                        file.delete();
                         logLifecycle("Capture failed: " + error.getMessage());
                         AppDialog.message(NhanDienVanBan.this, "Không chụp được ảnh",
                                 "Hãy thử lại, hoặc chọn ảnh có sẵn từ thư viện.");
                     }
                 });
+    }
+
+    /**
+     * Vị trí khung ngắm so với preview, kèm kích thước preview để màn kết quả quy đổi
+     * sang toạ độ ảnh chụp. Trả {@code null} nếu chưa đo được.
+     */
+    private float[] viewfinderCrop() {
+        if (previewView == null || viewfinder == null) return null;
+        int previewWidth = previewView.getWidth();
+        int previewHeight = previewView.getHeight();
+        if (previewWidth <= 0 || previewHeight <= 0
+                || viewfinder.getWidth() <= 0 || viewfinder.getHeight() <= 0) {
+            return null;
+        }
+
+        int[] previewPosition = new int[2];
+        int[] framePosition = new int[2];
+        previewView.getLocationOnScreen(previewPosition);
+        viewfinder.getLocationOnScreen(framePosition);
+
+        float left = framePosition[0] - previewPosition[0];
+        float top = framePosition[1] - previewPosition[1];
+        return new float[]{
+                left,
+                top,
+                left + viewfinder.getWidth(),
+                top + viewfinder.getHeight(),
+                previewWidth,
+                previewHeight
+        };
+    }
+
+    /** Xoá ảnh quét bị bỏ lại khi tiến trình trước bị kill giữa chừng. */
+    private void deleteStaleScanFiles() {
+        File[] files = getCacheDir().listFiles(
+                (dir, name) -> name.startsWith("scan_") && name.endsWith(".jpg"));
+        if (files == null) return;
+        long cutoff = System.currentTimeMillis() - STALE_SCAN_MS;
+        for (File file : files) {
+            if (file.lastModified() < cutoff) {
+                //noinspection ResultOfMethodCallIgnored
+                file.delete();
+            }
+        }
     }
 
     private void openGallery() {
@@ -306,10 +398,18 @@ public class NhanDienVanBan extends BaseActivity {
     }
 
     private void openResult(String location, String source) {
+        openResult(location, source, null, false);
+    }
+
+    private void openResult(String location, String source, float[] crop, boolean mirrored) {
         if (location == null || location.isEmpty()) return;
         Intent intent = new Intent(this, VanBanVaBanDich.class);
         intent.putExtra(EXTRA_IMAGE, location);
         intent.putExtra(EXTRA_SOURCE, source);
+        if (crop != null) {
+            intent.putExtra(EXTRA_CROP, crop);
+            intent.putExtra(EXTRA_MIRRORED, mirrored);
+        }
         startActivity(intent);
     }
 

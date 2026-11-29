@@ -18,6 +18,7 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
 import com.example.language_app.AppDialog;
@@ -32,6 +33,7 @@ import com.example.language_app.utils.TextScanner;
 import com.example.language_app.utils.TranslationHelper;
 import com.example.language_app.utils.WordTokenizer;
 
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -61,10 +63,21 @@ public class VanBanVaBanDich extends BaseActivity {
     /** Văn bản gõ tay, dùng thay cho ảnh khi màn quét mở hộp thoại nhập liệu. */
     public static final String EXTRA_TYPED_TEXT = "com.example.language_app.extra.TYPED_TEXT";
 
+    /** Văn bản đã nhận diện, lưu lại để xoay màn hình không phải OCR lại ảnh đã xoá. */
+    private static final String STATE_OCR_TEXT = "com.example.language_app.state.OCR_TEXT";
+
     private final ExecutorService imageExecutor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private Runnable ocrTimeout;
+    /** Tăng mỗi lần nhận diện; callback của lần cũ bị bỏ qua. */
+    private int ocrId;
+    /** Bitmap đang được ML Kit xử lý, giữ tham chiếu để dọn khi cần. */
+    private Bitmap ocrBitmap;
+    /** Văn bản khôi phục sau khi xoay màn hình / tiến trình bị kill. */
+    private String restoredText;
+    private boolean textReady;
+    private ScanImage.Crop crop;
     private TextView sourceView;
     private TextView translationView;
     private SpannableString content;
@@ -92,7 +105,18 @@ public class VanBanVaBanDich extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            restoredText = savedInstanceState.getString(STATE_OCR_TEXT);
+        }
         setContentView(R.layout.activity_van_ban_va_ban_dich);
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (textReady && content != null) {
+            outState.putString(STATE_OCR_TEXT, content.toString());
+        }
     }
 
     @Override
@@ -141,6 +165,11 @@ public class VanBanVaBanDich extends BaseActivity {
             showText(typedText.trim());
             return;
         }
+        if (restoredText != null && !restoredText.trim().isEmpty()) {
+            // Xoay màn hình: dùng lại kết quả cũ, ảnh cache có thể đã bị xoá.
+            showText(restoredText.trim());
+            return;
+        }
         if (imageLocation == null) {
             sourceView.setText("Chưa có ảnh để nhận diện");
             translationView.setText("Hãy quay lại màn quét và chọn một ảnh.");
@@ -151,10 +180,14 @@ public class VanBanVaBanDich extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        // Vô hiệu hoá mọi callback OCR còn bay; chúng sẽ tự bỏ qua khi trả về.
+        ocrId++;
         mainHandler.removeCallbacks(ocrTimeout);
         if (scanner != null) scanner.close();
         if (translationHelper != null) translationHelper.close();
         imageExecutor.shutdownNow();
+        // Chỉ xoá khi thực sự rời màn hình; xoay máy vẫn cần ảnh cho lần tạo lại.
+        if (isFinishing()) deleteScanCache();
         super.onDestroy();
     }
 
@@ -166,6 +199,14 @@ public class VanBanVaBanDich extends BaseActivity {
         if (imageSource == null) {
             imageSource = typedText != null ? NhanDienVanBan.SOURCE_TYPED
                     : NhanDienVanBan.SOURCE_CAMERA;
+        }
+        if (intent != null) {
+            float[] bounds = intent.getFloatArrayExtra(NhanDienVanBan.EXTRA_CROP);
+            if (bounds != null && bounds.length == 6) {
+                crop = new ScanImage.Crop(
+                        bounds[0], bounds[1], bounds[2], bounds[3], bounds[4], bounds[5],
+                        intent.getBooleanExtra(NhanDienVanBan.EXTRA_MIRRORED, false));
+            }
         }
     }
 
@@ -187,35 +228,45 @@ public class VanBanVaBanDich extends BaseActivity {
     private void recognise() {
         if (processing) return;
         processing = true;
+        final int requestId = ++ocrId;
         sourceView.setText("Đang nhận diện văn bản…");
         translationView.setText("Đang chờ kết quả nhận diện");
         mainHandler.postDelayed(ocrTimeout, OCR_TIMEOUT_MS);
 
         String location = imageLocation;
+        ScanImage.Crop target = crop;
         imageExecutor.execute(() -> {
             Bitmap bitmap;
             try {
-                bitmap = ScanImage.decode(this, location);
+                bitmap = ScanImage.decode(this, location, target);
             } catch (Exception error) {
-                runOnUiThread(() -> onImageError(error));
+                runOnUiThread(() -> {
+                    if (requestId == ocrId) onImageError(error);
+                });
                 return;
             }
-            runOnUiThread(() -> runOcr(bitmap));
+            runOnUiThread(() -> runOcr(bitmap, requestId));
         });
     }
 
-    private void runOcr(Bitmap bitmap) {
-        if (isFinishing() || isDestroyed()) {
+    private void runOcr(Bitmap bitmap, int requestId) {
+        if (requestId != ocrId || isFinishing() || isDestroyed()) {
             bitmap.recycle();
             return;
         }
         if (scanner == null) scanner = new TextScanner();
+        ocrBitmap = bitmap;
 
         scanner.scan(bitmap, new TextScanner.Callback() {
             @Override
             public void onSuccess(String text) {
+                // Kết quả của lần nhận diện đã bị huỷ (timeout hoặc activity đóng) thì bỏ.
+                if (requestId != ocrId) {
+                    recycleOcrBitmap(bitmap);
+                    return;
+                }
                 mainHandler.removeCallbacks(ocrTimeout);
-                bitmap.recycle();
+                recycleOcrBitmap(bitmap);
                 processing = false;
                 String cleaned = text == null ? "" : text.trim();
                 if (cleaned.isEmpty()) {
@@ -225,12 +276,18 @@ public class VanBanVaBanDich extends BaseActivity {
                     return;
                 }
                 showText(cleaned);
+                // Đã có văn bản trong bộ nhớ (và trong saved state), ảnh cache không cần nữa.
+                deleteScanCache();
             }
 
             @Override
             public void onError(Exception error) {
+                if (requestId != ocrId) {
+                    recycleOcrBitmap(bitmap);
+                    return;
+                }
                 mainHandler.removeCallbacks(ocrTimeout);
-                bitmap.recycle();
+                recycleOcrBitmap(bitmap);
                 processing = false;
                 logLifecycle("OCR failed: " + error.getMessage());
                 sourceView.setText("Không nhận diện được văn bản");
@@ -240,12 +297,35 @@ public class VanBanVaBanDich extends BaseActivity {
         });
     }
 
+    private void recycleOcrBitmap(Bitmap bitmap) {
+        if (bitmap == null) return;
+        if (bitmap == ocrBitmap) ocrBitmap = null;
+        if (!bitmap.isRecycled()) bitmap.recycle();
+    }
+
+    /** Xoá ảnh chụp tạm trong cache; ảnh thư viện do người dùng quản lý nên giữ nguyên. */
+    private void deleteScanCache() {
+        if (!NhanDienVanBan.SOURCE_CAMERA.equals(imageSource) || imageLocation == null) {
+            return;
+        }
+        String path = imageLocation.startsWith("file:")
+                ? imageLocation.substring("file:".length())
+                : imageLocation;
+        File file = new File(path);
+        if (!file.getName().startsWith("scan_") || !file.getName().endsWith(".jpg")) return;
+        File parent = file.getParentFile();
+        if (parent == null || !parent.equals(getCacheDir())) return;
+        //noinspection ResultOfMethodCallIgnored
+        file.delete();
+    }
+
     /** Hiển thị văn bản đã có (OCR xong hoặc người dùng gõ tay) và bắt đầu dịch. */
     private void showText(String text) {
         content = new SpannableString(text);
         sourceView.setText(content);
         words = WordTokenizer.tokenize(text);
         phraseFixes.clear();
+        textReady = true;
         translate(text);
     }
 
@@ -367,6 +447,8 @@ public class VanBanVaBanDich extends BaseActivity {
     private void onOcrTimeout() {
         if (!processing) return;
         processing = false;
+        // Vô hiệu hoá lần nhận diện đang chạy: nếu ML Kit trả về muộn, kết quả bị bỏ.
+        ocrId++;
         sourceView.setText("Nhận diện quá lâu");
         translationView.setText("Máy chưa trả về kết quả. Hãy thử lại.");
         askRetry();

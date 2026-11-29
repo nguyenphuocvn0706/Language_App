@@ -22,6 +22,35 @@ public final class ScanImage {
     /** Độ dài cạnh lớn nhất sau khi thu nhỏ: đủ nét cho OCR, vẫn an toàn bộ nhớ. */
     private static final int MAX_SIDE = 2048;
 
+    /**
+     * Vùng ảnh người dùng đã đặt trong khung ngắm, tính bằng pixel của {@code PreviewView}.
+     *
+     * <p>Ảnh chụp có kích thước và hướng khác preview, nên phải quy đổi vùng này sang toạ độ
+     * ảnh trước khi cắt. Preview hiển thị theo kiểu {@code fillCenter}, tức ảnh được phóng
+     * đều để phủ kín view rồi cắt phần thừa ở giữa.
+     */
+    public static final class Crop {
+        public final float left;
+        public final float top;
+        public final float right;
+        public final float bottom;
+        public final float previewWidth;
+        public final float previewHeight;
+        /** Camera trước: preview bị lật ngang còn ảnh chụp thì không. */
+        public final boolean mirrored;
+
+        public Crop(float left, float top, float right, float bottom,
+                    float previewWidth, float previewHeight, boolean mirrored) {
+            this.left = left;
+            this.top = top;
+            this.right = right;
+            this.bottom = bottom;
+            this.previewWidth = previewWidth;
+            this.previewHeight = previewHeight;
+            this.mirrored = mirrored;
+        }
+    }
+
     private ScanImage() {
     }
 
@@ -29,6 +58,15 @@ public final class ScanImage {
      * @param location đường dẫn tệp tuyệt đối, hoặc URI {@code content://} / {@code file://}
      */
     public static Bitmap decode(Context context, String location) throws IOException {
+        return decode(context, location, null);
+    }
+
+    /**
+     * Đọc ảnh, xoay theo EXIF rồi cắt đúng vùng khung ngắm (nếu có).
+     *
+     * @param crop vùng khung ngắm trong preview, hoặc {@code null} để giữ nguyên ảnh
+     */
+    public static Bitmap decode(Context context, String location, Crop crop) throws IOException {
         if (location == null || location.isEmpty()) {
             throw new IOException("Không có ảnh để đọc.");
         }
@@ -62,7 +100,8 @@ public final class ScanImage {
             // Không có EXIF (ví dụ ảnh PNG từ thư viện) thì giữ nguyên hướng.
         }
 
-        return rotate(bitmap, orientation);
+        Bitmap upright = rotate(bitmap, orientation);
+        return crop == null ? upright : crop(upright, crop);
     }
 
     private static InputStream open(Context context, String location) throws IOException {
@@ -74,13 +113,75 @@ public final class ScanImage {
         return new java.io.FileInputStream(location);
     }
 
-    private static int sampleSize(int width, int height) {
-        int sample = 1;
+    /**
+     * Chọn {@code inSampleSize} (luỹ thừa 2) sao cho cạnh dài sau khi giải mã không vượt
+     * {@link #MAX_SIDE}. Điều kiện dùng {@code >} chứ không phải {@code >=} để ảnh 2049 px
+     * cũng được thu nhỏ, tránh trường hợp cạnh dài vẫn hơn 2048 px.
+     */
+    static int sampleSize(int width, int height) {
         int longest = Math.max(width, height);
-        while (longest / (sample * 2) >= MAX_SIDE) {
+        int sample = 1;
+        while (longest > MAX_SIDE * sample) {
             sample *= 2;
         }
         return sample;
+    }
+
+    /**
+     * Cắt phần ảnh nằm trong khung ngắm. Toạ độ khung được đo trên preview, nên trước hết
+     * quy đổi theo cách preview đang phủ ảnh ({@code fillCenter}), sau đó lật ngang nếu là
+     * camera trước.
+     */
+    private static Bitmap crop(Bitmap bitmap, Crop crop) {
+        int[] bounds = cropBounds(bitmap.getWidth(), bitmap.getHeight(), crop);
+        // Khung quá nhỏ hoặc nằm ngoài ảnh thì giữ nguyên ảnh gốc để OCR vẫn có dữ liệu.
+        if (bounds == null) {
+            return bitmap;
+        }
+
+        Bitmap cropped = Bitmap.createBitmap(
+                bitmap, bounds[0], bounds[1], bounds[2] - bounds[0], bounds[3] - bounds[1]);
+        if (cropped != bitmap) bitmap.recycle();
+        return cropped;
+    }
+
+    /**
+     * Quy đổi khung ngắm trên preview sang toạ độ pixel của ảnh đã xoay.
+     *
+     * @return {@code [left, top, right, bottom]} trong ảnh, hoặc {@code null} nếu không cắt
+     */
+    static int[] cropBounds(int imageWidth, int imageHeight, Crop crop) {
+        if (imageWidth <= 0 || imageHeight <= 0
+                || crop.previewWidth <= 0 || crop.previewHeight <= 0) {
+            return null;
+        }
+
+        // fillCenter: phóng ảnh đều nhau đến khi phủ kín preview, phần thừa bị cắt ở giữa.
+        float scale = Math.max(
+                crop.previewWidth / imageWidth, crop.previewHeight / imageHeight);
+        float offsetX = (imageWidth * scale - crop.previewWidth) / 2f;
+        float offsetY = (imageHeight * scale - crop.previewHeight) / 2f;
+
+        float left = crop.left;
+        float right = crop.right;
+        if (crop.mirrored) {
+            left = crop.previewWidth - crop.right;
+            right = crop.previewWidth - crop.left;
+        }
+
+        int x0 = clamp(Math.round((left + offsetX) / scale), 0, imageWidth - 1);
+        int x1 = clamp(Math.round((right + offsetX) / scale), x0 + 1, imageWidth);
+        int y0 = clamp(Math.round((crop.top + offsetY) / scale), 0, imageHeight - 1);
+        int y1 = clamp(Math.round((crop.bottom + offsetY) / scale), y0 + 1, imageHeight);
+
+        if (x1 - x0 < 16 || y1 - y0 < 16) {
+            return null;
+        }
+        return new int[]{x0, y0, x1, y1};
+    }
+
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(value, max));
     }
 
     private static Bitmap rotate(Bitmap bitmap, int orientation) {

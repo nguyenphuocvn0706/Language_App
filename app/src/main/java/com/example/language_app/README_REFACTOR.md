@@ -113,12 +113,18 @@ The scanning feature is on-device only: no backend OCR or translation endpoint i
 
 - **`screens/NhanDienVanBan`** hosts a CameraX `PreviewView` (`scan_preview`) inside the
   Figma viewfinder. It asks for `CAMERA` at open time, binds `Preview` + `ImageCapture` to the
-  activity lifecycle, and captures into a JPEG in the cache directory. The gallery button uses
-  the system photo picker (`PickVisualMedia`). Both paths open `VanBanVaBanDich` with the image
-  location and a `camera` / `gallery` source label. If the permission is denied, the screen
-  keeps the Figma scene as a placeholder and only offers the gallery.
-- **`utils/ScanImage`** decodes the image off the main thread, downsamples it to a 2048 px
-  longest side and applies the EXIF orientation before OCR (camera photos are stored unrotated).
+  activity lifecycle, and captures into a JPEG in the cache directory with
+  `CAPTURE_MODE_MAXIMIZE_QUALITY`. Tapping the preview triggers tap-to-focus / tap-to-meter.
+  The gallery button uses the system photo picker (`PickVisualMedia`). Both paths open
+  `VanBanVaBanDich` with the image location and a `camera` / `gallery` source label. Camera
+  captures also carry the measured viewfinder rectangle and front-camera mirror flag. If the
+  permission is denied, the screen keeps the Figma scene as a placeholder and only offers the
+  gallery.
+- **`utils/ScanImage`** decodes the image off the main thread, downsamples it so the longest
+  side is at most 2048 px, applies the EXIF orientation, then crops the camera image to the
+  viewfinder. The crop maps the preview rectangle through the `fillCenter` scaling and flips it
+  for the front camera; gallery images are not cropped. The decoder recycles the intermediate
+  bitmap after cropping.
 - **`utils/TextScanner`** wraps ML Kit Text Recognition (Latin model, bundled in the APK). It
   merges the recognised lines into one paragraph and reports failures through a callback.
 - **`utils/TranslationHelper`** translates English → Vietnamese with ML Kit Translate. It checks
@@ -129,7 +135,13 @@ The scanning feature is on-device only: no backend OCR or translation endpoint i
   translation and shows the image origin and time. The result screen is intentionally limited to
   the original text, the translation and the "Chạm một từ để tra nghĩa" hint; the old static
   word cards and the unused "save to history" button were removed. A 30-second watchdog recovers
-  the UI if the OCR engine never answers.
+  the UI if the OCR engine never answers. Every recognition run carries a token, so a late
+  ML Kit callback after a timeout or `onDestroy` is ignored instead of overwriting newer text.
+  The recognised text is kept in the saved instance state, which lets a rotation reuse it
+  without re-reading the image.
+- Camera cache hygiene: the `scan_*.jpg` file is deleted as soon as OCR succeeds, or when the
+  result screen is finished without success (for example after a retry prompt). Files left
+  behind by a killed process are removed by the scanner after one hour.
 
 Dependencies: CameraX `1.6.2` (`camera-core`, `camera-camera2`, `camera-lifecycle`,
 `camera-view`), `com.google.mlkit:text-recognition:16.0.1`, `androidx.exifinterface:1.4.2`,
