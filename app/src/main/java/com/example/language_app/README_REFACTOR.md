@@ -130,7 +130,11 @@ The scanning feature is on-device only: no backend OCR or translation endpoint i
 - **`utils/TranslationHelper`** translates English → Vietnamese with ML Kit Translate. It checks
   the downloaded models through `RemoteModelManager`; missing packs are downloaded first,
   honouring `LanguagePackStore.autoWifi`, before translating. Errors distinguish a failed model
-  download (offer the language screen) from a failed translation (offer a retry).
+  download (offer the language screen) from a failed translation (offer a retry). Only the
+  inference step has a 20-second watchdog: a translation that never finishes reports a timeout
+  through `Callback.onTimeout()` instead of leaving the screen on "Đang dịch…". Callbacks are
+  delivered once, and `close()` marks the helper closed so a late ML Kit answer cannot touch a
+  finished screen. Model downloads are deliberately excluded from the timeout.
 - **`screens/VanBanVaBanDich`** fills the Figma cards with the recognised text and the
   translation and shows the image origin and time. The result screen is intentionally limited to
   the original text, the translation and the "Chạm một từ để tra nghĩa" hint; the old static
@@ -197,6 +201,12 @@ network calls are the free dictionary API and, optionally, Gemini for idiom expl
   and `screens/VanBanVaBanDich` re-translates the whole text with every known phrase replaced by a
   temporary token before substituting the Vietnamese meaning. Other words stay on-device with
   ML Kit.
+- **Robust token substitution:** `utils/TranslationTokens` replaces a placeholder after ML Kit has
+  translated the rest of the sentence. Matching ignores case and tolerates spaces, hyphens or
+  underscores that ML Kit may insert inside the token (`ZQXQA`, `zqxqa`, `ZQXQ A`, `ZQXQ-A`), and
+  replaces every occurrence while escaping `$` and `\` in the Vietnamese meaning. Both the sheet
+  sentence and the whole-text retranslation normalize whitespace before sending the marked text
+  to ML Kit, so the first pass and the phrase-corrected pass translate the same shape of input.
 - **Ask AI about this word** opens `screens/ChatActivity`, a small chat grounded in the scanned
   text with suggestion chips (summarise, main idea, translate all).
 - **Saving words:** `screens/WordSheetFragment` has a "Lưu vào bộ thẻ" button. When more than one
