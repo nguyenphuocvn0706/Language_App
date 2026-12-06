@@ -1,6 +1,8 @@
 package com.example.language_app.utils;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 
 import com.example.language_app.LanguagePackStore;
 import com.google.mlkit.common.MlKitException;
@@ -37,13 +39,26 @@ public final class TranslationHelper implements AutoCloseable {
          * @param modelMissing {@code true} khi lỗi xảy ra lúc tải model (gói dịch chưa sẵn sàng).
          */
         void onError(String message, boolean modelMissing);
+
+        /**
+         * ML Kit không trả kết quả trong thời gian cho phép. Mặc định coi như lỗi thường;
+         * màn hình nào muốn xử lý riêng (ví dụ chỉ hiện trạng thái) có thể override.
+         */
+        default void onTimeout() {
+            onError("Dịch quá lâu. Hãy thử lại.", false);
+        }
     }
 
     private static final String SOURCE = TranslateLanguage.ENGLISH;
     private static final String TARGET = LanguagePackStore.TARGET;
 
+    /** Chặn trường hợp ML Kit Translate không bao giờ trả về. */
+    private static final long TRANSLATE_TIMEOUT_MS = 20_000L;
+
     private final Translator translator;
     private final boolean requireWifi;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private boolean closed;
 
     public TranslationHelper(Context context) {
         requireWifi = LanguagePackStore.autoWifi(context);
@@ -54,9 +69,11 @@ public final class TranslationHelper implements AutoCloseable {
     }
 
     public void translate(String source, Callback callback) {
+        if (closed) return;
         RemoteModelManager.getInstance()
                 .getDownloadedModels(TranslateRemoteModel.class)
                 .addOnSuccessListener(models -> {
+                    if (closed) return;
                     if (hasModel(models, SOURCE) && hasModel(models, TARGET)) {
                         run(source, callback);
                     } else {
@@ -65,25 +82,49 @@ public final class TranslationHelper implements AutoCloseable {
                     }
                 })
                 .addOnFailureListener(error -> {
+                    if (closed) return;
                     callback.onDownloadingModel();
                     downloadThenTranslate(source, callback);
                 });
     }
 
     private void downloadThenTranslate(String source, Callback callback) {
+        if (closed) return;
         DownloadConditions.Builder builder = new DownloadConditions.Builder();
         if (requireWifi) builder.requireWifi();
         translator.downloadModelIfNeeded(builder.build())
                 .addOnSuccessListener(ignored -> run(source, callback))
-                .addOnFailureListener(error ->
-                        callback.onError(downloadMessage(error), true));
+                .addOnFailureListener(error -> {
+                    if (closed) return;
+                    callback.onError(downloadMessage(error), true);
+                });
     }
 
     private void run(String source, Callback callback) {
+        if (closed) return;
+
+        // Chỉ canh thời gian phần suy luận dịch; tải model có thể lâu hơn tùy mạng.
+        final boolean[] settled = {false};
+        final Runnable timeout = () -> {
+            if (settled[0] || closed) return;
+            settled[0] = true;
+            callback.onTimeout();
+        };
+        mainHandler.postDelayed(timeout, TRANSLATE_TIMEOUT_MS);
+
         translator.translate(source)
-                .addOnSuccessListener(callback::onSuccess)
-                .addOnFailureListener(error ->
-                        callback.onError("Không dịch được đoạn văn. Hãy thử lại.", false));
+                .addOnSuccessListener(translated -> {
+                    if (settled[0] || closed) return;
+                    settled[0] = true;
+                    mainHandler.removeCallbacks(timeout);
+                    callback.onSuccess(translated);
+                })
+                .addOnFailureListener(error -> {
+                    if (settled[0] || closed) return;
+                    settled[0] = true;
+                    mainHandler.removeCallbacks(timeout);
+                    callback.onError("Không dịch được đoạn văn. Hãy thử lại.", false);
+                });
     }
 
     private String downloadMessage(Exception error) {
@@ -116,6 +157,8 @@ public final class TranslationHelper implements AutoCloseable {
 
     @Override
     public void close() {
+        closed = true;
+        mainHandler.removeCallbacksAndMessages(null);
         translator.close();
     }
 }

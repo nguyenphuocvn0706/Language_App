@@ -362,6 +362,14 @@ public class VanBanVaBanDich extends BaseActivity {
                             "Đóng", null, false);
                 }
             }
+
+            @Override
+            public void onTimeout() {
+                // Không mở dialog thử lại cho timeout; chỉ báo trạng thái để người dùng
+                // có thể chạm từ hoặc quay lại sau.
+                if (requestId != translationId) return;
+                translationView.setText("Dịch quá lâu. Hãy thử lại sau.");
+            }
         });
     }
 
