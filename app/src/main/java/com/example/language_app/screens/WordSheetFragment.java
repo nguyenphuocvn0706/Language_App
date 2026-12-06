@@ -26,6 +26,7 @@ import com.example.language_app.utils.LlmClient;
 import com.example.language_app.utils.PhraseInsight;
 import com.example.language_app.utils.PhraseRepository;
 import com.example.language_app.utils.TranslationHelper;
+import com.example.language_app.utils.TranslationTokens;
 import com.example.language_app.utils.WordInsight;
 import com.example.language_app.utils.WordInsightRepository;
 
@@ -37,8 +38,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Bottom sheet showing the Vietnamese translation and English dictionary senses for
@@ -385,8 +384,9 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
 
         final String meaning = phraseInsight.meaningVi;
         final String token = "ZQXZQX";
-        String marked = sentence.substring(0, index) + token
-                + sentence.substring(index + phraseText.length());
+        String marked = (sentence.substring(0, index) + token
+                + sentence.substring(index + phraseText.length()))
+                .replaceAll("\\s+", " ").trim();
         repository.translateText(marked, new TranslationHelper.Callback() {
             @Override
             public void onDownloadingModel() {
@@ -398,9 +398,7 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
                 if (getView() == null) {
                     return;
                 }
-                String corrected = Pattern.compile("zqxzqx", Pattern.CASE_INSENSITIVE)
-                        .matcher(translated)
-                        .replaceAll(Matcher.quoteReplacement(meaning));
+                String corrected = TranslationTokens.replace(translated, token, meaning);
                 correctedSentence = corrected;
                 if (lastInsight != null) {
                     lastInsight.translatedSentence = corrected;

@@ -31,6 +31,7 @@ import com.example.language_app.utils.ScanImage;
 import com.example.language_app.utils.ScreenNavigator;
 import com.example.language_app.utils.TextScanner;
 import com.example.language_app.utils.TranslationHelper;
+import com.example.language_app.utils.TranslationTokens;
 import com.example.language_app.utils.WordTokenizer;
 
 import java.io.File;
@@ -43,8 +44,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Văn Bản Và Bản Dịch (Text &amp; Translation) Activity.
@@ -413,6 +412,7 @@ public class VanBanVaBanDich extends BaseActivity {
         for (PhraseFix fix : descending) {
             marked = marked.substring(0, fix.start) + fix.token + marked.substring(fix.end);
         }
+        marked = marked.replaceAll("\\s+", " ").trim();
 
         final int requestId = ++translationId;
         if (translationHelper == null) translationHelper = new TranslationHelper(this);
@@ -429,9 +429,7 @@ public class VanBanVaBanDich extends BaseActivity {
                 }
                 String corrected = translated;
                 for (PhraseFix fix : phraseFixes) {
-                    corrected = Pattern.compile(fix.token, Pattern.CASE_INSENSITIVE)
-                            .matcher(corrected)
-                            .replaceAll(Matcher.quoteReplacement(fix.meaning));
+                    corrected = TranslationTokens.replace(corrected, fix.token, fix.meaning);
                 }
                 translationView.setText(corrected);
             }
