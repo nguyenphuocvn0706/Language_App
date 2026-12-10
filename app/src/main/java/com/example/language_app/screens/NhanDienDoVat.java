@@ -32,6 +32,8 @@ import com.example.language_app.AppDialog;
 import com.example.language_app.DeckStore;
 import com.example.language_app.R;
 import com.example.language_app.data.CardRepository;
+import com.example.language_app.data.HistoryEntry;
+import com.example.language_app.data.HistoryStore;
 import com.example.language_app.data.LocalCardRepository;
 import com.example.language_app.data.SavedWord;
 import com.example.language_app.utils.BaseActivity;
@@ -544,6 +546,45 @@ public class NhanDienDoVat extends BaseActivity {
         renderWordList();
         photoView.post(this::renderPhotoChips);
         updateSaveControls();
+        recordObjectHistory(objects);
+    }
+
+    /** Lưu danh sách đồ vật vừa nhận diện vào lịch sử tra cứu trên thiết bị. */
+    private void recordObjectHistory(List<DetectedObject> detected) {
+        if (detected == null || detected.isEmpty()) {
+            return;
+        }
+        StringBuilder words = new StringBuilder();
+        StringBuilder meanings = new StringBuilder();
+        StringBuilder detail = new StringBuilder();
+        for (DetectedObject item : detected) {
+            if (words.length() > 0) {
+                words.append(" · ");
+            }
+            words.append(item.word);
+            if (!item.meaningVi.isEmpty()) {
+                if (meanings.length() > 0) {
+                    meanings.append(" · ");
+                }
+                meanings.append(item.meaningVi);
+            }
+            if (detail.length() > 0) {
+                detail.append('\n');
+            }
+            detail.append(item.word);
+            if (!item.meaningVi.isEmpty()) {
+                detail.append(": ").append(item.meaningVi);
+            }
+        }
+
+        HistoryEntry entry = new HistoryEntry();
+        entry.type = HistoryEntry.TYPE_OBJECT;
+        entry.title = words.toString();
+        entry.subtitle = meanings.toString();
+        entry.detail = detail.toString();
+        entry.context = NhanDienVanBan.SOURCE_GALLERY.equals(imageSource)
+                ? "Ảnh từ thư viện" : "Ảnh từ máy ảnh";
+        HistoryStore.record(this, entry);
     }
 
     private void renderWordList() {
