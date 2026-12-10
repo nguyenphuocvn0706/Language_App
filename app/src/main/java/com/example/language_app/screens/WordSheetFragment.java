@@ -78,6 +78,7 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
     private TextView translatedMeaningText;
     private TextView translatedExampleText;
     private TextView vietnameseErrorText;
+    private View contextContainer;
     private TextView contextLabel;
     private TextView sentenceText;
     private TextView sentenceTranslationText;
@@ -152,6 +153,7 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         translatedMeaningText = root.findViewById(R.id.translatedMeaningText);
         translatedExampleText = root.findViewById(R.id.translatedExampleText);
         vietnameseErrorText = root.findViewById(R.id.vietnameseErrorText);
+        contextContainer = root.findViewById(R.id.contextContainer);
         contextLabel = root.findViewById(R.id.contextLabel);
         sentenceText = root.findViewById(R.id.sentenceText);
         sentenceTranslationText = root.findViewById(R.id.sentenceTranslationText);
@@ -479,6 +481,9 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
                 insight.translationFailed ? View.VISIBLE : View.GONE);
 
         boolean hasSentence = !insight.sentence.isEmpty();
+        if (contextContainer != null) {
+            contextContainer.setVisibility(hasSentence ? View.VISIBLE : View.GONE);
+        }
         contextLabel.setVisibility(hasSentence ? View.VISIBLE : View.GONE);
         sentenceText.setVisibility(hasSentence ? View.VISIBLE : View.GONE);
         sentenceText.setText(insight.sentence);

@@ -2,6 +2,7 @@ package com.example.language_app;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.util.Patterns;
 import android.view.View;
 import android.widget.EditText;
@@ -34,6 +35,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
                 if (status == 200) {
                     Intent intent = new Intent(this, ResetPasswordActivity.class);
                     intent.putExtra("email", email);
+                    intent.putExtra("code_sent_at_elapsed", SystemClock.elapsedRealtime());
                     startActivity(intent);
                 } else {
                     AppDialog.message(this, "Không gửi được mã",

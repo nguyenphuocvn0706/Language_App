@@ -1,107 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
-
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/bg_saved_word_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="16dp">
+    <TextView
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_saved_word_badge"
+        android:gravity="center"
+        android:text="Aa"
+        android:textColor="#337A4E"
+        android:textSize="16sp"
+        android:textStyle="bold" />
     <LinearLayout
-        android:id="@+id/saved_word_row"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="?attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingVertical="14dp">
-
-        <LinearLayout
-            android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_marginStart="14dp"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/saved_word_title"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="12dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/saved_word_word"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="#233D32"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/saved_word_phonetic"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:textColor="#758078"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/saved_word_meaning"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:textColor="#233D32"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/saved_word_meta"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="#758078"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <ImageView
-            android:id="@+id/saved_word_speak"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginEnd="4dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:contentDescription="Phát âm"
-            android:focusable="true"
-            android:padding="6dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_volume_2"
-            app:tint="#347454" />
-
-        <ImageView
-            android:id="@+id/saved_word_edit"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginEnd="4dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:contentDescription="Sửa từ"
-            android:focusable="true"
-            android:padding="7dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_tv_edit"
-            app:tint="#758078" />
-
-        <ImageView
-            android:id="@+id/saved_word_delete"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:contentDescription="Xóa từ khỏi bộ thẻ"
-            android:focusable="true"
-            android:padding="7dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_tv_delete"
-            app:tint="#B15C4B" />
+            android:textColor="#203E2F"
+            android:textSize="19sp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/saved_word_meaning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:textColor="#74857A"
+            android:textSize="14sp" />
     </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#E9E3D6" />
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:text="›"
+        android:textColor="#8BAA93"
+        android:textSize="28sp" />
 </LinearLayout>

@@ -3,23 +3,24 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp">
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
 
     <TextView
         android:id="@+id/definitionText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:lineSpacingExtra="2dp"
-        android:textAppearance="?attr/textAppearanceBodyMedium" />
+        android:lineSpacingExtra="3dp"
+        android:textColor="#203E2F"
+        android:textSize="15sp" />
 
     <TextView
         android:id="@+id/exampleText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:textAppearance="?attr/textAppearanceBodySmall"
-        android:textColor="?android:attr/textColorSecondary"
+        android:layout_marginTop="6dp"
+        android:textSize="14sp"
+        android:textColor="#758078"
         android:textStyle="italic"
         android:visibility="gone" />
 </LinearLayout>

@@ -2,6 +2,8 @@ package com.example.language_app;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.CountDownTimer;
+import android.os.SystemClock;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -10,6 +12,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import org.json.JSONObject;
 
 public class ResetPasswordActivity extends AppCompatActivity {
+    private static final long RESEND_WAIT_MS = 60_000L;
+    private CountDownTimer resendTimer;
+    private long lastCodeRequestAt;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -35,6 +41,11 @@ public class ResetPasswordActivity extends AppCompatActivity {
         Button resetButton = findViewById(R.id.verify_submit);
         resetButton.setText("Đặt lại mật khẩu");
         Button resendButton = findViewById(R.id.verify_resend);
+        lastCodeRequestAt = savedInstanceState == null
+                ? getIntent().getLongExtra("code_sent_at_elapsed", 0L)
+                : savedInstanceState.getLong("last_code_request_at", 0L);
+        long remaining = RESEND_WAIT_MS - (SystemClock.elapsedRealtime() - lastCodeRequestAt);
+        if (lastCodeRequestAt > 0 && remaining > 0) startResendCooldown(resendButton, remaining);
 
         resetButton.setOnClickListener(v -> {
             String code = codeInput.getText().toString().trim();
@@ -82,10 +93,42 @@ public class ResetPasswordActivity extends AppCompatActivity {
             JSONObject request = new JSONObject();
             try { request.put("email", email); } catch (Exception ignored) { }
             AuthApi.post(this, "/api/auth/forgot-password", request, (status, body) -> {
-                resendButton.setEnabled(true);
+                if (status == 200) {
+                    lastCodeRequestAt = SystemClock.elapsedRealtime();
+                    startResendCooldown(resendButton, RESEND_WAIT_MS);
+                } else {
+                    resendButton.setEnabled(true);
+                }
                 AppDialog.message(this, status == 200 ? "Đã xử lý yêu cầu" : "Chưa gửi được mã",
                         body.optString(status == 200 ? "message" : "error", "Hãy thử lại."));
             });
         });
+    }
+
+    private void startResendCooldown(Button button, long durationMs) {
+        if (resendTimer != null) resendTimer.cancel();
+        button.setEnabled(false);
+        resendTimer = new CountDownTimer(durationMs, 1000L) {
+            @Override public void onTick(long remaining) {
+                button.setText("Gửi lại mã sau " + ((remaining + 999) / 1000) + "s");
+            }
+
+            @Override public void onFinish() {
+                button.setText("Gửi lại mã");
+                button.setEnabled(true);
+            }
+        }.start();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        outState.putLong("last_code_request_at", lastCodeRequestAt);
+        super.onSaveInstanceState(outState);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (resendTimer != null) resendTimer.cancel();
+        super.onDestroy();
     }
 }

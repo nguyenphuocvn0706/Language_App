@@ -47,6 +47,7 @@
         <activity android:name=".screens.OnTheMatTu" android:exported="false" />
         <activity android:name=".screens.LuyenNgheActivity" android:exported="false" />
         <activity android:name=".screens.ThuVienBoThe" android:exported="false" />
+        <activity android:name=".screens.SavedWordsActivity" android:exported="false" />
         <activity android:name=".screens.ThuVienTaoBoTheMoi" android:exported="false" android:theme="@style/Theme.Language_App.Dialog" />
 
         <activity

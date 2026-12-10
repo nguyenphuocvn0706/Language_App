@@ -138,7 +138,7 @@ public class BoTheChiTiet extends BaseActivity {
 
         LayoutInflater inflater = LayoutInflater.from(this);
         for (SavedWord card : cards) {
-            View row = inflater.inflate(R.layout.item_saved_word, wordList, false);
+            View row = inflater.inflate(R.layout.item_deck_word, wordList, false);
             bindCard(row, card);
             wordList.addView(row);
         }
