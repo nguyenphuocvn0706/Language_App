@@ -10,17 +10,12 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.example.language_app.AppDialog;
 import com.example.language_app.DeckStore;
 import com.example.language_app.HomeActivity;
 import com.example.language_app.ProfileActivity;
 import com.example.language_app.R;
-import com.example.language_app.data.CardRepository;
-import com.example.language_app.data.LocalCardRepository;
-import com.example.language_app.data.SavedWord;
-import com.example.language_app.data.SavedWords;
 import com.example.language_app.utils.BaseActivity;
 import com.example.language_app.utils.ButtonManagerUtil;
 import com.example.language_app.utils.ScreenNavigator;
@@ -67,7 +62,7 @@ public class ThuVienBoThe extends BaseActivity {
 
     private void reloadDecks() {
         decks.clear();
-        decks.addAll(SavedWords.decksWithCounts(this));
+        decks.addAll(DeckStore.load(this));
         renderDecks();
     }
 
@@ -121,14 +116,16 @@ public class ThuVienBoThe extends BaseActivity {
         TextView reviewLabel = item.findViewById(R.id.deck_review_label);
         TextView open = item.findViewById(R.id.deck_open);
 
-        review.setVisibility(deck.due > 0 ? View.VISIBLE : View.GONE);
-        reviewLabel.setText("Ôn " + deck.due + " từ");
-        review.setOnClickListener(v -> openReview(deck));
-
-        open.setText(deck.total > 0 ? "Xem " + deck.total + " từ →" : "Mở bộ thẻ →");
-        open.setVisibility(View.VISIBLE);
-        open.setOnClickListener(v -> openDeck(deck));
-        item.setOnClickListener(v -> openDeck(deck));
+        if (deck.due > 0) {
+            review.setVisibility(View.VISIBLE);
+            open.setVisibility(View.GONE);
+            reviewLabel.setText("Ôn " + deck.due + " từ");
+            review.setOnClickListener(v -> openReview());
+        } else {
+            review.setVisibility(View.GONE);
+            open.setVisibility(View.VISIBLE);
+            open.setOnClickListener(v -> openReview());
+        }
 
         item.findViewById(R.id.deck_edit).setOnClickListener(v -> openEditor(deck));
         item.findViewById(R.id.deck_delete).setOnClickListener(v -> confirmDelete(deck));
@@ -136,20 +133,8 @@ public class ThuVienBoThe extends BaseActivity {
                 anchor -> showDeckMenu(anchor, deck));
     }
 
-    private void openReview(DeckStore.Deck deck) {
-        if (deck.total == 0) {
-            Toast.makeText(this, "Bộ thẻ chưa có từ để ôn", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        Intent intent = new Intent(this, OnTheMatTu.class);
-        intent.putExtra(OnTheMatTu.EXTRA_DECK_ID, deck.id);
-        startActivity(intent);
-    }
-
-    private void openDeck(DeckStore.Deck deck) {
-        Intent intent = new Intent(this, BoTheChiTiet.class);
-        intent.putExtra(BoTheChiTiet.EXTRA_DECK_ID, deck.id);
-        startActivity(intent);
+    private void openReview() {
+        ScreenNavigator.open(this, OnTheMatTu.class);
     }
 
     private void openEditor(DeckStore.Deck deck) {
@@ -165,7 +150,6 @@ public class ThuVienBoThe extends BaseActivity {
                 "Bộ thẻ \"" + deck.name + "\" sẽ bị xóa khỏi thiết bị.",
                 "Xóa",
                 () -> {
-                    deleteCardsOf(deck);
                     decks.remove(deck);
                     DeckStore.save(this, decks);
                     renderDecks();
@@ -173,23 +157,6 @@ public class ThuVienBoThe extends BaseActivity {
                 "Hủy",
                 true
         );
-    }
-
-    /** Xoá mềm toàn bộ thẻ của bộ thẻ sắp bị xoá để chúng không bị mồ côi. */
-    private void deleteCardsOf(DeckStore.Deck deck) {
-        LocalCardRepository repository = new LocalCardRepository(this);
-        for (SavedWord card : repository.activeCards(deck.id)) {
-            repository.delete(card.id, new CardRepository.Callback() {
-                @Override
-                public void onSaved(SavedWord saved) {
-                }
-
-                @Override
-                public void onError(Exception error) {
-                    logLifecycle("Could not delete card " + card.id + ": " + error);
-                }
-            });
-        }
     }
 
     private void showDeckMenu(View anchor, DeckStore.Deck deck) {

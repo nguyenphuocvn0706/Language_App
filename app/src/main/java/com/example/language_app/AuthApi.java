@@ -13,17 +13,17 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-final class AuthApi {
+public final class AuthApi {
     private static final String BASE_URL = "https://language-app.malaysiawest.cloudapp.azure.com";
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
 
-    interface Callback { void onResult(int status, JSONObject body); }
+    public interface Callback { void onResult(int status, JSONObject body); }
 
     static void post(Activity activity, String path, JSONObject request, Callback callback) {
         request(activity, "POST", path, request, false, callback);
     }
 
-    static void authenticated(Activity activity, String method, String path,
+    public static void authenticated(Activity activity, String method, String path,
                               JSONObject request, Callback callback) {
         request(activity, method, path, request, true, callback);
     }

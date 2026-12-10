@@ -98,6 +98,16 @@
             android:textColorHint="#758078"
             android:textSize="20sp" />
 
+        <Button
+            android:id="@+id/verify_resend"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:backgroundTint="#F8F7F0"
+            android:text="Gửi lại mã"
+            android:textAllCaps="false"
+            android:textColor="#347454" />
+
         <LinearLayout
             android:id="@+id/verify_password_fields"
             android:layout_width="match_parent"
@@ -189,14 +199,5 @@
             android:textAllCaps="false"
             android:textColor="#FFFFFF" />
 
-        <Button
-            android:id="@+id/verify_resend"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="12dp"
-            android:backgroundTint="#F8F7F0"
-            android:text="Gửi lại mã"
-            android:textAllCaps="false"
-            android:textColor="#347454" />
     </LinearLayout>
 </ScrollView>

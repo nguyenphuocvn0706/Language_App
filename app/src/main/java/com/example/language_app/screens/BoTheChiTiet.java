@@ -130,25 +130,13 @@ public class BoTheChiTiet extends BaseActivity {
     }
 
     private void bindCard(View row, SavedWord card) {
-        ((TextView) row.findViewById(R.id.saved_word_word)).setText(card.word);
-
-        TextView phonetic = row.findViewById(R.id.saved_word_phonetic);
-        if (card.phonetic == null || card.phonetic.trim().isEmpty()) {
-            phonetic.setVisibility(View.GONE);
-        } else {
-            phonetic.setVisibility(View.VISIBLE);
-            phonetic.setText(card.phonetic);
-        }
+        ((TextView) row.findViewById(R.id.saved_word_title)).setText(card.word);
 
         TextView meaning = row.findViewById(R.id.saved_word_meaning);
         String meaningText = firstNonEmpty(card.meaningVi, card.definitionEn);
         meaning.setText(meaningText.isEmpty() ? "Chưa có nghĩa" : meaningText);
 
-        TextView meta = row.findViewById(R.id.saved_word_meta);
-        meta.setText("Đã lưu " + formatDate(card.createdAt));
-
-        row.findViewById(R.id.saved_word_row).setOnClickListener(v -> showCardDetails(card));
-        row.findViewById(R.id.saved_word_delete).setOnClickListener(v -> confirmDelete(card));
+        row.setOnClickListener(v -> showCardDetails(card));
     }
 
     private void showCardDetails(SavedWord card) {
