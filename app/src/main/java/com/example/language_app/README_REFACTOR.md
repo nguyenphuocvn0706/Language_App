@@ -237,6 +237,28 @@ Setup and caveats:
 - The translation model is downloaded on first use, so the very first lookup needs internet.
 
 
+## Search history
+
+`screens/LichSuTraCuu` is no longer a static Figma mock. It reads real entries from
+`data/HistoryStore`, a JSON/`SharedPreferences` store (`history_store`) that follows the same
+pattern as `LocalCardRepository` and `DeckStore`.
+
+- **What is recorded:** a word lookup in `WordSheetFragment`, a translated paragraph in
+  `VanBanVaBanDich` (OCR or typed text), and a non-empty object detection in `NhanDienDoVat`.
+  Entries carry the title, phonetic/meaning or translation, the context sentence or image source,
+  and a timestamp.
+- **Deduplication and cap:** repeated lookups with the same type, content and context update the
+  existing entry and move it to the top instead of creating duplicates. The store keeps at most
+  200 entries, newest first, so `SharedPreferences` stays small.
+- **Filters and search:** the existing Tất cả / Từ vựng / Văn bản / Đồ vật chips now change the
+  rendered list and their selected colours; the search box filters by title, subtitle, meaning,
+  context and translation.
+- **Details:** tapping a word reopens `WordSheetFragment` with the stored word and sentence;
+  tapping a translated text shows the source and translation and can reopen it in
+  `VanBanVaBanDich` through `EXTRA_TYPED_TEXT`; tapping an object group shows the recognised words
+  and meanings. The screen has an empty state and a confirmed "Xoá lịch sử" action. History is
+  device-local; saving cards and decks is unaffected by clearing it.
+
 ## Migration Results
 
 | Item | Before | After |
