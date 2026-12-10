@@ -17,6 +17,7 @@ import androidx.annotation.Nullable;
 
 import com.example.language_app.DeckStore;
 import com.example.language_app.R;
+import com.example.language_app.data.HistoryEntry;
 import com.example.language_app.data.HistoryStore;
 import com.example.language_app.data.LocalCardRepository;
 import com.example.language_app.data.SavedWord;
@@ -408,6 +409,7 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
                 }
                 sentenceTranslationText.setText(corrected);
                 sentenceTranslationText.setVisibility(View.VISIBLE);
+                recordHistory();
             }
 
             @Override
@@ -500,20 +502,26 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         applyPhraseMeaning(lastPhrase);
         correctSentenceTranslation(lastPhrase);
         updateSaveButton();
+        recordHistory();
+    }
 
-        if (getContext() != null && insight.word != null && !insight.word.trim().isEmpty()) {
-            String meaning = !insight.translatedWord.isEmpty()
-                    ? insight.translatedWord : insight.translatedMeaning;
-            HistoryStore.recordWord(
-                    getContext(),
-                    insight.word,
-                    insight.phonetic,
-                    meaning,
-                    insight.primaryDefinition(),
-                    insight.primaryExample(),
-                    insight.translatedExample,
-                    "Tra từ khi đọc");
+    /**
+     * Ghi lượt tra vào lịch sử trên thiết bị. Bản dịch câu có thể được sửa lại
+     * sau khi biết nghĩa cụm, nên hàm này còn được gọi lại lúc bản dịch đổi.
+     */
+    private void recordHistory() {
+        if (lastInsight == null || !isAdded() || getContext() == null) {
+            return;
         }
+        HistoryEntry entry = new HistoryEntry();
+        entry.type = HistoryEntry.TYPE_WORD;
+        entry.title = lastInsight.word;
+        entry.subtitle = lastInsight.phonetic;
+        entry.detail = lastInsight.translatedWord;
+        entry.context = lastInsight.sentence;
+        entry.translation = correctedSentence != null
+                ? correctedSentence : lastInsight.translatedSentence;
+        HistoryStore.record(requireContext(), entry);
     }
 
     /** Nút lưu phản ánh trạng thái hiện tại của từ trong bộ thẻ mặc định. */

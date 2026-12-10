@@ -1,82 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/history_row"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
-    android:clickable="true"
-    android:focusable="true"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingVertical="10dp">
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:layout_marginBottom="10dp"
+	android:background="@drawable/se3e7ddsw1cr22bffffff"
+	android:clickable="true"
+	android:focusable="true"
+	android:gravity="center_vertical"
+	android:orientation="horizontal"
+	android:padding="14dp">
 
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="10dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
+	<TextView
+		android:id="@+id/history_badge"
+		android:layout_width="42dp"
+		android:layout_height="42dp"
+		android:layout_marginEnd="12dp"
+		android:background="@drawable/cr12be8f0df"
+		android:gravity="center"
+		android:maxLines="1"
+		android:textColor="#347454"
+		android:textSize="15sp"
+		android:textStyle="bold" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="3dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+	<LinearLayout
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_weight="1"
+		android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/history_badge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/cr100be8f0df"
-                android:paddingHorizontal="7dp"
-                android:paddingVertical="2dp"
-                android:text="Từ vựng"
-                android:textColor="#347454"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+		<TextView
+			android:id="@+id/history_title"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:ellipsize="end"
+			android:maxLines="2"
+			android:textColor="#233D32"
+			android:textSize="15sp"
+			android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/history_time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="#758078"
-                android:textSize="11sp" />
-        </LinearLayout>
+		<TextView
+			android:id="@+id/history_subtitle"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="3dp"
+			android:ellipsize="end"
+			android:maxLines="2"
+			android:textColor="#758078"
+			android:textSize="12sp" />
 
-        <TextView
-            android:id="@+id/history_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textColor="#233D32"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+		<TextView
+			android:id="@+id/history_meta"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="4dp"
+			android:textColor="#347454"
+			android:textSize="11sp"
+			android:textStyle="bold" />
+	</LinearLayout>
 
-        <TextView
-            android:id="@+id/history_subtitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textColor="#758078"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <ImageView
-        android:id="@+id/history_delete"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:clickable="true"
-        android:contentDescription="Xóa mục lịch sử"
-        android:focusable="true"
-        android:padding="7dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_lang_delete"
-        app:tint="#758078" />
+	<ImageView
+		android:id="@+id/history_chevron"
+		android:layout_width="18dp"
+		android:layout_height="18dp"
+		android:layout_marginStart="8dp"
+		android:contentDescription="@null"
+		android:src="@drawable/settings_chevron" />
 </LinearLayout>

@@ -27,6 +27,7 @@ import androidx.core.content.ContextCompat;
 import com.example.language_app.AppDialog;
 import com.example.language_app.LanguagePackStore;
 import com.example.language_app.R;
+import com.example.language_app.data.HistoryEntry;
 import com.example.language_app.data.HistoryStore;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
@@ -362,9 +363,7 @@ public class VanBanVaBanDich extends BaseActivity {
             public void onSuccess(String translated) {
                 if (requestId != translationId) return;
                 translationView.setText(translated);
-                String origin = NhanDienVanBan.SOURCE_TYPED.equals(imageSource)
-                        ? getString(R.string.source_typed) : "Quét văn bản";
-                HistoryStore.recordTextScan(VanBanVaBanDich.this, paragraph, translated, origin);
+                recordHistory(paragraph, translated);
             }
 
             @Override
@@ -391,6 +390,23 @@ public class VanBanVaBanDich extends BaseActivity {
                 translationView.setText("Dịch quá lâu. Hãy thử lại sau.");
             }
         });
+    }
+
+    /**
+     * Lưu đoạn văn và bản dịch vào lịch sử tra cứu trên thiết bị. Gọi lại khi
+     * bản dịch được sửa theo cụm sẽ cập nhật đúng bản ghi cũ nhờ khoá chống trùng.
+     */
+    private void recordHistory(String source, String translated) {
+        if (source == null || source.trim().isEmpty()) {
+            return;
+        }
+        HistoryEntry entry = new HistoryEntry();
+        entry.type = HistoryEntry.TYPE_TEXT;
+        entry.title = source.trim();
+        entry.context = source.trim();
+        entry.detail = translated == null ? "" : translated.trim();
+        entry.translation = entry.detail;
+        HistoryStore.record(this, entry);
     }
 
     /**
@@ -460,6 +476,7 @@ public class VanBanVaBanDich extends BaseActivity {
                     corrected = TranslationTokens.replace(corrected, fix.token, fix.meaning);
                 }
                 translationView.setText(corrected);
+                recordHistory(content == null ? "" : content.toString(), corrected);
             }
 
             @Override

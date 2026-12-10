@@ -32,6 +32,7 @@ import com.example.language_app.AppDialog;
 import com.example.language_app.DeckStore;
 import com.example.language_app.R;
 import com.example.language_app.data.CardRepository;
+import com.example.language_app.data.HistoryEntry;
 import com.example.language_app.data.HistoryStore;
 import com.example.language_app.data.LocalCardRepository;
 import com.example.language_app.data.SavedWord;
@@ -545,29 +546,45 @@ public class NhanDienDoVat extends BaseActivity {
         renderWordList();
         photoView.post(this::renderPhotoChips);
         updateSaveControls();
-        recordObjectHistory();
+        recordObjectHistory(objects);
     }
 
-    private void recordObjectHistory() {
-        if (objects.isEmpty()) return;
-        DetectedObject primary = objects.get(0);
-        StringBuilder summary = new StringBuilder();
-        for (int i = 0; i < objects.size(); i++) {
-            DetectedObject item = objects.get(i);
-            if (i > 0) summary.append(", ");
-            summary.append(item.word);
+    /** Lưu danh sách đồ vật vừa nhận diện vào lịch sử tra cứu trên thiết bị. */
+    private void recordObjectHistory(List<DetectedObject> detected) {
+        if (detected == null || detected.isEmpty()) {
+            return;
+        }
+        StringBuilder words = new StringBuilder();
+        StringBuilder meanings = new StringBuilder();
+        StringBuilder detail = new StringBuilder();
+        for (DetectedObject item : detected) {
+            if (words.length() > 0) {
+                words.append(" · ");
+            }
+            words.append(item.word);
             if (!item.meaningVi.isEmpty()) {
-                summary.append(" (").append(item.meaningVi).append(")");
+                if (meanings.length() > 0) {
+                    meanings.append(" · ");
+                }
+                meanings.append(item.meaningVi);
+            }
+            if (detail.length() > 0) {
+                detail.append('\n');
+            }
+            detail.append(item.word);
+            if (!item.meaningVi.isEmpty()) {
+                detail.append(": ").append(item.meaningVi);
             }
         }
-        HistoryStore.recordObjectScan(
-                this,
-                primary.word,
-                primary.phonetic,
-                primary.meaningVi,
-                primary.definitionEn,
-                primary.exampleEn,
-                summary.toString());
+
+        HistoryEntry entry = new HistoryEntry();
+        entry.type = HistoryEntry.TYPE_OBJECT;
+        entry.title = words.toString();
+        entry.subtitle = meanings.toString();
+        entry.detail = detail.toString();
+        entry.context = NhanDienVanBan.SOURCE_GALLERY.equals(imageSource)
+                ? "Ảnh từ thư viện" : "Ảnh từ máy ảnh";
+        HistoryStore.record(this, entry);
     }
 
     private void renderWordList() {
