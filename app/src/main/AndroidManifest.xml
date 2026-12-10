@@ -2,6 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -33,6 +39,9 @@
         <activity android:name=".screens.NhanDienDoVatDaLuuThanhCong" android:exported="false" android:theme="@style/Theme.Language_App.Dialog" />
         <activity android:name=".screens.NhanDienVanBan" android:exported="false" />
         <activity android:name=".screens.VanBanVaBanDich" android:exported="false" />
+        <activity android:name=".screens.ChatActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".screens.BoTheChiTiet" android:exported="false" />
         <activity android:name=".screens.OnTheMatNghia" android:exported="false" />
         <activity android:name=".screens.OnTheMatTu" android:exported="false" />
         <activity android:name=".screens.ThuVienBoThe" android:exported="false" />

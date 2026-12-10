@@ -169,16 +169,16 @@
 				<RelativeLayout
 					android:id="@+id/r8c6v9tqkki7_rl"
 					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
+					android:layout_height="380dp"
 					android:gravity="center_horizontal"
 					android:layout_marginBottom="20dp"
 					>
-					<com.google.android.material.imageview.ShapeableImageView
-						android:id="@+id/r8c6v9tqkki7"
+					<androidx.camera.view.PreviewView
+						android:id="@+id/scan_preview"
 						android:layout_width="match_parent"
-						android:layout_height="wrap_content"
-						android:src="@android:drawable/star_big_on"
-						android:scaleType="fitXY"
+						android:layout_height="match_parent"
+						app:implementationMode="compatible"
+						app:scaleType="fillCenter"
 					/>
 					<LinearLayout
 						android:paddingVertical="20dp"

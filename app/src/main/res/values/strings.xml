@@ -43,4 +43,52 @@
         libero vel nunc consequat, quis tincidunt nisl eleifend. Cras bibendum enim a justo luctus
         vestibulum. Fusce dictum libero quis erat maximus, vitae volutpat diam dignissim.
     </string>
+
+    <!-- Reader / word sheet -->
+    <string name="section_vietnamese">Vietnamese</string>
+    <string name="section_context">In context</string>
+    <string name="section_definitions">English definitions</string>
+    <string name="section_expression">Expression</string>
+    <string name="phrase_checking">Checking for idioms…</string>
+    <string name="phrase_literal">Literal: %1$s</string>
+    <string name="phrase_example">Example: %1$s</string>
+    <string name="phrase_offline_only">Chưa có bản giải nghĩa tiếng Việt cho cụm từ này. Hãy kết nối mạng và thử lại.</string>
+    <string name="ask_ai">Ask AI about this word</string>
+    <string name="save_to_deck">Lưu vào bộ thẻ</string>
+    <string name="saved_to_deck">Đã có trong bộ thẻ</string>
+    <string name="save_failed">Không lưu được từ này</string>
+    <string name="status_looking_up">Looking up…</string>
+    <string name="definitions_empty">No dictionary entry found for this word.</string>
+    <string name="dictionary_unavailable">Dictionary lookup failed. Check your connection.</string>
+    <string name="translation_error">Translation unavailable. The first use needs internet to download the Vietnamese model.</string>
+    <string name="error_generic">Something went wrong: %1$s</string>
+    <string name="retry">Retry</string>
+    <string name="definition_with_pos">%1$d. (%2$s) %3$s</string>
+    <string name="definition_without_pos">%1$d. %3$s</string>
+    <string name="quoted_text">“%1$s”</string>
+    <string name="example_prefix">Example: %1$s</string>
+    <string name="word_ai_question">Explain the word “%1$s” as it is used in this sentence: “%2$s”. Give the part of speech, the Vietnamese meaning, and one example sentence with a Vietnamese translation.</string>
+
+    <!-- Chat -->
+    <string name="chat_title">Ask about this text</string>
+    <string name="chat_hint">Ask a question…</string>
+    <string name="send">Send</string>
+    <string name="prompt_summarize">Summarize</string>
+    <string name="prompt_main_idea">Main idea</string>
+    <string name="prompt_translate_all">Translate all</string>
+    <string name="question_summarize">Summarize this text in Vietnamese.</string>
+    <string name="question_main_idea">What is the main idea of this text? Answer in Vietnamese.</string>
+    <string name="question_translate_all">Translate the whole text into Vietnamese.</string>
+    <string name="chat_missing_key">Gemini API key is missing. Add GEMINI_API_KEY to local.properties and rebuild to enable Q&amp;A.</string>
+    <string name="chat_document_missing">No text loaded. Go back and paste some text first.</string>
+    <string name="chat_typing">…</string>
+    <string name="chat_error_prefix">⚠ %1$s</string>
+
+    <!-- Typed text -->
+    <string name="typed_text_title">Nhập văn bản</string>
+    <string name="typed_text_hint">Dán hoặc gõ đoạn văn tiếng Anh…</string>
+    <string name="typed_text_empty">Hãy nhập văn bản trước khi dịch.</string>
+    <string name="translate">Dịch</string>
+    <string name="cancel">Huỷ</string>
+    <string name="source_typed">Văn bản gõ tay</string>
 </resources>
