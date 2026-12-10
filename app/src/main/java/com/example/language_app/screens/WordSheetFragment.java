@@ -15,14 +15,18 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.example.language_app.DeckStore;
 import com.example.language_app.R;
 import com.example.language_app.data.LocalCardRepository;
 import com.example.language_app.data.SavedWord;
 import com.example.language_app.data.SavedWords;
 import com.example.language_app.utils.DictionaryClient;
+import com.example.language_app.utils.LemmaUtils;
 import com.example.language_app.utils.LlmClient;
 import com.example.language_app.utils.PhraseInsight;
 import com.example.language_app.utils.PhraseRepository;
+import com.example.language_app.utils.TranslationHelper;
+import com.example.language_app.utils.TranslationTokens;
 import com.example.language_app.utils.WordInsight;
 import com.example.language_app.utils.WordInsightRepository;
 
@@ -30,7 +34,9 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -90,6 +96,9 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
     private int requestId;
 
     private WordInsight lastInsight;
+    private PhraseInsight lastPhrase;
+    private String correctedSentence;
+    private String correctedSentenceKey;
     private WordInsightRepository repository;
 
     public static WordSheetFragment newInstance(String word, String sentence, int sentenceStart,
@@ -292,6 +301,7 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         if (getView() == null) {
             return;
         }
+        lastPhrase = insight;
         phraseStatusRow.setVisibility(View.GONE);
         phraseContainer.setVisibility(View.VISIBLE);
 
@@ -309,6 +319,101 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         phraseExampleText.setVisibility(insight.exampleEn.isEmpty() ? View.GONE : View.VISIBLE);
         phraseExampleTranslationText.setText(insight.exampleVi);
         phraseExampleTranslationText.setVisibility(insight.exampleVi.isEmpty() ? View.GONE : View.VISIBLE);
+
+        applyPhraseMeaning(insight);
+        correctSentenceTranslation(insight);
+    }
+
+    /**
+     * Khi từ được chạm là từ đầu của một cụm cố định ("school of fish"), nghĩa của
+     * cả cụm mới là nghĩa đúng trong câu. Dùng nghĩa đó cho phần "Vietnamese" và
+     * cho thẻ được lưu, thay vì bản dịch từ đứng một mình ("trường học").
+     */
+    private void applyPhraseMeaning(PhraseInsight phraseInsight) {
+        if (lastInsight == null || phraseInsight == null
+                || phraseInsight.meaningVi == null || phraseInsight.meaningVi.isEmpty()
+                || !phraseHeadsWord(phraseInsight.phrase, lastInsight.word)) {
+            return;
+        }
+        lastInsight.translatedWord = phraseInsight.meaningVi;
+        if (translatedWordText != null) {
+            translatedWordText.setText(phraseInsight.meaningVi);
+            translatedWordText.setVisibility(View.VISIBLE);
+        }
+    }
+
+    /** True khi {@code word} là từ chính mở đầu cụm (bỏ qua mạo từ a/an/the). */
+    private static boolean phraseHeadsWord(String phrase, String word) {
+        if (phrase == null || word == null) {
+            return false;
+        }
+        String[] tokens = phrase.trim().toLowerCase(Locale.ROOT).split("\\s+");
+        int start = 0;
+        if (tokens.length > 1 && (tokens[0].equals("a") || tokens[0].equals("an")
+                || tokens[0].equals("the"))) {
+            start = 1;
+        }
+        if (start >= tokens.length) {
+            return false;
+        }
+        String head = tokens[start].replaceAll("[^a-z']", "");
+        return LemmaUtils.lemmaCandidates(word).contains(head);
+    }
+
+    /**
+     * Dịch lại câu hiển thị trong sheet với cụm được thay bằng một token, để cụm
+     * giữ đúng nghĩa đã biết thay vì bản dịch từng từ của ML Kit.
+     */
+    private void correctSentenceTranslation(PhraseInsight phraseInsight) {
+        if (repository == null || phraseInsight == null || sentence.isEmpty()
+                || phraseInsight.meaningVi == null || phraseInsight.meaningVi.isEmpty()) {
+            return;
+        }
+        String phraseText = phraseInsight.phrase == null ? "" : phraseInsight.phrase;
+        if (phraseText.isEmpty()) {
+            return;
+        }
+        int index = sentence.toLowerCase(Locale.ROOT)
+                .indexOf(phraseText.toLowerCase(Locale.ROOT));
+        if (index < 0) {
+            return;
+        }
+        final String key = index + ":" + phraseText + ":" + phraseInsight.meaningVi;
+        if (key.equals(correctedSentenceKey)) {
+            return;
+        }
+        correctedSentenceKey = key;
+
+        final String meaning = phraseInsight.meaningVi;
+        final String token = "ZQXZQX";
+        String marked = (sentence.substring(0, index) + token
+                + sentence.substring(index + phraseText.length()))
+                .replaceAll("\\s+", " ").trim();
+        repository.translateText(marked, new TranslationHelper.Callback() {
+            @Override
+            public void onDownloadingModel() {
+                // Bản dịch hiện tại vẫn dùng được.
+            }
+
+            @Override
+            public void onSuccess(String translated) {
+                if (getView() == null) {
+                    return;
+                }
+                String corrected = TranslationTokens.replace(translated, token, meaning);
+                correctedSentence = corrected;
+                if (lastInsight != null) {
+                    lastInsight.translatedSentence = corrected;
+                }
+                sentenceTranslationText.setText(corrected);
+                sentenceTranslationText.setVisibility(View.VISIBLE);
+            }
+
+            @Override
+            public void onError(String message, boolean modelMissing) {
+                // Giữ bản dịch từng từ nếu không dịch lại được.
+            }
+        });
     }
 
     private void notifyPhraseSpan(PhraseInsight insight) {
@@ -378,13 +483,18 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         contextLabel.setVisibility(hasSentence ? View.VISIBLE : View.GONE);
         sentenceText.setVisibility(hasSentence ? View.VISIBLE : View.GONE);
         sentenceText.setText(insight.sentence);
-        sentenceTranslationText.setText(insight.translatedSentence);
+        String sentenceTranslation = correctedSentence != null
+                ? correctedSentence : insight.translatedSentence;
+        sentenceTranslationText.setText(sentenceTranslation);
         sentenceTranslationText.setVisibility(
-                insight.translatedSentence.isEmpty() ? View.GONE : View.VISIBLE);
-
+                sentenceTranslation.isEmpty() ? View.GONE : View.VISIBLE);
         bindDefinitions(insight);
 
         lastInsight = insight;
+        // Cụm từ có thể về trước hoặc sau phần tra từ, nên áp dụng lại sau khi đã
+        // có cả hai để phần "Vietnamese" và thẻ lưu dùng đúng nghĩa trong câu.
+        applyPhraseMeaning(lastPhrase);
+        correctSentenceTranslation(lastPhrase);
         updateSaveButton();
     }
 
@@ -398,11 +508,18 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
             saveToDeckButton.setText(R.string.save_to_deck);
             return;
         }
-        String deckId = SavedWords.defaultDeckId(requireContext());
-        boolean saved = new LocalCardRepository(requireContext())
-                .contains(deckId, lastInsight.word);
+        boolean saved = isWordSaved(lastInsight.word);
         saveToDeckButton.setEnabled(!saved);
         saveToDeckButton.setText(saved ? R.string.saved_to_deck : R.string.save_to_deck);
+    }
+
+    private boolean isWordSaved(String word) {
+        String key = word == null ? "" : word.trim().toLowerCase(Locale.ROOT);
+        for (SavedWord card : new LocalCardRepository(requireContext()).activeCards(null)) {
+            String stored = card.word == null ? "" : card.word.trim().toLowerCase(Locale.ROOT);
+            if (stored.equals(key)) return true;
+        }
+        return false;
     }
 
     private void saveWord() {
@@ -416,6 +533,35 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         card.exampleEn = lastInsight.primaryExample();
         card.sentence = lastInsight.sentence;
 
+        chooseDeck(card);
+    }
+
+    /** Cho người dùng chọn bộ thẻ khi có nhiều hơn một bộ. */
+    private void chooseDeck(SavedWord card) {
+        List<DeckStore.Deck> decks = SavedWords.decksWithCounts(requireContext());
+        if (decks.size() <= 1) {
+            saveToDeck(card, decks.isEmpty() ? null : decks.get(0).id);
+            return;
+        }
+
+        String[] labels = new String[decks.size()];
+        for (int i = 0; i < decks.size(); i++) {
+            DeckStore.Deck deck = decks.get(i);
+            labels[i] = deck.name + " · " + deck.total + " từ";
+        }
+
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Lưu vào bộ thẻ nào?")
+                .setSingleChoiceItems(labels, 0, (dialog, which) -> {
+                    dialog.dismiss();
+                    saveToDeck(card, decks.get(which).id);
+                })
+                .setNegativeButton("Huỷ", null)
+                .show();
+    }
+
+    private void saveToDeck(SavedWord card, String deckId) {
+        if (deckId != null) card.deckId = deckId;
         saveToDeckButton.setEnabled(false);
         SavedWords.save(requireContext(), card, new com.example.language_app.data.CardRepository.Callback() {
             @Override
