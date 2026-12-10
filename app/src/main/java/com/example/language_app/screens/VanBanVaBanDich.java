@@ -15,14 +15,21 @@ import android.text.style.BackgroundColorSpan;
 import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.WindowManager;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
 import com.example.language_app.AppDialog;
+import com.example.language_app.LanguagePackStore;
 import com.example.language_app.R;
+import com.example.language_app.data.HistoryStore;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
 import com.example.language_app.utils.BaseActivity;
 import com.example.language_app.utils.ButtonManagerUtil;
 import com.example.language_app.utils.PhraseIndex;
@@ -88,6 +95,7 @@ public class VanBanVaBanDich extends BaseActivity {
     private String imageLocation;
     private String typedText;
     private String imageSource;
+    private String sourceLanguage;
     private boolean processing;
     /** Tăng mỗi lần dịch để kết quả cũ không ghi đè bản mới nhất. */
     private int translationId;
@@ -199,6 +207,10 @@ public class VanBanVaBanDich extends BaseActivity {
             imageSource = typedText != null ? NhanDienVanBan.SOURCE_TYPED
                     : NhanDienVanBan.SOURCE_CAMERA;
         }
+        sourceLanguage = intent == null ? null : intent.getStringExtra(NhanDienVanBan.EXTRA_SOURCE_LANG);
+        if (sourceLanguage == null || sourceLanguage.trim().isEmpty()) {
+            sourceLanguage = LanguagePackStore.selectedSourceLanguage(this);
+        }
         if (intent != null) {
             float[] bounds = intent.getFloatArrayExtra(NhanDienVanBan.EXTRA_CROP);
             if (bounds != null && bounds.length == 6) {
@@ -302,9 +314,9 @@ public class VanBanVaBanDich extends BaseActivity {
         if (!bitmap.isRecycled()) bitmap.recycle();
     }
 
-    /** Xoá ảnh chụp tạm trong cache; ảnh thư viện do người dùng quản lý nên giữ nguyên. */
+    /** Xoá ảnh tạm trong cache (cả ảnh chụp lẫn bản cắt từ thư viện); ảnh gốc của người dùng giữ nguyên. */
     private void deleteScanCache() {
-        if (!NhanDienVanBan.SOURCE_CAMERA.equals(imageSource) || imageLocation == null) {
+        if (imageLocation == null) {
             return;
         }
         String path = imageLocation.startsWith("file:")
@@ -330,7 +342,12 @@ public class VanBanVaBanDich extends BaseActivity {
 
     private void translate(String text) {
         translationView.setText("Đang dịch sang tiếng Việt…");
-        if (translationHelper == null) translationHelper = new TranslationHelper(this);
+        if (translationHelper == null) {
+            translationHelper = new TranslationHelper(this, sourceLanguage);
+        }
+
+        LanguagePackStore.Pack pack = LanguagePackStore.packFor(sourceLanguage);
+        String sourceLangName = pack != null ? pack.name : "Anh";
 
         final int requestId = ++translationId;
         // ML Kit dịch tốt nhất với đoạn văn liền mạch, nên gộp các dòng lại.
@@ -338,13 +355,16 @@ public class VanBanVaBanDich extends BaseActivity {
         translationHelper.translate(paragraph, new TranslationHelper.Callback() {
             @Override
             public void onDownloadingModel() {
-                translationView.setText("Đang tải gói dịch Anh → Việt…");
+                translationView.setText("Đang tải gói dịch " + sourceLangName + " → Việt…");
             }
 
             @Override
             public void onSuccess(String translated) {
                 if (requestId != translationId) return;
                 translationView.setText(translated);
+                String origin = NhanDienVanBan.SOURCE_TYPED.equals(imageSource)
+                        ? getString(R.string.source_typed) : "Quét văn bản";
+                HistoryStore.recordTextScan(VanBanVaBanDich.this, paragraph, translated, origin);
             }
 
             @Override
@@ -582,11 +602,97 @@ public class VanBanVaBanDich extends BaseActivity {
         // Sao chép bản dịch đang hiển thị.
         buttonConfigs.put(R.id.r6djr8dmoc2u, this::copyTranslation);
 
-        // Figma chưa định nghĩa đích cho các điều khiển này.
-        buttonConfigs.put(R.id.r7l0ym6m9s6y, () -> onButtonPressed("More options"));
-        buttonConfigs.put(R.id.rd0qh0r94q1j, () -> onButtonPressed("Edit source text"));
+        // Tuỳ chọn mở rộng & chỉnh sửa văn bản gốc.
+        buttonConfigs.put(R.id.r7l0ym6m9s6y, this::showMoreMenu);
+        buttonConfigs.put(R.id.rd0qh0r94q1j, this::editSourceText);
 
         ButtonManagerUtil.setupButtons(this, buttonConfigs);
+    }
+
+    private void editSourceText() {
+        View view = getLayoutInflater().inflate(R.layout.dialog_typed_text, null);
+        TextInputEditText input = view.findViewById(R.id.typedText);
+        if (content != null && textReady) {
+            input.setText(content.toString());
+            input.setSelection(content.length());
+        }
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle("Chỉnh sửa văn bản gốc")
+                .setView(view)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.translate, null)
+                .create();
+
+        dialog.setOnShowListener(ignored -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                String edited = input.getText() == null ? "" : input.getText().toString().trim();
+                if (edited.isEmpty()) {
+                    input.setError(getString(R.string.typed_text_empty));
+                    input.requestFocus();
+                    return;
+                }
+                dialog.dismiss();
+                showText(edited);
+            });
+            input.requestFocus();
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setSoftInputMode(
+                        WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+            }
+        });
+        dialog.show();
+    }
+
+    private void showMoreMenu() {
+        View anchor = findViewById(R.id.r7l0ym6m9s6y);
+        PopupMenu menu = new PopupMenu(this, anchor);
+        menu.getMenu().add("Hỏi AI về đoạn văn này");
+        menu.getMenu().add("Sao chép văn bản gốc");
+        menu.getMenu().add("Chia sẻ bản dịch");
+        menu.setOnMenuItemClickListener(item -> {
+            CharSequence title = item.getTitle();
+            if ("Hỏi AI về đoạn văn này".contentEquals(title)) {
+                openDocumentChat();
+            } else if ("Sao chép văn bản gốc".contentEquals(title)) {
+                copySourceText();
+            } else if ("Chia sẻ bản dịch".contentEquals(title)) {
+                shareTranslation();
+            }
+            return true;
+        });
+        menu.show();
+    }
+
+    private void openDocumentChat() {
+        if (!textReady || content == null || content.length() == 0) {
+            Toast.makeText(this, "Chưa có văn bản để hỏi AI", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent intent = new Intent(this, ChatActivity.class);
+        intent.putExtra(ChatActivity.EXTRA_TEXT, content.toString());
+        startActivity(intent);
+    }
+
+    private void copySourceText() {
+        if (!textReady || content == null || content.length() == 0) return;
+        ClipboardManager clipboard =
+                (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard == null) return;
+        clipboard.setPrimaryClip(ClipData.newPlainText("Văn bản gốc", content.toString()));
+        Toast.makeText(this, "Đã sao chép văn bản gốc", Toast.LENGTH_SHORT).show();
+    }
+
+    private void shareTranslation() {
+        CharSequence trans = translationView.getText();
+        if (trans == null || trans.length() == 0) return;
+        String payload = (textReady && content != null)
+                ? content.toString() + "\n\n---\n" + trans.toString()
+                : trans.toString();
+        Intent share = new Intent(Intent.ACTION_SEND);
+        share.setType("text/plain");
+        share.putExtra(Intent.EXTRA_TEXT, payload);
+        startActivity(Intent.createChooser(share, "Chia sẻ bản dịch"));
     }
 
     private void copyTranslation() {

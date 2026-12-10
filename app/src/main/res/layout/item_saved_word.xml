@@ -59,12 +59,42 @@
         </LinearLayout>
 
         <ImageView
+            android:id="@+id/saved_word_speak"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:contentDescription="Phát âm"
+            android:focusable="true"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_volume_2"
+            app:tint="#347454" />
+
+        <ImageView
+            android:id="@+id/saved_word_edit"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:contentDescription="Sửa từ"
+            android:focusable="true"
+            android:padding="7dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_tv_edit"
+            app:tint="#758078" />
+
+        <ImageView
             android:id="@+id/saved_word_delete"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:contentDescription="Xóa từ khỏi bộ thẻ"
             android:focusable="true"
+            android:padding="7dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_tv_delete"
             app:tint="#B15C4B" />

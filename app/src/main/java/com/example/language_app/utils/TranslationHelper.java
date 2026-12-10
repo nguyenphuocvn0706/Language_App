@@ -49,21 +49,28 @@ public final class TranslationHelper implements AutoCloseable {
         }
     }
 
-    private static final String SOURCE = TranslateLanguage.ENGLISH;
     private static final String TARGET = LanguagePackStore.TARGET;
 
     /** Chặn trường hợp ML Kit Translate không bao giờ trả về. */
     private static final long TRANSLATE_TIMEOUT_MS = 20_000L;
 
+    private final String sourceLang;
     private final Translator translator;
     private final boolean requireWifi;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private boolean closed;
 
     public TranslationHelper(Context context) {
+        this(context, TranslateLanguage.ENGLISH);
+    }
+
+    public TranslationHelper(Context context, String sourceLanguage) {
+        sourceLang = (sourceLanguage == null || sourceLanguage.trim().isEmpty()
+                || TARGET.equals(sourceLanguage))
+                ? TranslateLanguage.ENGLISH : sourceLanguage.trim();
         requireWifi = LanguagePackStore.autoWifi(context);
         translator = Translation.getClient(new TranslatorOptions.Builder()
-                .setSourceLanguage(SOURCE)
+                .setSourceLanguage(sourceLang)
                 .setTargetLanguage(TARGET)
                 .build());
     }
@@ -74,7 +81,7 @@ public final class TranslationHelper implements AutoCloseable {
                 .getDownloadedModels(TranslateRemoteModel.class)
                 .addOnSuccessListener(models -> {
                     if (closed) return;
-                    if (hasModel(models, SOURCE) && hasModel(models, TARGET)) {
+                    if (hasModel(models, sourceLang) && hasModel(models, TARGET)) {
                         run(source, callback);
                     } else {
                         callback.onDownloadingModel();

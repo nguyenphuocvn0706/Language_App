@@ -23,11 +23,13 @@ import com.example.language_app.data.SavedWord;
 import com.example.language_app.data.SavedWords;
 import com.example.language_app.utils.BaseActivity;
 import com.example.language_app.utils.ButtonManagerUtil;
+import com.example.language_app.utils.InputManagerUtil;
 import com.example.language_app.utils.ScreenNavigator;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -43,6 +45,8 @@ public class ThuVienBoThe extends BaseActivity {
     private final List<DeckStore.Deck> decks = new ArrayList<>();
     private LinearLayout deckList;
     private TextView savedSummary;
+    private View searchBox;
+    private String searchQuery = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,6 +58,11 @@ public class ThuVienBoThe extends BaseActivity {
     protected void setupUI() {
         deckList = findViewById(R.id.deck_list);
         savedSummary = findViewById(R.id.rgg77p4sp7mf);
+        searchBox = findViewById(R.id.deck_search_box);
+        InputManagerUtil.setupTextWatcher(this, R.id.deck_search_input, value -> {
+            searchQuery = value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
+            renderDecks();
+        });
         reloadDecks();
         setupAllButtons();
     }
@@ -92,10 +101,59 @@ public class ThuVienBoThe extends BaseActivity {
         }
 
         LayoutInflater inflater = LayoutInflater.from(this);
+        LocalCardRepository repo = searchQuery.isEmpty() ? null : new LocalCardRepository(this);
+        int shown = 0;
         for (DeckStore.Deck deck : decks) {
+            if (!matchesSearch(deck, repo)) continue;
             View item = inflater.inflate(R.layout.item_deck, deckList, false);
             bindDeck(item, deck);
             deckList.addView(item);
+            shown++;
+        }
+        if (shown == 0) {
+            TextView empty = new TextView(this);
+            empty.setText("Không tìm thấy bộ thẻ hoặc từ nào khớp với “" + searchQuery + "”.");
+            empty.setTextColor(Color.rgb(117, 128, 120));
+            empty.setTextSize(14f);
+            empty.setGravity(Gravity.CENTER);
+            empty.setPadding(0, dp(32), 0, dp(32));
+            deckList.addView(empty);
+        }
+    }
+
+    private boolean matchesSearch(DeckStore.Deck deck, LocalCardRepository repo) {
+        if (searchQuery.isEmpty()) return true;
+        if (deck.name != null && deck.name.toLowerCase(Locale.ROOT).contains(searchQuery)) {
+            return true;
+        }
+        if (deck.description != null
+                && deck.description.toLowerCase(Locale.ROOT).contains(searchQuery)) {
+            return true;
+        }
+        if (repo != null) {
+            for (SavedWord card : repo.activeCards(deck.id)) {
+                if ((card.word != null && card.word.toLowerCase(Locale.ROOT).contains(searchQuery))
+                        || (card.meaningVi != null
+                        && card.meaningVi.toLowerCase(Locale.ROOT).contains(searchQuery))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void toggleSearch() {
+        if (searchBox == null) return;
+        boolean show = searchBox.getVisibility() != View.VISIBLE;
+        searchBox.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (!show) {
+            searchQuery = "";
+            android.widget.EditText input = findViewById(R.id.deck_search_input);
+            if (input != null) input.setText("");
+            renderDecks();
+        } else {
+            View input = findViewById(R.id.deck_search_input);
+            if (input != null) input.requestFocus();
         }
     }
 
@@ -224,7 +282,11 @@ public class ThuVienBoThe extends BaseActivity {
      */
     private void setupAllButtons() {
         Map<Integer, Runnable> buttonConfigs = new HashMap<>();
-        buttonConfigs.put(R.id.r6jjpgfzisfp, () -> onButtonPressed("On-device filter"));
+        buttonConfigs.put(R.id.rbmr7kscszdm, this::toggleSearch);
+        buttonConfigs.put(R.id.r6jjpgfzisfp,
+                () -> ScreenNavigator.open(this, NgonNguVaDongBo.class));
+        buttonConfigs.put(R.id.rh992chu5mal,
+                () -> ScreenNavigator.open(this, NgonNguVaDongBo.class));
         buttonConfigs.put(R.id.rr10cv1a64b, () -> {
             logLifecycle("Creating a new deck");
             ScreenNavigator.open(this, ThuVienTaoBoTheMoi.class);

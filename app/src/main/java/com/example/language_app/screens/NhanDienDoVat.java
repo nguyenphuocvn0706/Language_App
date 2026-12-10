@@ -32,6 +32,7 @@ import com.example.language_app.AppDialog;
 import com.example.language_app.DeckStore;
 import com.example.language_app.R;
 import com.example.language_app.data.CardRepository;
+import com.example.language_app.data.HistoryStore;
 import com.example.language_app.data.LocalCardRepository;
 import com.example.language_app.data.SavedWord;
 import com.example.language_app.utils.BaseActivity;
@@ -544,6 +545,29 @@ public class NhanDienDoVat extends BaseActivity {
         renderWordList();
         photoView.post(this::renderPhotoChips);
         updateSaveControls();
+        recordObjectHistory();
+    }
+
+    private void recordObjectHistory() {
+        if (objects.isEmpty()) return;
+        DetectedObject primary = objects.get(0);
+        StringBuilder summary = new StringBuilder();
+        for (int i = 0; i < objects.size(); i++) {
+            DetectedObject item = objects.get(i);
+            if (i > 0) summary.append(", ");
+            summary.append(item.word);
+            if (!item.meaningVi.isEmpty()) {
+                summary.append(" (").append(item.meaningVi).append(")");
+            }
+        }
+        HistoryStore.recordObjectScan(
+                this,
+                primary.word,
+                primary.phonetic,
+                primary.meaningVi,
+                primary.definitionEn,
+                primary.exampleEn,
+                summary.toString());
     }
 
     private void renderWordList() {
@@ -1039,9 +1063,14 @@ public class NhanDienDoVat extends BaseActivity {
     }
 
     private void deleteScanCache() {
-        if (imageLocation == null || !NhanDienVanBan.SOURCE_CAMERA.equals(imageSource)) return;
-        File file = new File(imageLocation);
-        if (file.getName().startsWith("scan_") && file.exists()) {
+        if (imageLocation == null) return;
+        String path = imageLocation.startsWith("file:")
+                ? imageLocation.substring("file:".length())
+                : imageLocation;
+        File file = new File(path);
+        File parent = file.getParentFile();
+        if (file.getName().startsWith("scan_") && file.getName().endsWith(".jpg")
+                && parent != null && parent.equals(getCacheDir()) && file.exists()) {
             //noinspection ResultOfMethodCallIgnored
             file.delete();
         }

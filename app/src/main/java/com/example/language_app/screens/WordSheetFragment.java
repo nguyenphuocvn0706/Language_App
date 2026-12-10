@@ -17,6 +17,7 @@ import androidx.annotation.Nullable;
 
 import com.example.language_app.DeckStore;
 import com.example.language_app.R;
+import com.example.language_app.data.HistoryStore;
 import com.example.language_app.data.LocalCardRepository;
 import com.example.language_app.data.SavedWord;
 import com.example.language_app.data.SavedWords;
@@ -494,6 +495,20 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         applyPhraseMeaning(lastPhrase);
         correctSentenceTranslation(lastPhrase);
         updateSaveButton();
+
+        if (getContext() != null && insight.word != null && !insight.word.trim().isEmpty()) {
+            String meaning = !insight.translatedWord.isEmpty()
+                    ? insight.translatedWord : insight.translatedMeaning;
+            HistoryStore.recordWord(
+                    getContext(),
+                    insight.word,
+                    insight.phonetic,
+                    meaning,
+                    insight.primaryDefinition(),
+                    insight.primaryExample(),
+                    insight.translatedExample,
+                    "Tra từ khi đọc");
+        }
     }
 
     /** Nút lưu phản ánh trạng thái hiện tại của từ trong bộ thẻ mặc định. */
@@ -529,6 +544,7 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         card.meaningVi = lastInsight.translatedWord;
         card.definitionEn = lastInsight.primaryDefinition();
         card.exampleEn = lastInsight.primaryExample();
+        card.exampleVi = lastInsight.translatedExample;
         card.sentence = lastInsight.sentence;
 
         chooseDeck(card);

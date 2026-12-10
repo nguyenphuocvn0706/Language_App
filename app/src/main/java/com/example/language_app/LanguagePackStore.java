@@ -24,6 +24,7 @@ public final class LanguagePackStore {
     private static final String PREFS = "language_packs";
     private static final String KEY_PACKS = "packs";
     private static final String KEY_AUTO_WIFI = "auto_wifi";
+    private static final String KEY_SOURCE_LANG = "source_lang";
 
     /** code, Vietnamese name, short badge. Target (Vietnamese) is never a source. */
     private static final String[][] CATALOG = {
@@ -126,6 +127,21 @@ public final class LanguagePackStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit()
                 .putBoolean(KEY_AUTO_WIFI, enabled)
+                .apply();
+    }
+
+    public static String selectedSourceLanguage(Context context) {
+        String code = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_SOURCE_LANG, TranslateLanguage.ENGLISH);
+        return (code == null || code.isEmpty() || TARGET.equals(code))
+                ? TranslateLanguage.ENGLISH : code;
+    }
+
+    public static void setSelectedSourceLanguage(Context context, String code) {
+        if (code == null || code.isEmpty() || TARGET.equals(code)) return;
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_SOURCE_LANG, code)
                 .apply();
     }
 

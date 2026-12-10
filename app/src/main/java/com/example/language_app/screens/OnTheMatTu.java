@@ -2,6 +2,8 @@ package com.example.language_app.screens;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -23,18 +25,31 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Ôn Thể Mát Từ (Word Flashcard) Activity
- * Displays the front of a flashcard built from the words saved in a deck.
+ * Ôn Thẻ Mặt Từ (Word Flashcard Front) Activity.
+ *
+ * <p>Ưu tiên ôn các thẻ đã đến hạn theo SRS ({@link LocalCardRepository#dueCards}). Nếu tất
+ * cả thẻ trong bộ đã ôn xong hôm nay, tự động mở chế độ luyện tập thêm toàn bộ bộ thẻ.
  */
 public class OnTheMatTu extends BaseActivity {
 
     public static final String EXTRA_DECK_ID = "com.example.language_app.extra.DECK_ID";
     public static final String EXTRA_INDEX = "com.example.language_app.extra.CARD_INDEX";
+    public static final String EXTRA_CARD_IDS = "com.example.language_app.extra.CARD_IDS";
+    public static final String EXTRA_REQUEUED_IDS = "com.example.language_app.extra.REQUEUED_IDS";
+    public static final String EXTRA_PRACTICE_ALL = "com.example.language_app.extra.PRACTICE_ALL";
+    public static final String EXTRA_CARD_START_MS = "com.example.language_app.extra.CARD_START_MS";
 
-    private final List<SavedWord> cards = new ArrayList<>();
+    private final ArrayList<String> sessionCardIds = new ArrayList<>();
+    private final ArrayList<String> requeuedIds = new ArrayList<>();
     private DeckStore.Deck deck;
+    private SavedWord currentCard;
     private String deckId;
     private int index;
+    private boolean practiceAll;
+    private long cardShownAtMs;
+
+    private TextToSpeech tts;
+    private boolean ttsReady;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,17 +59,35 @@ public class OnTheMatTu extends BaseActivity {
 
     @Override
     protected void setupUI() {
+        cardShownAtMs = System.currentTimeMillis();
         loadAllImages();
-        if (!loadCards()) return;
+        if (!loadSession()) return;
+        initTts();
         bindCard();
         setupAllButtons();
     }
 
-    /** Đọc bộ thẻ và thẻ hiện tại; đóng màn nếu không có dữ liệu. */
-    private boolean loadCards() {
+    @Override
+    protected void onDestroy() {
+        if (tts != null) {
+            tts.stop();
+            tts.shutdown();
+            tts = null;
+        }
+        super.onDestroy();
+    }
+
+    private boolean loadSession() {
         Intent intent = getIntent();
         deckId = intent == null ? null : intent.getStringExtra(EXTRA_DECK_ID);
         index = intent == null ? 0 : intent.getIntExtra(EXTRA_INDEX, 0);
+        practiceAll = intent != null && intent.getBooleanExtra(EXTRA_PRACTICE_ALL, false);
+
+        ArrayList<String> passedRequeued = intent == null
+                ? null : intent.getStringArrayListExtra(EXTRA_REQUEUED_IDS);
+        if (passedRequeued != null) {
+            requeuedIds.addAll(passedRequeued);
+        }
 
         deck = findDeck(deckId);
         if (deck == null) {
@@ -63,14 +96,47 @@ public class OnTheMatTu extends BaseActivity {
             return false;
         }
 
-        cards.addAll(new LocalCardRepository(this).activeCards(deckId));
-        if (cards.isEmpty()) {
+        LocalCardRepository repo = new LocalCardRepository(this);
+        List<SavedWord> allActive = repo.activeCards(deckId);
+        if (allActive.isEmpty()) {
             Toast.makeText(this, "Bộ thẻ chưa có từ để ôn", Toast.LENGTH_SHORT).show();
             finish();
             return false;
         }
 
-        index = Math.max(0, Math.min(index, cards.size() - 1));
+        Map<String, SavedWord> byId = new HashMap<>();
+        for (SavedWord card : allActive) {
+            byId.put(card.id, card);
+        }
+
+        ArrayList<String> passedIds = intent == null
+                ? null : intent.getStringArrayListExtra(EXTRA_CARD_IDS);
+        if (passedIds != null && !passedIds.isEmpty()) {
+            for (String id : passedIds) {
+                if (byId.containsKey(id)) {
+                    sessionCardIds.add(id);
+                }
+            }
+        } else {
+            List<SavedWord> due = repo.dueCards(deckId, System.currentTimeMillis());
+            List<SavedWord> source = due.isEmpty() ? allActive : due;
+            practiceAll = due.isEmpty();
+            for (SavedWord card : source) {
+                sessionCardIds.add(card.id);
+            }
+        }
+
+        if (sessionCardIds.isEmpty()) {
+            finish();
+            return false;
+        }
+
+        index = Math.max(0, Math.min(index, sessionCardIds.size() - 1));
+        currentCard = byId.get(sessionCardIds.get(index));
+        if (currentCard == null) {
+            finish();
+            return false;
+        }
         return true;
     }
 
@@ -83,34 +149,57 @@ public class OnTheMatTu extends BaseActivity {
     }
 
     private void bindCard() {
-        SavedWord card = cards.get(index);
-
         ((TextView) findViewById(R.id.ril6dkmz9hi)).setText(deck.name);
-        ((TextView) findViewById(R.id.rku96ouqikih))
-                .setText("Phiên ôn tập · " + cards.size() + " từ");
+        ((TextView) findViewById(R.id.rku96ouqikih)).setText(
+                (practiceAll ? "Luyện tập thêm · " : "Phiên ôn tập · ")
+                        + sessionCardIds.size() + " thẻ");
         ((TextView) findViewById(R.id.rse7y2lnxli))
-                .setText("Thẻ " + (index + 1) + " / " + cards.size());
+                .setText("Thẻ " + (index + 1) + " / " + sessionCardIds.size());
 
-        int remaining = cards.size() - index - 1;
+        int remaining = sessionCardIds.size() - index - 1;
         ((TextView) findViewById(R.id.r11odqpgw80n)).setText(
                 remaining == 0 ? "Thẻ cuối cùng · Cố lên!" : "Còn " + remaining + " từ · Cứ tiếp tục!");
 
         ((TextView) findViewById(R.id.rzjxp7z56xse))
-                .setText("Đã lưu " + formatDate(card.createdAt));
-        ((TextView) findViewById(R.id.r3r90v1gzgc7)).setText(card.word);
+                .setText(stateLabel(currentCard) + " · " + formatDate(currentCard.createdAt));
+        ((TextView) findViewById(R.id.r3r90v1gzgc7)).setText(currentCard.word);
 
         TextView phonetic = findViewById(R.id.rt16e3tlyzvl);
-        if (card.phonetic == null || card.phonetic.trim().isEmpty()) {
-            phonetic.setVisibility(android.view.View.GONE);
+        if (currentCard.phonetic == null || currentCard.phonetic.trim().isEmpty()) {
+            phonetic.setVisibility(View.GONE);
         } else {
-            phonetic.setVisibility(android.view.View.VISIBLE);
-            phonetic.setText(card.phonetic);
+            phonetic.setVisibility(View.VISIBLE);
+            phonetic.setText(currentCard.phonetic);
         }
     }
 
-    /**
-     * Load all flashcard images.
-     */
+    private static String stateLabel(SavedWord card) {
+        if (card.srsState == SavedWord.STATE_MASTERED) return "Đã vững";
+        if (card.srsState == SavedWord.STATE_REMEMBERED) return "Đã nhớ";
+        return "Đang học";
+    }
+
+    private void initTts() {
+        tts = new TextToSpeech(this, status -> {
+            if (status != TextToSpeech.SUCCESS || tts == null) {
+                ttsReady = false;
+                return;
+            }
+            int res = tts.setLanguage(Locale.US);
+            if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                res = tts.setLanguage(Locale.ENGLISH);
+            }
+            ttsReady = res != TextToSpeech.LANG_MISSING_DATA
+                    && res != TextToSpeech.LANG_NOT_SUPPORTED;
+        });
+    }
+
+    private void speakCurrentWord() {
+        if (currentCard == null || !ttsReady || tts == null) return;
+        tts.speak(currentCard.word, TextToSpeech.QUEUE_FLUSH, null,
+                "card_front_" + System.currentTimeMillis());
+    }
+
     private void loadAllImages() {
         int[] imageViewIds = {
                 R.id.r65k4koeayab,
@@ -137,13 +226,11 @@ public class OnTheMatTu extends BaseActivity {
         }
     }
 
-    /**
-     * Setup all action buttons.
-     */
     private void setupAllButtons() {
         Map<Integer, Runnable> buttonConfigs = new HashMap<>();
         buttonConfigs.put(R.id.rled6vjydzw8, this::finish);
-        buttonConfigs.put(R.id.rzaypz371qv, () -> onButtonPressed("Card category"));
+        buttonConfigs.put(R.id.rzaypz371qv, this::speakCurrentWord);
+        buttonConfigs.put(R.id.r3r90v1gzgc7, this::speakCurrentWord);
         buttonConfigs.put(R.id.ruljyxhlpoi, this::openMeaning);
 
         ButtonManagerUtil.setupButtons(this, buttonConfigs);
@@ -154,6 +241,10 @@ public class OnTheMatTu extends BaseActivity {
         Intent intent = new Intent(this, OnTheMatNghia.class);
         intent.putExtra(EXTRA_DECK_ID, deckId);
         intent.putExtra(EXTRA_INDEX, index);
+        intent.putStringArrayListExtra(EXTRA_CARD_IDS, sessionCardIds);
+        intent.putStringArrayListExtra(EXTRA_REQUEUED_IDS, requeuedIds);
+        intent.putExtra(EXTRA_PRACTICE_ALL, practiceAll);
+        intent.putExtra(EXTRA_CARD_START_MS, cardShownAtMs);
         startActivity(intent);
         finish();
     }
@@ -161,14 +252,5 @@ public class OnTheMatTu extends BaseActivity {
     private static String formatDate(long millis) {
         if (millis <= 0L) return "gần đây";
         return new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date(millis));
-    }
-
-    /**
-     * Handle button press action.
-     *
-     * @param buttonName Display name of the pressed button
-     */
-    private void onButtonPressed(String buttonName) {
-        logLifecycle(buttonName + " pressed");
     }
 }
