@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -73,6 +74,11 @@ public class NhanDienVanBan extends BaseActivity {
     public static final String SOURCE_CAMERA = "camera";
     public static final String SOURCE_GALLERY = "gallery";
     public static final String SOURCE_TYPED = "typed";
+    public static final String EXTRA_OBJECT_MODE = "com.example.language_app.extra.OBJECT_MODE";
+    private static final String STATE_OBJECT_MODE = "com.example.language_app.state.OBJECT_MODE";
+
+    private static final int COLOR_TAB_ACTIVE = Color.parseColor("#347454");
+    private static final int COLOR_TAB_INACTIVE = Color.parseColor("#758078");
 
     /** Ảnh quét cũ hơn mốc này được coi là rác (ứng dụng từng bị kill giữa chừng). */
     private static final long STALE_SCAN_MS = TimeUnit.HOURS.toMillis(1);
@@ -87,6 +93,7 @@ public class NhanDienVanBan extends BaseActivity {
     private boolean frontCamera;
     private boolean torchOn;
     private boolean cameraStarting;
+    private boolean objectMode;
 
     private final ActivityResultLauncher<String> permissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -105,7 +112,18 @@ public class NhanDienVanBan extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            objectMode = savedInstanceState.getBoolean(STATE_OBJECT_MODE, false);
+        } else if (getIntent() != null) {
+            objectMode = getIntent().getBooleanExtra(EXTRA_OBJECT_MODE, false);
+        }
         setContentView(R.layout.activity_nhan_dien_van_ban);
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_OBJECT_MODE, objectMode);
     }
 
     @Override
@@ -128,6 +146,7 @@ public class NhanDienVanBan extends BaseActivity {
 
         deleteStaleScanFiles();
         setupAllButtons();
+        applyScanModeUi();
 
         if (hasCameraPermission()) {
             startCamera();
@@ -147,16 +166,11 @@ public class NhanDienVanBan extends BaseActivity {
     private void setupAllButtons() {
         Map<Integer, Runnable> buttonConfigs = new HashMap<>();
 
-        // Tab "Văn bản" đang active.
-        buttonConfigs.put(R.id.r2ocp1ydpjfq, () -> onButtonPressed("Text tab"));
+        // Chuyển đổi tại chỗ giữa chế độ "Văn bản" và "Đồ vật".
+        buttonConfigs.put(R.id.r2ocp1ydpjfq, () -> setObjectMode(false));
+        buttonConfigs.put(R.id.r8zn9a6mdetq, () -> setObjectMode(true));
 
-        // Figma: Tag "Đồ vật" -> Nhận diện đồ vật.
-        buttonConfigs.put(R.id.r8zn9a6mdetq, () -> {
-            logLifecycle("Switching to object recognition");
-            ScreenNavigator.open(this, NhanDienDoVat.class);
-        });
-
-        // Chụp ảnh -> màn kết quả OCR + dịch.
+        // Chụp ảnh -> màn kết quả OCR + dịch hoặc Nhận diện đồ vật.
         buttonConfigs.put(R.id.rlt13qlg8ijj, this::capture);
 
         // "Thư viện": chọn ảnh có sẵn, dùng chung pipeline.
@@ -166,10 +180,11 @@ public class NhanDienVanBan extends BaseActivity {
         buttonConfigs.put(R.id.r8d2zphbmx4a, this::toggleTorch);
         buttonConfigs.put(R.id.rk1xczzvt7q9, this::switchCamera);
 
-        // Các điều khiển chưa có đích trong Figma.
-        // "Nhập văn bản": dịch đoạn văn gõ tay, dùng chung màn kết quả.
+        // "Nhập văn bản": dịch đoạn văn gõ tay, dùng chung màn kết quả (ẩn ở chế độ Đồ vật).
         buttonConfigs.put(R.id.rd3y1m9ba0j, this::enterText);
-        buttonConfigs.put(R.id.reiprl6ys58i, () -> onButtonPressed("Help"));
+        buttonConfigs.put(R.id.rmgac1nr08ss,
+                () -> ScreenNavigator.open(this, NgonNguVaDongBo.class));
+        buttonConfigs.put(R.id.reiprl6ys58i, this::showHelp);
         buttonConfigs.put(R.id.rbwke3xdlq7w, () -> onButtonPressed("Alignment tip"));
 
         // Bottom navigation.
@@ -403,7 +418,8 @@ public class NhanDienVanBan extends BaseActivity {
 
     private void openResult(String location, String source, float[] crop, boolean mirrored) {
         if (location == null || location.isEmpty()) return;
-        Intent intent = new Intent(this, VanBanVaBanDich.class);
+        Class<?> target = objectMode ? NhanDienDoVat.class : VanBanVaBanDich.class;
+        Intent intent = new Intent(this, target);
         intent.putExtra(EXTRA_IMAGE, location);
         intent.putExtra(EXTRA_SOURCE, source);
         if (crop != null) {
@@ -411,6 +427,84 @@ public class NhanDienVanBan extends BaseActivity {
             intent.putExtra(EXTRA_MIRRORED, mirrored);
         }
         startActivity(intent);
+    }
+
+    private void setObjectMode(boolean enabled) {
+        if (objectMode == enabled) return;
+        objectMode = enabled;
+        logLifecycle("Scan mode switched to: " + (objectMode ? "object" : "text"));
+        applyScanModeUi();
+    }
+
+    private void applyScanModeUi() {
+        View textTab = findViewById(R.id.r2ocp1ydpjfq);
+        ImageView textTabIcon = findViewById(R.id.rhg1m4xi6mvt);
+        TextView textTabLabel = findViewById(R.id.r9iss44kbzx);
+
+        View objectTab = findViewById(R.id.r8zn9a6mdetq);
+        ImageView objectTabIcon = findViewById(R.id.rlch4vxui0m8);
+        TextView objectTabLabel = findViewById(R.id.ru4mv523man);
+
+        if (textTab != null) {
+            textTab.setBackgroundResource(objectMode
+                    ? R.drawable.cr100bf0ebdd : R.drawable.cr100be8f0df);
+        }
+        if (textTabIcon != null) {
+            textTabIcon.setColorFilter(objectMode ? COLOR_TAB_INACTIVE : COLOR_TAB_ACTIVE,
+                    PorterDuff.Mode.SRC_IN);
+        }
+        if (textTabLabel != null) {
+            textTabLabel.setTextColor(objectMode ? COLOR_TAB_INACTIVE : COLOR_TAB_ACTIVE);
+        }
+
+        if (objectTab != null) {
+            objectTab.setBackgroundResource(objectMode
+                    ? R.drawable.cr100be8f0df : R.drawable.cr100bf0ebdd);
+        }
+        if (objectTabIcon != null) {
+            objectTabIcon.setColorFilter(objectMode ? COLOR_TAB_ACTIVE : COLOR_TAB_INACTIVE,
+                    PorterDuff.Mode.SRC_IN);
+        }
+        if (objectTabLabel != null) {
+            objectTabLabel.setTextColor(objectMode ? COLOR_TAB_ACTIVE : COLOR_TAB_INACTIVE);
+        }
+
+        TextView title = findViewById(R.id.rgosmzxxvuzi);
+        if (title != null) {
+            title.setText(objectMode ? "Quét đồ vật" : "Quét văn bản");
+        }
+
+        TextView alignmentHint = findViewById(R.id.rto9sxsu6bwa);
+        if (alignmentHint != null) {
+            alignmentHint.setText(objectMode
+                    ? "Đặt đồ vật trong khung, giữ máy ổn định"
+                    : "Đặt văn bản trong khung, giữ máy ổn định");
+        }
+
+        // Giữ INVISIBLE thay vì GONE để nút chụp ảnh ở giữa không bị lệch sang phải.
+        View typedTextButton = findViewById(R.id.rd3y1m9ba0j);
+        if (typedTextButton != null) {
+            typedTextButton.setVisibility(objectMode ? View.INVISIBLE : View.VISIBLE);
+            typedTextButton.setClickable(!objectMode);
+            typedTextButton.setEnabled(!objectMode);
+        }
+
+        TextView privacyHint = findViewById(R.id.rwiapdrlk49i);
+        if (privacyHint != null) {
+            privacyHint.setText(objectMode
+                    ? "Nhận diện bằng AI trực tuyến; tự chuyển sang trên thiết bị khi ngoại tuyến."
+                    : "Ảnh được xử lý trên thiết bị của bạn.");
+        }
+    }
+
+    private void showHelp() {
+        String message = objectMode
+                ? "Đặt đồ vật rõ nét trong khung rồi nhấn chụp, hoặc chọn ảnh từ thư viện. "
+                + "Ứng dụng sẽ gắn nhãn tiếng Anh + tiếng Việt để bạn chọn lưu nhanh vào bộ thẻ."
+                : "Đặt đoạn văn tiếng Anh trong khung rồi nhấn chụp, chọn ảnh từ thư viện, "
+                + "hoặc gõ tay để dịch và chạm từng từ xem nghĩa.";
+        AppDialog.message(this, objectMode ? "Hướng dẫn quét đồ vật" : "Hướng dẫn quét văn bản",
+                message);
     }
 
     /**

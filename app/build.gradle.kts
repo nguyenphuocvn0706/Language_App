@@ -49,6 +49,9 @@ android {
         viewBinding = true
         buildConfig = true
     }
+    androidResources {
+        noCompress += "tflite"
+    }
 }
 
 dependencies {
@@ -60,6 +63,7 @@ dependencies {
     implementation(libs.navigation.ui)
     implementation(libs.mlkit.translate)
     implementation(libs.mlkit.text.recognition)
+    implementation(libs.mediapipe.tasks.vision)
     implementation(libs.camera.core)
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)

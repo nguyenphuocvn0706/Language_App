@@ -8,6 +8,7 @@ import android.net.Uri;
 
 import androidx.exifinterface.media.ExifInterface;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -218,5 +219,34 @@ public final class ScanImage {
                 bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
         if (rotated != bitmap) bitmap.recycle();
         return rotated;
+    }
+
+    /**
+     * Thu nhỏ ảnh sao cho cạnh lớn nhất không vượt {@code maxSide} và nén sang JPEG để gửi lên
+     * Gemini Vision nhanh gọn mà vẫn giữ đủ chi tiết đồ vật. Không làm hỏng {@code source}.
+     */
+    public static byte[] encodeJpeg(Bitmap source, int maxSide, int quality) {
+        if (source == null || source.isRecycled()) return new byte[0];
+        int width = source.getWidth();
+        int height = source.getHeight();
+        int longest = Math.max(width, height);
+        Bitmap target = source;
+        boolean scaled = false;
+        if (maxSide > 0 && longest > maxSide) {
+            float scale = (float) maxSide / longest;
+            int targetW = Math.max(1, Math.round(width * scale));
+            int targetH = Math.max(1, Math.round(height * scale));
+            target = Bitmap.createScaledBitmap(source, targetW, targetH, true);
+            scaled = target != source;
+        }
+        try {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            target.compress(Bitmap.CompressFormat.JPEG, clamp(quality, 50, 95), out);
+            return out.toByteArray();
+        } finally {
+            if (scaled && !target.isRecycled()) {
+                target.recycle();
+            }
+        }
     }
 }

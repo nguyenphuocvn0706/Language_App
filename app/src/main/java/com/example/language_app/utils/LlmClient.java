@@ -3,6 +3,7 @@ package com.example.language_app.utils;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
+import android.util.Base64;
 import android.util.Log;
 
 import com.example.language_app.BuildConfig;
@@ -325,6 +326,119 @@ public final class LlmClient {
                 .put("thinkingConfig", new JSONObject().put("thinkingBudget", 0));
     }
 
+    /**
+     * Identifies up to 6 distinct, prominent everyday objects in a JPEG image using Gemini Vision,
+     * returning JSON matching the object-recognition schema (including normalized box_2d coords).
+     */
+    public void detectObjects(byte[] jpegBytes, JsonCallback callback) {
+        if (jpegBytes == null || jpegBytes.length == 0) {
+            callback.onError("No image data provided.");
+            return;
+        }
+        JSONObject generationConfig;
+        try {
+            generationConfig = buildObjectDetectionGenerationConfig();
+        } catch (JSONException error) {
+            callback.onError("Could not build the object detection request.");
+            return;
+        }
+
+        String systemInstruction =
+                "You are an English vocabulary teacher for Vietnamese learners. "
+                        + "Identify distinct, prominent everyday physical objects visible in the photo "
+                        + "and answer with JSON only following the response schema.";
+
+        String prompt =
+                "Identify up to " + ObjectOverlayLayout.MAX_OBJECTS
+                        + " distinct, most prominent everyday objects clearly visible in this photo.\n"
+                        + "Rules:\n"
+                        + "- word: concise natural English learner vocabulary in lowercase singular form "
+                        + "(prefer single nouns like \"cup\", \"book\", \"lamp\", \"chair\", or common "
+                        + "2-word nouns like \"coffee mug\", \"potted plant\", \"water bottle\" when natural).\n"
+                        + "- Deduplicate repeated objects (if there are several books, report \"book\" once "
+                        + "on the clearest instance).\n"
+                        + "- meaning_vi: natural concise Vietnamese meaning (e.g. \"cốc\", \"chậu cây\").\n"
+                        + "- phonetic: IPA pronunciation enclosed in slashes (e.g. \"/kʌp/\").\n"
+                        + "- cefr: one of A1, A2, B1, B2, C1.\n"
+                        + "- definition_en: one short, simple English learner definition.\n"
+                        + "- example_en: one short, natural English example sentence using the word.\n"
+                        + "- box_2d: tight bounding box [ymin, xmin, ymax, xmax] with integers from 0 to 1000.\n"
+                        + "- If no clear everyday objects are visible, return an empty objects array.";
+
+        String base64 = Base64.encodeToString(jpegBytes, Base64.NO_WRAP);
+        JSONArray userParts;
+        try {
+            userParts = new JSONArray()
+                    .put(new JSONObject().put("inline_data", new JSONObject()
+                            .put("mime_type", "image/jpeg")
+                            .put("data", base64)))
+                    .put(new JSONObject().put("text", prompt));
+        } catch (JSONException error) {
+            callback.onError("Could not encode the image for Gemini.");
+            return;
+        }
+
+        sendWithParts(MODEL, systemInstruction, new ArrayList<>(), userParts,
+                generationConfig, true, new Callback() {
+                    @Override
+                    public void onSuccess(String text) {
+                        callback.onSuccess(text);
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        callback.onError(message);
+                    }
+                });
+    }
+
+    private JSONObject buildObjectDetectionGenerationConfig() throws JSONException {
+        JSONObject itemProperties = new JSONObject()
+                .put("word", new JSONObject().put("type", "STRING"))
+                .put("meaning_vi", new JSONObject().put("type", "STRING"))
+                .put("phonetic", new JSONObject().put("type", "STRING"))
+                .put("cefr", new JSONObject()
+                        .put("type", "STRING")
+                        .put("enum", new JSONArray()
+                                .put("A1")
+                                .put("A2")
+                                .put("B1")
+                                .put("B2")
+                                .put("C1")))
+                .put("definition_en", new JSONObject().put("type", "STRING"))
+                .put("example_en", new JSONObject().put("type", "STRING"))
+                .put("box_2d", new JSONObject()
+                        .put("type", "ARRAY")
+                        .put("items", new JSONObject().put("type", "INTEGER")));
+
+        JSONObject itemSchema = new JSONObject()
+                .put("type", "OBJECT")
+                .put("properties", itemProperties)
+                .put("required", new JSONArray()
+                        .put("word")
+                        .put("meaning_vi")
+                        .put("phonetic")
+                        .put("cefr")
+                        .put("definition_en")
+                        .put("example_en")
+                        .put("box_2d"));
+
+        JSONObject rootSchema = new JSONObject()
+                .put("type", "OBJECT")
+                .put("properties", new JSONObject()
+                        .put("objects", new JSONObject()
+                                .put("type", "ARRAY")
+                                .put("items", itemSchema)))
+                .put("required", new JSONArray().put("objects"));
+
+        return new JSONObject()
+                .put("temperature", 0.2)
+                .put("maxOutputTokens", 1600)
+                .put("responseMimeType", "application/json")
+                .put("responseSchema", rootSchema)
+                .put("thinkingConfig", new JSONObject().put("thinkingBudget", 0));
+    }
+
     private void send(String systemInstruction, List<ChatMessage> history, String userText,
                       JSONObject generationConfig, Callback callback) {
         send(MODEL, systemInstruction, history, userText, generationConfig, true, callback);
@@ -333,6 +447,20 @@ public final class LlmClient {
     private void send(String model, String systemInstruction, List<ChatMessage> history,
                       String userText, JSONObject generationConfig, boolean allowFallback,
                       Callback callback) {
+        JSONArray userParts;
+        try {
+            userParts = new JSONArray().put(new JSONObject().put("text", userText));
+        } catch (JSONException error) {
+            callback.onError("Could not build the Gemini request.");
+            return;
+        }
+        sendWithParts(model, systemInstruction, history, userParts,
+                generationConfig, allowFallback, callback);
+    }
+
+    private void sendWithParts(String model, String systemInstruction, List<ChatMessage> history,
+                               JSONArray userParts, JSONObject generationConfig,
+                               boolean allowFallback, Callback callback) {
         if (!isConfigured()) {
             callback.onError("Gemini API key is missing. Add GEMINI_API_KEY to local.properties "
                     + "and rebuild.");
@@ -341,7 +469,7 @@ public final class LlmClient {
 
         String payload;
         try {
-            payload = buildPayload(systemInstruction, history, userText, generationConfig);
+            payload = buildPayload(systemInstruction, history, userParts, generationConfig);
         } catch (JSONException error) {
             callback.onError("Could not build the Gemini request.");
             return;
@@ -377,8 +505,8 @@ public final class LlmClient {
                             Log.w(TAG, model + " returned " + code + "; retrying with "
                                     + FALLBACK_MODEL);
                             JSONObject fallbackConfig = withoutThinkingConfig(generationConfig);
-                            mainHandler.post(() -> send(FALLBACK_MODEL, systemInstruction,
-                                    history, userText, fallbackConfig, false, callback));
+                            mainHandler.post(() -> sendWithParts(FALLBACK_MODEL, systemInstruction,
+                                    history, userParts, fallbackConfig, false, callback));
                             return;
                         }
                         String message = errorMessage(code, raw);
@@ -426,7 +554,7 @@ public final class LlmClient {
     }
 
     private String buildPayload(String systemInstruction, List<ChatMessage> history,
-                                String userText, JSONObject generationConfig)
+                                JSONArray userParts, JSONObject generationConfig)
             throws JSONException {
         JSONObject root = new JSONObject();
 
@@ -445,7 +573,7 @@ public final class LlmClient {
         }
         contents.put(new JSONObject()
                 .put("role", "user")
-                .put("parts", new JSONArray().put(new JSONObject().put("text", userText))));
+                .put("parts", userParts));
 
         root.put("contents", contents);
         root.put("generationConfig", generationConfig != null
