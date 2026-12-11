@@ -95,6 +95,7 @@ public class ThuVienBoThe extends BaseActivity {
     }
 
     private void bindDeck(View item, DeckStore.Deck deck) {
+        item.setOnClickListener(v -> openDeck(deck));
         ((ImageView) item.findViewById(R.id.deck_icon)).setImageResource(iconFor(deck.icon));
         ((TextView) item.findViewById(R.id.deck_name)).setText(deck.name);
         ((TextView) item.findViewById(R.id.deck_subtitle)).setText(
@@ -120,21 +121,31 @@ public class ThuVienBoThe extends BaseActivity {
             review.setVisibility(View.VISIBLE);
             open.setVisibility(View.GONE);
             reviewLabel.setText("Ôn " + deck.due + " từ");
-            review.setOnClickListener(v -> openReview());
+            review.setOnClickListener(v -> openReview(deck));
         } else {
             review.setVisibility(View.GONE);
             open.setVisibility(View.VISIBLE);
-            open.setOnClickListener(v -> openReview());
+            open.setOnClickListener(v -> openDeck(deck));
         }
 
         item.findViewById(R.id.deck_edit).setOnClickListener(v -> openEditor(deck));
         item.findViewById(R.id.deck_delete).setOnClickListener(v -> confirmDelete(deck));
         item.findViewById(R.id.deck_more).setOnClickListener(
                 anchor -> showDeckMenu(anchor, deck));
+        item.findViewById(R.id.deck_name).setOnClickListener(v -> openDeck(deck));
+        item.findViewById(R.id.deck_subtitle).setOnClickListener(v -> openDeck(deck));
     }
 
-    private void openReview() {
-        ScreenNavigator.open(this, OnTheMatTu.class);
+    private void openDeck(DeckStore.Deck deck) {
+        Intent intent = new Intent(this, BoTheChiTiet.class);
+        intent.putExtra(BoTheChiTiet.EXTRA_DECK_ID, deck.id);
+        startActivity(intent);
+    }
+
+    private void openReview(DeckStore.Deck deck) {
+        Intent intent = new Intent(this, OnTheMatTu.class);
+        intent.putExtra(OnTheMatTu.EXTRA_DECK_ID, deck.id);
+        startActivity(intent);
     }
 
     private void openEditor(DeckStore.Deck deck) {
