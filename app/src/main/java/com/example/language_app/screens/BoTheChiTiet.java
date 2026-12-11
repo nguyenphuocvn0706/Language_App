@@ -1,6 +1,7 @@
 package com.example.language_app.screens;
 
 import android.content.Intent;
+import android.app.Dialog;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
@@ -11,7 +12,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 
 import com.example.language_app.DeckStore;
 import com.example.language_app.AppDialog;
@@ -21,7 +21,6 @@ import com.example.language_app.data.CardRepository;
 import com.example.language_app.data.LocalCardRepository;
 import com.example.language_app.data.SavedWord;
 import com.example.language_app.utils.BaseActivity;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 
 import java.text.SimpleDateFormat;
@@ -177,6 +176,8 @@ public class BoTheChiTiet extends BaseActivity {
         TextInputEditText meaningInput = view.findViewById(R.id.edit_card_meaning);
         TextInputEditText phoneticInput = view.findViewById(R.id.edit_card_phonetic);
         TextInputEditText exampleInput = view.findViewById(R.id.edit_card_example);
+        ((TextView) view.findViewById(R.id.edit_card_title))
+                .setText(editing == null ? "Thêm từ mới" : "Sửa thẻ từ");
 
         if (editing != null) {
             wordInput.setText(editing.word);
@@ -185,15 +186,10 @@ public class BoTheChiTiet extends BaseActivity {
             exampleInput.setText(firstNonEmpty(editing.exampleEn, editing.sentence));
         }
 
-        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
-                .setTitle(editing == null ? "Thêm từ mới" : "Sửa thẻ từ")
-                .setView(view)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton("Lưu", null)
-                .create();
-
-        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener(v -> {
+        Dialog dialog = new Dialog(this);
+        dialog.setContentView(view);
+        view.findViewById(R.id.edit_card_cancel).setOnClickListener(v -> dialog.dismiss());
+        view.findViewById(R.id.edit_card_save).setOnClickListener(v -> {
                     String word = textOf(wordInput);
                     if (word.isEmpty()) {
                         wordInput.setError("Vui lòng nhập từ tiếng Anh");
@@ -213,19 +209,22 @@ public class BoTheChiTiet extends BaseActivity {
                         public void onSaved(SavedWord stored) {
                             dialog.dismiss();
                             loadCards();
-                            Toast.makeText(BoTheChiTiet.this,
-                                    editing == null ? "Đã thêm từ mới" : "Đã cập nhật thẻ từ",
-                                    Toast.LENGTH_SHORT).show();
+                            AppNotice.show(BoTheChiTiet.this,
+                                    editing == null ? "Đã thêm từ mới" : "Đã cập nhật thẻ từ");
                         }
 
                         @Override
                         public void onError(Exception error) {
-                            Toast.makeText(BoTheChiTiet.this, R.string.save_failed,
-                                    Toast.LENGTH_SHORT).show();
+                            AppNotice.show(BoTheChiTiet.this, R.string.save_failed);
                         }
                     });
-                }));
+                });
         dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            dialog.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels - dp(40),
+                    android.view.WindowManager.LayoutParams.WRAP_CONTENT);
+        }
     }
 
     private void confirmDelete(SavedWord card) {

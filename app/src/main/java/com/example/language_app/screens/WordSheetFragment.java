@@ -36,9 +36,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import java.util.List;
 import java.util.Locale;
 import java.util.List;
 
@@ -588,35 +586,10 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         card.exampleVi = lastInsight.translatedExample;
         card.sentence = lastInsight.sentence;
 
-        chooseDeck(card);
+        saveToDeck(card, deck);
     }
 
-    /** Cho người dùng chọn bộ thẻ khi có nhiều hơn một bộ. */
-    private void chooseDeck(SavedWord card) {
-        List<DeckStore.Deck> decks = SavedWords.decksWithCounts(requireContext());
-        if (decks.size() <= 1) {
-            saveToDeck(card, decks.isEmpty() ? null : decks.get(0).id);
-            return;
-        }
-
-        String[] labels = new String[decks.size()];
-        for (int i = 0; i < decks.size(); i++) {
-            DeckStore.Deck deck = decks.get(i);
-            labels[i] = deck.name + " · " + deck.total + " từ";
-        }
-
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Lưu vào bộ thẻ nào?")
-                .setSingleChoiceItems(labels, 0, (dialog, which) -> {
-                    dialog.dismiss();
-                    saveToDeck(card, decks.get(which).id);
-                })
-                .setNegativeButton("Huỷ", null)
-                .show();
-    }
-
-    private void saveToDeck(SavedWord card, String deckId) {
-        if (deckId != null) card.deckId = deckId;
+    private void saveToDeck(SavedWord card, DeckStore.Deck deck) {
         saveToDeckButton.setEnabled(false);
         SavedWords.save(requireActivity(), card, new com.example.language_app.data.CardRepository.Callback() {
             @Override
