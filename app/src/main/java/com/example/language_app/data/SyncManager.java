@@ -128,7 +128,8 @@ public final class SyncManager {
             }
             JSONArray decks = body.optJSONArray("decks");
             JSONArray words = body.optJSONArray("words");
-            if (decks == null || words == null) {
+            JSONArray history = body.optJSONArray("history");
+            if (decks == null || words == null || history == null) {
                 callback.onComplete(false, "Phản hồi đồng bộ không hợp lệ.");
                 return;
             }
@@ -136,6 +137,7 @@ public final class SyncManager {
                 DeckStore.mergeFromSync(activity, decks);
                 LocalCardRepository cards = new LocalCardRepository(activity);
                 cards.mergeFromSync(words);
+                HistoryStore.mergeFromSync(activity, history);
                 for (DeckStore.Deck deck : DeckStore.allForSync(activity)) {
                     if (deck.deletedAt > 0L) {
                         cards.markDeckDeleted(deck.id, deck.deletedAt);
@@ -147,7 +149,8 @@ public final class SyncManager {
                         .putString(KEY_SIGNATURE, signature(buildPayload(activity)))
                         .apply();
                 callback.onComplete(true, "Đã đồng bộ " + decks.length()
-                        + " bộ thẻ và " + words.length() + " từ.");
+                        + " bộ thẻ, " + words.length() + " từ và "
+                        + HistoryStore.load(activity).size() + " lượt tra cứu.");
             } catch (Exception error) {
                 callback.onComplete(false, "Dữ liệu đã lên máy chủ nhưng chưa cập nhật được trên máy.");
             }
@@ -158,6 +161,7 @@ public final class SyncManager {
         JSONObject payload = new JSONObject();
         JSONArray decks = new JSONArray();
         JSONArray words = new JSONArray();
+        JSONArray history = new JSONArray();
         for (DeckStore.Deck deck : DeckStore.allForSync(context)) {
             JSONObject obj = new JSONObject();
             try {
@@ -188,9 +192,27 @@ public final class SyncManager {
                 words.put(obj);
             } catch (Exception ignored) { }
         }
+        for (HistoryEntry entry : HistoryStore.allForSync(context)) {
+            if (entry.id == null || entry.id.isEmpty() || entry.title == null
+                    || entry.title.isEmpty()) continue;
+            JSONObject obj = new JSONObject();
+            try {
+                obj.put("id", entry.id);
+                obj.put("type", entry.type);
+                obj.put("title", entry.title);
+                obj.put("subtitle", entry.subtitle);
+                obj.put("detail", entry.detail);
+                obj.put("context", entry.context);
+                obj.put("translation", entry.translation);
+                obj.put("createdAt", entry.createdAt);
+                obj.put("deletedAt", entry.deletedAt);
+                history.put(obj);
+            } catch (Exception ignored) { }
+        }
         try {
             payload.put("decks", decks);
             payload.put("words", words);
+            payload.put("history", history);
         } catch (Exception ignored) { }
         return payload;
     }

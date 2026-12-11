@@ -146,7 +146,7 @@
 								android:textStyle="bold"
 								android:layout_height="wrap_content"
 								android:layout_width="wrap_content"
-								android:text="5 ngày"
+								android:text="0 ngày"
 							/>
 						</LinearLayout>
 					</LinearLayout>
@@ -165,7 +165,7 @@
 							android:textStyle="bold"
 							android:layout_height="wrap_content"
 							android:layout_width="wrap_content"
-							android:text="12 / 15 phút hôm nay"
+							android:text="0 / 15 phút hôm nay"
 						/>
 						<View
 							android:layout_width="0dp"
@@ -178,7 +178,7 @@
 							android:textSize="13sp"
 							android:layout_height="wrap_content"
 							android:layout_width="wrap_content"
-							android:text="80%"
+							android:text="0%"
 						/>
 					</LinearLayout>
 					<LinearLayout
@@ -191,7 +191,7 @@
 						android:orientation="vertical">
 						<LinearLayout
 							android:id="@+id/r5hinrgcp8hg"
-							android:layout_width="259dp"
+							android:layout_width="0dp"
 							android:layout_height="7dp"
 							android:background="@drawable/cr100b347454"
 							android:orientation="vertical">
@@ -204,7 +204,7 @@
 						android:layout_marginStart="20dp"
 						android:layout_height="wrap_content"
 						android:layout_width="wrap_content"
-						android:text="Thêm 3 phút nữa để hoàn thành mục tiêu!"
+						android:text="Thêm 15 phút nữa để hoàn thành mục tiêu!"
 					/>
 				</LinearLayout>
 				<LinearLayout

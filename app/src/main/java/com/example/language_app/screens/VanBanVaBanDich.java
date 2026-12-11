@@ -23,6 +23,8 @@ import androidx.core.content.ContextCompat;
 import com.example.language_app.AppDialog;
 import com.example.language_app.AppNotice;
 import com.example.language_app.R;
+import com.example.language_app.data.HistoryEntry;
+import com.example.language_app.data.HistoryStore;
 import com.example.language_app.utils.BaseActivity;
 import com.example.language_app.utils.ButtonManagerUtil;
 import com.example.language_app.utils.PhraseIndex;
@@ -345,6 +347,7 @@ public class VanBanVaBanDich extends BaseActivity {
             public void onSuccess(String translated) {
                 if (requestId != translationId) return;
                 translationView.setText(translated);
+                recordTextHistory(paragraph, translated);
             }
 
             @Override
@@ -440,6 +443,7 @@ public class VanBanVaBanDich extends BaseActivity {
                     corrected = TranslationTokens.replace(corrected, fix.token, fix.meaning);
                 }
                 translationView.setText(corrected);
+                recordTextHistory(sourceView.getText().toString(), corrected);
             }
 
             @Override
@@ -447,6 +451,17 @@ public class VanBanVaBanDich extends BaseActivity {
                 // Giữ bản dịch cũ nếu lần dịch lại thất bại.
             }
         });
+    }
+
+    private void recordTextHistory(String source, String translated) {
+        if (source == null || source.trim().isEmpty()) return;
+        HistoryEntry entry = new HistoryEntry();
+        entry.type = HistoryEntry.TYPE_TEXT;
+        entry.title = source.trim();
+        entry.context = entry.title;
+        entry.detail = translated == null ? "" : translated.trim();
+        entry.translation = entry.detail;
+        HistoryStore.record(this, entry);
     }
 
     /** Gọi khi ML Kit không trả kết quả trong {@link #OCR_TIMEOUT_MS} (driver NNAPI lỗi). */

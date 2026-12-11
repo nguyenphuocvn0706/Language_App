@@ -9,6 +9,9 @@ import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.language_app.data.LocalCardRepository;
+import com.example.language_app.data.SyncManager;
+
 import org.json.JSONObject;
 
 public class LoginActivity extends AppCompatActivity {
@@ -70,12 +73,59 @@ public class LoginActivity extends AppCompatActivity {
                             .putString("display_name", body.optJSONObject("user") == null ? "Người học"
                                     : body.optJSONObject("user").optString("displayName", "Người học"))
                             .apply();
-                    openHome();
+                    loadAccountDataAfterLogin(loginButton);
                 } else {
                     AppDialog.message(this, "Đăng nhập không thành công",
                             body.optString("error", "Hãy thử lại."));
                 }
             });
+        });
+    }
+
+    private void loadAccountDataAfterLogin(View loginButton) {
+        if (SyncManager.accountMismatch(this)) {
+            AppDialog.show(this, "Dữ liệu thuộc tài khoản khác",
+                    "Dữ liệu trên máy đã gắn với tài khoản khác nên app không tự đồng bộ. "
+                            + "Dữ liệu trên máy vẫn được giữ nguyên.",
+                    "Vào ứng dụng", this::openHome, null, false);
+            return;
+        }
+
+        boolean hasLocalData = !new LocalCardRepository(this).allForSync().isEmpty();
+        if (!hasLocalData) {
+            for (DeckStore.Deck deck : DeckStore.allForSync(this)) {
+                if (deck.updatedAt > 1L || deck.deletedAt > 0L
+                        || !"seed-everyday".equals(deck.id)
+                        && !"seed-travel".equals(deck.id)
+                        && !"seed-work".equals(deck.id)) {
+                    hasLocalData = true;
+                    break;
+                }
+            }
+        }
+        if (SyncManager.needsBinding(this) && hasLocalData) {
+            loginButton.setEnabled(true);
+            String email = getSharedPreferences("auth", MODE_PRIVATE).getString("email", "tài khoản này");
+            AppDialog.show(this, "Gắn dữ liệu với tài khoản?",
+                    "Máy này có bộ thẻ hoặc từ riêng. Đồng bộ sẽ gộp dữ liệu trên máy với " + email + ".",
+                    "Đồng bộ", () -> syncAfterLogin(loginButton),
+                    "Để sau", this::openHome, false);
+            return;
+        }
+        syncAfterLogin(loginButton);
+    }
+
+    private void syncAfterLogin(View loginButton) {
+        loginButton.setEnabled(false);
+        SyncManager.sync(this, (success, message) -> {
+            loginButton.setEnabled(true);
+            if (success) {
+                openHome();
+            } else {
+                AppDialog.show(this, "Chưa tải được dữ liệu tài khoản",
+                        message + " Dữ liệu trên máy vẫn được giữ nguyên; bạn có thể đồng bộ lại sau.",
+                        "Vào ứng dụng", this::openHome, null, false);
+            }
         });
     }
 

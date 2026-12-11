@@ -18,6 +18,8 @@ import com.example.language_app.AppDialog;
 import com.example.language_app.DeckStore;
 import com.example.language_app.R;
 import com.example.language_app.data.LocalCardRepository;
+import com.example.language_app.data.HistoryEntry;
+import com.example.language_app.data.HistoryStore;
 import com.example.language_app.data.SavedWord;
 import com.example.language_app.data.SavedWords;
 import com.example.language_app.utils.DictionaryClient;
@@ -388,6 +390,14 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
 
         lastInsight = insight;
         updateSaveButton();
+        HistoryEntry history = new HistoryEntry();
+        history.type = HistoryEntry.TYPE_WORD;
+        history.title = insight.word;
+        history.subtitle = insight.phonetic;
+        history.detail = insight.translatedWord;
+        history.context = insight.sentence;
+        history.translation = insight.translatedSentence;
+        HistoryStore.record(requireContext(), history);
     }
 
     /** Luôn cho phép chọn bộ thẻ, kể cả khi từ đã có trong một bộ khác. */
