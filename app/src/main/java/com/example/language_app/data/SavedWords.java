@@ -1,8 +1,12 @@
 package com.example.language_app.data;
 
+import android.app.Activity;
 import android.content.Context;
+import android.util.Log;
 
+import com.example.language_app.AuthApi;
 import com.example.language_app.DeckStore;
+import org.json.JSONObject;
 
 import java.util.List;
 
@@ -29,7 +33,40 @@ public final class SavedWords {
         if (card.deckId == null || card.deckId.isEmpty()) {
             card.deckId = defaultDeckId(context);
         }
-        new LocalCardRepository(context).save(card, callback);
+        new LocalCardRepository(context).save(card, new CardRepository.Callback() {
+            @Override
+            public void onSaved(SavedWord saved) {
+                callback.onSaved(saved);
+                if (!(context instanceof Activity)) return;
+                Activity activity = (Activity) context;
+                if (context.getSharedPreferences("auth", Context.MODE_PRIVATE)
+                        .getString("token", "").isEmpty()) return;
+                JSONObject request = new JSONObject();
+                try {
+                    request.put("deckId", saved.deckId);
+                    request.put("word", saved.word);
+                    request.put("phonetic", saved.phonetic == null ? "" : saved.phonetic);
+                    request.put("meaningVi", saved.meaningVi == null ? "" : saved.meaningVi);
+                    request.put("definitionEn", saved.definitionEn == null ? "" : saved.definitionEn);
+                    request.put("exampleEn", saved.exampleEn == null ? "" : saved.exampleEn);
+                    request.put("sentence", saved.sentence == null ? "" : saved.sentence);
+                } catch (Exception error) {
+                    Log.w("SavedWords", "Không tạo được yêu cầu đồng bộ", error);
+                    return;
+                }
+                AuthApi.authenticated(activity, "POST", "/api/words", request, (status, body) -> {
+                    if (status != 201) {
+                        Log.w("SavedWords", "Từ đã lưu trên máy nhưng chưa đồng bộ: "
+                                + body.optString("error", "HTTP " + status));
+                    }
+                });
+            }
+
+            @Override
+            public void onError(Exception error) {
+                callback.onError(error);
+            }
+        });
     }
 
     /**

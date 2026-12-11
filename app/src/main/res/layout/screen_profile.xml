@@ -112,6 +112,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:id="@+id/profile_goal_title"
                         android:text="Mục tiêu · 15 phút mỗi ngày"
                         android:textColor="#233D32"
                         android:textSize="15sp"
@@ -120,6 +121,7 @@
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:src="@drawable/ic_pencil"
+                        android:id="@+id/profile_goal_edit"
                         android:contentDescription="Chỉnh sửa mục tiêu" />
                 </LinearLayout>
                 <ProgressBar
@@ -127,6 +129,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="7dp"
                     android:layout_marginTop="12dp"
+                    android:id="@+id/profile_goal_progress"
                     android:max="15"
                     android:progress="0"
                     android:progressBackgroundTint="#E3E7DD"
@@ -140,12 +143,14 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:id="@+id/profile_today_minutes"
                         android:text="Hôm nay: 0 / 15 phút"
                         android:textColor="#347454"
                         android:textSize="12sp" />
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:id="@+id/profile_streak"
                         android:text="0 ngày liên tiếp"
                         android:textColor="#347454"
                         android:textSize="12sp"
@@ -167,7 +172,7 @@
                     android:orientation="vertical"
                     android:padding="12dp">
                     <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/ic_save" android:contentDescription="Biểu tượng từ đã lưu" />
-                    <TextView style="@style/ProfileStatNumber" android:text="0" />
+                    <TextView android:id="@+id/profile_saved_count" style="@style/ProfileStatNumber" android:text="0" />
                     <TextView style="@style/ProfileStatLabel" android:text="Từ đã lưu" />
                 </LinearLayout>
                 <LinearLayout
@@ -179,7 +184,7 @@
                     android:orientation="vertical"
                     android:padding="12dp">
                     <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/ic_badgecheck" android:contentDescription="Biểu tượng từ đã vững" />
-                    <TextView style="@style/ProfileStatNumber" android:text="0" />
+                    <TextView android:id="@+id/profile_mastered_count" style="@style/ProfileStatNumber" android:text="0" />
                     <TextView style="@style/ProfileStatLabel" android:text="Từ đã vững" />
                 </LinearLayout>
                 <LinearLayout
@@ -191,7 +196,7 @@
                     android:orientation="vertical"
                     android:padding="12dp">
                     <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/ic_clock" android:contentDescription="Biểu tượng thời gian học" />
-                    <TextView style="@style/ProfileStatNumber" android:text="0′" />
+                    <TextView android:id="@+id/profile_week_minutes" style="@style/ProfileStatNumber" android:text="0′" />
                     <TextView style="@style/ProfileStatLabel" android:text="Học tuần này" />
                 </LinearLayout>
             </LinearLayout>

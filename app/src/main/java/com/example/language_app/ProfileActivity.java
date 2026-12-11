@@ -3,7 +3,10 @@ package com.example.language_app;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -11,6 +14,10 @@ import com.example.language_app.screens.LichSuTraCuu;
 import com.example.language_app.screens.NgonNguVaDongBo;
 import com.example.language_app.screens.NhanDienVanBan;
 import com.example.language_app.screens.ThuVienBoThe;
+import com.example.language_app.data.GuestStudyProgress;
+import com.example.language_app.data.LocalCardRepository;
+import com.example.language_app.data.SavedWord;
+import java.util.List;
 import org.json.JSONObject;
 
 /**
@@ -27,6 +34,15 @@ public class ProfileActivity extends AppCompatActivity {
     private static final String PREFS = "profile_settings";
     private static final String KEY_GUEST_NAME = "guest_display_name";
     private static final String DEFAULT_GUEST_NAME = "Thiết bị này";
+    private static final String KEY_GUEST_GOAL = "guest_goal_minutes";
+    private int goalMinutes = 15;
+    private final Handler refreshHandler = new Handler(Looper.getMainLooper());
+    private final Runnable refreshTask = new Runnable() {
+        @Override public void run() {
+            refreshStudySummary();
+            refreshHandler.postDelayed(this, 30000);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,14 +58,14 @@ public class ProfileActivity extends AppCompatActivity {
             startActivity(new Intent(this, SettingsActivity.class));
         });
         findViewById(R.id.profile_edit_name).setOnClickListener(v -> changeDisplayName());
+        findViewById(R.id.profile_goal_edit).setOnClickListener(v -> changeGoal());
         findViewById(R.id.profile_avatar).setOnClickListener(v ->
                 startActivity(new Intent(this, AvatarActivity.class)));
         findViewById(R.id.profile_sync).setOnClickListener(v -> {
             if (!isSignedIn()) {
                 startActivity(new Intent(this, LoginActivity.class));
             } else {
-                AppDialog.message(this, "Đồng bộ đang được hoàn thiện",
-                        "Bạn đã đăng nhập. Đồng bộ bộ thẻ giữa các thiết bị sẽ sớm được bật.");
+                syncLocalCards();
             }
         });
         findViewById(R.id.profile_home).setOnClickListener(v -> openTab(HomeActivity.class));
@@ -71,7 +87,138 @@ public class ProfileActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         refreshProfile();
+        refreshStudySummary();
+        refreshHandler.postDelayed(refreshTask, 30000);
         AvatarStore.load(this, findViewById(R.id.profile_avatar));
+    }
+
+    @Override
+    protected void onPause() {
+        refreshHandler.removeCallbacks(refreshTask);
+        super.onPause();
+    }
+
+    private void syncLocalCards() {
+        List<SavedWord> cards = new LocalCardRepository(this).activeCards(null);
+        if (cards.isEmpty()) {
+            AppDialog.message(this, "Chưa có từ trên máy", "Hãy lưu từ vào bộ thẻ trước.");
+            return;
+        }
+        ((TextView) findViewById(R.id.profile_sync)).setText("Đang đồng bộ từ trên máy...");
+        syncNext(cards, 0, 0);
+    }
+
+    private void syncNext(List<SavedWord> cards, int index, int synced) {
+        if (index >= cards.size()) {
+            ((TextView) findViewById(R.id.profile_sync)).setText("Đồng bộ từ vựng trên máy →");
+            refreshStudySummary();
+            AppDialog.message(this, "Đồng bộ hoàn tất",
+                    "Đã đồng bộ " + synced + " / " + cards.size() + " từ.");
+            return;
+        }
+        SavedWord card = cards.get(index);
+        JSONObject request = new JSONObject();
+        try {
+            request.put("deckId", card.deckId);
+            request.put("word", card.word);
+            request.put("phonetic", card.phonetic == null ? "" : card.phonetic);
+            request.put("meaningVi", card.meaningVi == null ? "" : card.meaningVi);
+            request.put("definitionEn", card.definitionEn == null ? "" : card.definitionEn);
+            request.put("exampleEn", card.exampleEn == null ? "" : card.exampleEn);
+            request.put("sentence", card.sentence == null ? "" : card.sentence);
+        } catch (Exception error) {
+            syncNext(cards, index + 1, synced);
+            return;
+        }
+        AuthApi.authenticated(this, "POST", "/api/words", request,
+                (status, body) -> syncNext(cards, index + 1, synced + (status == 201 ? 1 : 0)));
+    }
+
+    private void refreshStudySummary() {
+        if (!isSignedIn()) {
+            goalMinutes = getSharedPreferences(PREFS, MODE_PRIVATE)
+                    .getInt(KEY_GUEST_GOAL, 15);
+            GuestStudyProgress.Summary summary = GuestStudyProgress.summary(this);
+            renderStudySummary(summary.savedWords, summary.masteredWords,
+                    summary.todaySeconds, summary.weekSeconds, summary.streakDays);
+            return;
+        }
+        AuthApi.authenticated(this, "GET", "/api/study/summary", null, (status, body) -> {
+            if (status == 401) {
+                getSharedPreferences("auth", MODE_PRIVATE).edit().clear().apply();
+                refreshProfile();
+                refreshStudySummary();
+                return;
+            }
+            if (status != 200) {
+                ((TextView) findViewById(R.id.profile_saved_count)).setText("—");
+                ((TextView) findViewById(R.id.profile_mastered_count)).setText("—");
+                ((TextView) findViewById(R.id.profile_week_minutes)).setText("—");
+                return;
+            }
+            goalMinutes = body.optInt("goalMinutes", 15);
+            renderStudySummary(body.optInt("savedWords"), body.optInt("masteredWords"),
+                    body.optInt("todaySeconds"), body.optInt("weekSeconds"),
+                    body.optInt("streakDays"));
+        });
+    }
+
+    private void renderStudySummary(int saved, int mastered, int todaySeconds,
+                                    int weekSeconds, int streak) {
+        int todayMinutes = todaySeconds / 60;
+        int weekMinutes = weekSeconds / 60;
+        ((TextView) findViewById(R.id.profile_goal_title))
+                .setText("Mục tiêu · " + goalMinutes + " phút mỗi ngày");
+        ProgressBar progress = findViewById(R.id.profile_goal_progress);
+        progress.setMax(goalMinutes);
+        progress.setProgress(Math.min(goalMinutes, todayMinutes));
+        ((TextView) findViewById(R.id.profile_today_minutes))
+                .setText("Hôm nay: " + todayMinutes + " / " + goalMinutes + " phút");
+        ((TextView) findViewById(R.id.profile_streak))
+                .setText(streak + " ngày liên tiếp");
+        ((TextView) findViewById(R.id.profile_saved_count)).setText(String.valueOf(saved));
+        ((TextView) findViewById(R.id.profile_mastered_count)).setText(String.valueOf(mastered));
+        ((TextView) findViewById(R.id.profile_week_minutes)).setText(weekMinutes + "′");
+    }
+
+    private void changeGoal() {
+        AppDialog.text(this, "Mục tiêu mỗi ngày", "Nhập số phút từ 1 đến 240.",
+                String.valueOf(goalMinutes), (value, prompt) -> {
+                    int minutes;
+                    try {
+                        minutes = Integer.parseInt(value.trim());
+                    } catch (NumberFormatException error) {
+                        prompt.showError("Vui lòng nhập số phút hợp lệ.");
+                        return;
+                    }
+                    if (minutes < 1 || minutes > 240) {
+                        prompt.showError("Mục tiêu phải từ 1 đến 240 phút.");
+                        return;
+                    }
+                    if (!isSignedIn()) {
+                        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                                .putInt(KEY_GUEST_GOAL, minutes).apply();
+                        goalMinutes = minutes;
+                        prompt.dismiss();
+                        refreshStudySummary();
+                        return;
+                    }
+                    JSONObject request = new JSONObject();
+                    try { request.put("goalMinutes", minutes); }
+                    catch (Exception ignored) { }
+                    prompt.setBusy(true);
+                    AuthApi.authenticated(this, "PATCH", "/api/study/goal", request,
+                            (status, body) -> {
+                                prompt.setBusy(false);
+                                if (status == 200) {
+                                    goalMinutes = body.optInt("goalMinutes", minutes);
+                                    prompt.dismiss();
+                                    refreshStudySummary();
+                                } else {
+                                    prompt.showError(body.optString("error", "Không lưu được mục tiêu."));
+                                }
+                            });
+                });
     }
 
     private void refreshProfile() {
@@ -94,7 +241,7 @@ public class ProfileActivity extends AppCompatActivity {
         name.setText(getSharedPreferences("auth", MODE_PRIVATE)
                 .getString("display_name", "Người học"));
         subtitle.setText(getSharedPreferences("auth", MODE_PRIVATE).getString("email", ""));
-        sync.setText("Tài khoản của bạn");
+        sync.setText("Đồng bộ từ vựng trên máy →");
         sync.setTextColor(Color.rgb(117, 128, 120));
         accountLabel.setText("Đăng xuất");
         accountIcon.setImageResource(R.drawable.ic_logout);

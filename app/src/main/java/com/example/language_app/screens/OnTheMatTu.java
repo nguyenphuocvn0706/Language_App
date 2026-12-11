@@ -2,6 +2,7 @@ package com.example.language_app.screens;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -30,11 +31,13 @@ public class OnTheMatTu extends BaseActivity {
 
     public static final String EXTRA_DECK_ID = "com.example.language_app.extra.DECK_ID";
     public static final String EXTRA_INDEX = "com.example.language_app.extra.CARD_INDEX";
+    public static final String EXTRA_STARTED_AT = "com.example.language_app.extra.CARD_STARTED_AT";
 
     private final List<SavedWord> cards = new ArrayList<>();
     private DeckStore.Deck deck;
     private String deckId;
     private int index;
+    private long startedAt;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,6 +58,7 @@ public class OnTheMatTu extends BaseActivity {
         Intent intent = getIntent();
         deckId = intent == null ? null : intent.getStringExtra(EXTRA_DECK_ID);
         index = intent == null ? 0 : intent.getIntExtra(EXTRA_INDEX, 0);
+        startedAt = SystemClock.elapsedRealtime();
 
         deck = findDeck(deckId);
         if (deck == null) {
@@ -154,6 +158,7 @@ public class OnTheMatTu extends BaseActivity {
         Intent intent = new Intent(this, OnTheMatNghia.class);
         intent.putExtra(EXTRA_DECK_ID, deckId);
         intent.putExtra(EXTRA_INDEX, index);
+        intent.putExtra(EXTRA_STARTED_AT, startedAt);
         startActivity(intent);
         finish();
     }
