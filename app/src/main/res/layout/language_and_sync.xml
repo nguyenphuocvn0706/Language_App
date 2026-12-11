@@ -179,7 +179,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginBottom="2dp"
-                                android:text="Tự tải gói khi cần"
+                                android:text="Chỉ tải gói qua Wi-Fi"
                                 android:textColor="#233D32"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -198,7 +198,7 @@
                             android:layout_width="43dp"
                             android:layout_height="26dp"
                             android:clickable="true"
-                            android:contentDescription="Bật tắt tải qua Wi-Fi"
+                            android:contentDescription="Bật tắt giới hạn tải qua Wi-Fi"
                             android:focusable="true"
                             android:scaleType="fitXY"
                             android:src="@drawable/ic_lang_toggle_on" />
@@ -251,7 +251,7 @@
                         android:layout_marginBottom="12dp"
                         android:layout_marginEnd="31dp"
                         android:layout_marginStart="18dp"
-                        android:text="Bạn đang dùng ứng dụng không cần tài khoản.\nBộ thẻ, tiến độ, lịch sử và thống kê lưu trên thiết bị này."
+                        android:text="Bộ thẻ và từ đã lưu trên thiết bị này."
                         android:textColor="#233D32"
                         android:textSize="13sp" />
 
@@ -291,12 +291,12 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="30dp"
                         android:layout_marginStart="18dp"
-                        android:text="Không cần tài khoản để học. Đăng nhập khi muốn đồng bộ giữa các thiết bị."
+                        android:text="Dữ liệu trên máy vẫn có thể truy cập khi ngoại tuyến."
                         android:textColor="#758078"
                         android:textSize="11sp" />
                 </LinearLayout>
 
-                <!-- Auto sync (placeholder) -->
+                <!-- Auto sync -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -330,9 +330,10 @@
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:id="@+id/sync_auto_hint"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Bộ thẻ, tiến độ và lịch sử\nChưa bật · Cần đăng nhập để đồng bộ."
+                                android:text="Cần đăng nhập để bật đồng bộ tự động."
                                 android:textColor="#758078"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -363,10 +364,11 @@
                             android:src="@drawable/ic_lang_device" />
 
                         <TextView
+                            android:id="@+id/sync_device_note"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Điện thoại này · Lưu cục bộ\nKhông đồng bộ với thiết bị khác khi chưa đăng nhập."
+                            android:text="Điện thoại này · Lưu cục bộ\nChưa đồng bộ với thiết bị khác."
                             android:textColor="#758078"
                             android:textSize="12sp" />
                     </LinearLayout>

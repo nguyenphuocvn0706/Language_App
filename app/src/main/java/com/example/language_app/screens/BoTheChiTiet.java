@@ -8,17 +8,14 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
-
-import androidx.appcompat.app.AlertDialog;
-
+import com.example.language_app.AppDialog;
+import com.example.language_app.AppNotice;
 import com.example.language_app.DeckStore;
 import com.example.language_app.R;
 import com.example.language_app.data.CardRepository;
 import com.example.language_app.data.LocalCardRepository;
 import com.example.language_app.data.SavedWord;
 import com.example.language_app.utils.BaseActivity;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -58,7 +55,7 @@ public class BoTheChiTiet extends BaseActivity {
         deckId = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_DECK_ID);
         deck = findDeck(deckId);
         if (deck == null) {
-            Toast.makeText(this, "Không tìm thấy bộ thẻ", Toast.LENGTH_SHORT).show();
+            AppNotice.showNext(this, "Không tìm thấy bộ thẻ");
             finish();
             return;
         }
@@ -153,44 +150,37 @@ public class BoTheChiTiet extends BaseActivity {
             message.append("Chưa có thông tin nghĩa cho từ này.");
         }
 
-        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
-                .setTitle(card.word + (card.phonetic == null ? "" : "  " + card.phonetic))
-                .setMessage(message.toString().trim())
-                .setNegativeButton("Đóng", null)
-                .setPositiveButton("Xoá", (d, which) -> confirmDelete(card))
-                .create();
-        dialog.show();
+        AppDialog.show(this,
+                card.word + (card.phonetic == null ? "" : "  " + card.phonetic),
+                message.toString().trim(), "Xóa", () -> confirmDelete(card),
+                "Đóng", true);
     }
 
     private void confirmDelete(SavedWord card) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("Xoá từ?")
-                .setMessage("Xoá \"" + card.word + "\" khỏi bộ thẻ?")
-                .setNegativeButton("Huỷ", null)
-                .setPositiveButton("Xoá", (dialog, which) -> deleteCard(card))
-                .show();
+        AppDialog.show(this, "Xóa từ?",
+                "Xóa \"" + card.word + "\" khỏi bộ thẻ?",
+                "Xóa", () -> deleteCard(card), "Hủy", true);
     }
 
     private void deleteCard(SavedWord card) {
         new LocalCardRepository(this).delete(card.id, new CardRepository.Callback() {
             @Override
             public void onSaved(SavedWord saved) {
-                Toast.makeText(BoTheChiTiet.this,
-                        "Đã xoá \"" + card.word + "\" khỏi bộ thẻ", Toast.LENGTH_SHORT).show();
+                AppNotice.show(BoTheChiTiet.this,
+                        "Đã xóa \"" + card.word + "\" khỏi bộ thẻ");
                 loadCards();
             }
 
             @Override
             public void onError(Exception error) {
-                Toast.makeText(BoTheChiTiet.this,
-                        "Không xoá được từ này", Toast.LENGTH_SHORT).show();
+                AppNotice.show(BoTheChiTiet.this, "Không xóa được từ này");
             }
         });
     }
 
     private void openReview() {
         if (cards.isEmpty()) {
-            Toast.makeText(this, "Bộ thẻ chưa có từ để ôn", Toast.LENGTH_SHORT).show();
+            AppNotice.show(this, "Bộ thẻ chưa có từ để ôn");
             return;
         }
         Intent intent = new Intent(this, OnTheMatTu.class);

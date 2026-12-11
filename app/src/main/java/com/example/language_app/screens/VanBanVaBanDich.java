@@ -16,12 +16,12 @@ import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
 import com.example.language_app.AppDialog;
+import com.example.language_app.AppNotice;
 import com.example.language_app.R;
 import com.example.language_app.utils.BaseActivity;
 import com.example.language_app.utils.ButtonManagerUtil;
@@ -596,7 +596,7 @@ public class VanBanVaBanDich extends BaseActivity {
                 (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard == null) return;
         clipboard.setPrimaryClip(ClipData.newPlainText("Bản dịch", text));
-        Toast.makeText(this, "Đã sao chép bản dịch", Toast.LENGTH_SHORT).show();
+        AppNotice.show(this, "Đã sao chép bản dịch");
     }
 
     private void onButtonPressed(String buttonName) {

@@ -102,6 +102,7 @@
             <com.google.android.material.button.MaterialButton android:id="@+id/saveToDeckButton"
                 android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="20dp"
                 android:text="@string/save_to_deck" android:textAllCaps="false"
+                android:textColor="#FFFFFF"
                 app:cornerRadius="16dp" app:backgroundTint="#347454" />
             <com.google.android.material.button.MaterialButton android:id="@+id/askAiButton"
                 style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent"

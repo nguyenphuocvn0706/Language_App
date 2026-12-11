@@ -20,7 +20,6 @@ import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -29,11 +28,13 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
 import com.example.language_app.AppDialog;
+import com.example.language_app.AppNotice;
 import com.example.language_app.DeckStore;
 import com.example.language_app.R;
 import com.example.language_app.data.CardRepository;
 import com.example.language_app.data.LocalCardRepository;
 import com.example.language_app.data.SavedWord;
+import com.example.language_app.data.SavedWords;
 import com.example.language_app.utils.BaseActivity;
 import com.example.language_app.utils.DetectedObject;
 import com.example.language_app.utils.LlmClient;
@@ -42,7 +43,6 @@ import com.example.language_app.utils.ObjectRecognitionParser;
 import com.example.language_app.utils.OnDeviceObjectLabeler;
 import com.example.language_app.utils.ScanImage;
 import com.example.language_app.utils.ScreenNavigator;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
@@ -346,13 +346,12 @@ public class NhanDienDoVat extends BaseActivity {
 
     private void toggleEngine() {
         if (photoBitmap == null || photoBitmap.isRecycled()) {
-            Toast.makeText(this, "Chưa có ảnh để phân tích", Toast.LENGTH_SHORT).show();
+            AppNotice.show(this, "Chưa có ảnh để phân tích");
             return;
         }
         if (usingOnDevice) {
             if (!LlmClient.isConfigured()) {
-                Toast.makeText(this, "Đang dùng mô hình trên thiết bị (chưa cấu hình GEMINI_API_KEY).",
-                        Toast.LENGTH_SHORT).show();
+                AppNotice.show(this, "Đang dùng mô hình trên thiết bị.");
                 return;
             }
             runGeminiDetection();
@@ -845,8 +844,7 @@ public class NhanDienDoVat extends BaseActivity {
     private void speakWord(String word) {
         if (word == null || word.trim().isEmpty()) return;
         if (!ttsReady || tts == null) {
-            Toast.makeText(this, "Thiết bị chưa sẵn sàng phát âm tiếng Anh",
-                    Toast.LENGTH_SHORT).show();
+            AppNotice.show(this, "Thiết bị chưa sẵn sàng phát âm tiếng Anh");
             return;
         }
         tts.speak(word, TextToSpeech.QUEUE_FLUSH, null, "obj_" + System.currentTimeMillis());
@@ -897,18 +895,14 @@ public class NhanDienDoVat extends BaseActivity {
         }
         options[decks.size()] = "+ Tạo bộ thẻ mới";
 
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("Lưu vào bộ thẻ")
-                .setItems(options, (dialog, which) -> {
+        AppDialog.select(this, "Lưu vào bộ thẻ", options, which -> {
                     if (which == decks.size()) {
                         deckCountBeforeCreate = decks.size();
                         createDeckLauncher.launch(new Intent(this, ThuVienTaoBoTheMoi.class));
                     } else if (which >= 0 && which < decks.size()) {
                         setSelectedDeck(decks.get(which), true);
                     }
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+                });
     }
 
     private void saveSelectedWords() {
@@ -938,7 +932,7 @@ public class NhanDienDoVat extends BaseActivity {
             card.sentence = item.exampleEn;
 
             final boolean[] ok = {false};
-            cardRepository.save(card, new CardRepository.Callback() {
+            SavedWords.save(this, card, new CardRepository.Callback() {
                 @Override
                 public void onSaved(SavedWord stored) {
                     ok[0] = true;
@@ -957,14 +951,14 @@ public class NhanDienDoVat extends BaseActivity {
         }
 
         if (savedWordNames.isEmpty()) {
-            Toast.makeText(this, R.string.save_failed, Toast.LENGTH_SHORT).show();
+            AppNotice.show(this, R.string.save_failed);
             return;
         }
 
         refreshSavedStates(false);
         if (failedCount > 0) {
-            Toast.makeText(this, "Đã lưu " + savedWordNames.size() + " từ, lỗi "
-                    + failedCount + " từ.", Toast.LENGTH_SHORT).show();
+            AppNotice.showNext(this, "Đã lưu " + savedWordNames.size() + " từ, lỗi "
+                    + failedCount + " từ.");
         }
 
         Intent intent = new Intent(this, NhanDienDoVatDaLuuThanhCong.class);

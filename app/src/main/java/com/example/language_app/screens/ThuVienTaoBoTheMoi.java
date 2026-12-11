@@ -3,8 +3,8 @@ package com.example.language_app.screens;
 import android.os.Bundle;
 import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 
+import com.example.language_app.AppNotice;
 import com.example.language_app.DeckStore;
 import com.example.language_app.R;
 import com.example.language_app.utils.BaseActivity;
@@ -101,11 +101,11 @@ public class ThuVienTaoBoTheMoi extends BaseActivity {
         String description = editTextValue2.trim();
 
         if (name.isEmpty()) {
-            Toast.makeText(this, "Vui lòng nhập tên bộ thẻ", Toast.LENGTH_SHORT).show();
+            AppNotice.show(this, "Vui lòng nhập tên bộ thẻ");
             return;
         }
         if (name.length() > 60) {
-            Toast.makeText(this, "Tên bộ thẻ tối đa 60 ký tự", Toast.LENGTH_SHORT).show();
+            AppNotice.show(this, "Tên bộ thẻ tối đa 60 ký tự");
             return;
         }
 
@@ -117,12 +117,12 @@ public class ThuVienTaoBoTheMoi extends BaseActivity {
             editing.name = name;
             editing.description = description;
             DeckStore.save(this, decks);
-            Toast.makeText(this, "Đã lưu bộ thẻ \"" + name + "\"", Toast.LENGTH_SHORT).show();
+            AppNotice.showNext(this, "Đã lưu bộ thẻ \"" + name + "\"");
         } else {
             String[] icons = {"cup", "compass", "idea"};
             decks.add(DeckStore.newDeck(name, description, icons[decks.size() % icons.length]));
             DeckStore.save(this, decks);
-            Toast.makeText(this, "Đã tạo bộ thẻ \"" + name + "\"", Toast.LENGTH_SHORT).show();
+            AppNotice.showNext(this, "Đã tạo bộ thẻ \"" + name + "\"");
         }
 
         logLifecycle("Saved deck: " + name + " - " + description);

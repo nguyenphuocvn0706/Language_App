@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121b2b">
+  <title>Language App · Quản trị</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div id="loginView" class="login-screen">
+    <div class="login-art" aria-hidden="true">
+      <div class="login-mark">L<span>.</span></div>
+      <div class="art-content">
+        <span class="eyebrow light">LANGUAGE APP / ADMIN</span>
+        <h1>Quản lý việc học<br>trên một màn hình.</h1>
+        <p>Theo dõi hoạt động, quản lý tài khoản và từ vựng đã lưu.</p>
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+      </div>
+      <div class="art-footer">Language App · 2026</div>
+    </div>
+    <main class="login-panel">
+      <form id="loginForm" class="login-card">
+        <div class="mobile-mark">L<span>.</span></div>
+        <span class="eyebrow">KHU VỰC QUẢN TRỊ</span>
+        <h2>Chào mừng trở lại</h2>
+        <p>Đăng nhập bằng tài khoản quản trị của Language App.</p>
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" autocomplete="username" placeholder="admin@example.com" required>
+        <label for="loginPassword">Mật khẩu</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+        <button class="button primary full" type="submit">Đăng nhập <span aria-hidden="true">↗</span></button>
+        <div id="loginError" class="form-error" role="alert"></div>
+      </form>
+    </main>
+  </div>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-icon">L<span>.</span></div><div><strong>Language App</strong><small>ADMIN CONSOLE</small></div></div>
+      <div class="nav-caption">KHÔNG GIAN LÀM VIỆC</div>
+      <nav class="navigation" aria-label="Điều hướng chính">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">◫</span>Tổng quan</button>
+        <button class="nav-item" data-view="users"><span class="nav-icon">♙</span>Tài khoản</button>
+        <button class="nav-item" data-view="words"><span class="nav-icon">▤</span>Từ vựng đã lưu</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="side-note"><span class="note-dot"></span> Dữ liệu trực tiếp từ PostgreSQL</div>
+        <button id="logoutButton" class="logout-button">↪ <span>Đăng xuất</span></button>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar">
+        <button id="menuButton" class="menu-button" aria-label="Mở menu">☰</button>
+        <div class="breadcrumbs">Language App <span>/</span> <strong id="crumb">Tổng quan</strong></div>
+        <div class="topbar-right"><span class="live-badge"><i></i> Đang kết nối</span><span id="adminInitial" class="avatar">A</span></div>
+      </header>
+      <main class="main-content">
+        <section id="overviewView" class="view">
+          <div class="page-heading"><div><span class="eyebrow">BẢNG ĐIỀU KHIỂN</span><h1>Tổng quan</h1><p>Các số liệu mới nhất từ hệ thống học ngôn ngữ.</p></div><button id="refreshButton" class="button subtle">↻ Làm mới</button></div>
+          <div id="statsCards" class="stats-grid"></div>
+          <div class="dashboard-grid">
+            <article class="panel chart-panel"><div class="panel-heading"><div><h2>Từ được lưu theo ngày</h2><p>7 ngày gần nhất</p></div><span class="panel-tag">7 NGÀY</span></div><div id="dailyChart" class="bar-chart"></div></article>
+            <article class="panel"><div class="panel-heading"><div><h2>Bộ thẻ phổ biến</h2><p>Số từ theo từng bộ thẻ</p></div></div><div id="deckList" class="rank-list"></div></article>
+            <article class="panel"><div class="panel-heading"><div><h2>Từ xuất hiện nhiều</h2><p>Dựa trên các từ đã lưu</p></div></div><div id="popularList" class="rank-list"></div></article>
+            <article class="panel insight-panel"><div class="insight-icon">✦</div><span class="eyebrow light">HOẠT ĐỘNG HỌC TẬP</span><h2 id="insightText">Đang tải dữ liệu...</h2><p>Số liệu phản ánh các từ được lưu lên PostgreSQL qua API.</p></article>
+          </div>
+        </section>
+
+        <section id="usersView" class="view hidden">
+          <div class="page-heading"><div><span class="eyebrow">QUẢN LÝ DỮ LIỆU</span><h1>Tài khoản</h1><p>Xem, tạo và cập nhật người dùng.</p></div><button id="addUserButton" class="button primary">＋ Thêm tài khoản</button></div>
+          <div class="panel table-panel"><div class="table-toolbar"><div><h2>Danh sách tài khoản</h2><p id="usersCount">Đang tải...</p></div><input id="userSearch" type="search" placeholder="Tìm trong trang này..." aria-label="Tìm tài khoản"></div><div class="table-scroll"><table><thead><tr><th>NGƯỜI DÙNG</th><th>QUYỀN</th><th>XÁC MINH</th><th>TỪ ĐÃ LƯU</th><th></th></tr></thead><tbody id="usersBody"></tbody></table></div><div id="usersPager" class="pager"></div></div>
+        </section>
+
+        <section id="wordsView" class="view hidden">
+          <div class="page-heading"><div><span class="eyebrow">QUẢN LÝ DỮ LIỆU</span><h1>Từ vựng đã lưu</h1><p>Quản lý các từ người dùng đã đồng bộ lên hệ thống.</p></div><button id="addWordButton" class="button primary">＋ Thêm từ</button></div>
+          <div class="panel table-panel"><div class="table-toolbar"><div><h2>Danh sách từ vựng</h2><p id="wordsCount">Đang tải...</p></div><input id="wordSearch" type="search" placeholder="Tìm trong trang này..." aria-label="Tìm từ"></div><div class="table-scroll"><table><thead><tr><th>TỪ VỰNG</th><th>NGƯỜI LƯU</th><th>BỘ THẺ</th><th>NGÀY LƯU</th><th></th></tr></thead><tbody id="wordsBody"></tbody></table></div><div id="wordsPager" class="pager"></div></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="dialogBackdrop" class="dialog-backdrop hidden" role="presentation">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <div class="dialog-header"><div><span class="eyebrow">CHỈNH SỬA DỮ LIỆU</span><h2 id="dialogTitle"></h2></div><button id="closeDialog" class="icon-button" aria-label="Đóng">×</button></div>
+      <form id="editForm"><div id="dialogFields" class="dialog-fields"></div><div id="dialogError" class="form-error" role="alert"></div><div class="dialog-actions"><button id="cancelDialog" type="button" class="button subtle">Hủy</button><button id="saveDialog" type="submit" class="button primary">Lưu thay đổi</button></div></form>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden" role="status"></div>
+</body>
+</html>

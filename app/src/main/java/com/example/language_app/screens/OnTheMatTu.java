@@ -5,8 +5,8 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
+import com.example.language_app.AppNotice;
 import com.example.language_app.DeckStore;
 import com.example.language_app.R;
 import com.example.language_app.data.LocalCardRepository;
@@ -62,14 +62,14 @@ public class OnTheMatTu extends BaseActivity {
 
         deck = findDeck(deckId);
         if (deck == null) {
-            Toast.makeText(this, "Không tìm thấy bộ thẻ", Toast.LENGTH_SHORT).show();
+            AppNotice.showNext(this, "Không tìm thấy bộ thẻ");
             finish();
             return false;
         }
 
         cards.addAll(new LocalCardRepository(this).activeCards(deckId));
         if (cards.isEmpty()) {
-            Toast.makeText(this, "Bộ thẻ chưa có từ để ôn", Toast.LENGTH_SHORT).show();
+            AppNotice.showNext(this, "Bộ thẻ chưa có từ để ôn");
             finish();
             return false;
         }

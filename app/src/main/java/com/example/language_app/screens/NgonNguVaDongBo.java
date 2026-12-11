@@ -8,17 +8,17 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.language_app.AppDialog;
+import com.example.language_app.AppNotice;
 import com.example.language_app.LanguagePackStore;
 import com.example.language_app.LoginActivity;
 import com.example.language_app.R;
+import com.example.language_app.data.SyncManager;
 import com.example.language_app.utils.BaseActivity;
 import com.google.android.gms.tasks.Task;
 import com.google.mlkit.common.model.DownloadConditions;
@@ -40,7 +40,7 @@ import java.util.Set;
  *
  * <p>Language packs are real Google ML Kit translation models: downloading a pack
  * pulls the offline model for {@code source -> Vietnamese}, deleting a pack removes
- * the downloaded model only. Account sync is still a placeholder.
+ * the downloaded model only. Account sync uses the same flow as the deck library.
  *
  * <p>Account state comes from the {@code auth} preferences written by {@link LoginActivity},
  * so this screen works both for guests and for signed-in users.
@@ -62,6 +62,7 @@ public class NgonNguVaDongBo extends BaseActivity {
     private ImageView autoToggle;
     private TextView autoHint;
     private boolean autoWifi;
+    private boolean syncBusy;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,9 +95,7 @@ public class NgonNguVaDongBo extends BaseActivity {
             bindAutoDownload();
         });
         findViewById(R.id.sync_login).setOnClickListener(v -> onSyncAction());
-        findViewById(R.id.sync_auto_toggle).setOnClickListener(v ->
-                AppDialog.message(this, "Sắp ra mắt",
-                        "Tự động đồng bộ giữa các thiết bị đang được hoàn thiện."));
+        findViewById(R.id.sync_auto_toggle).setOnClickListener(v -> toggleAutoSync());
 
         bindAutoDownload();
         updateSyncCard();
@@ -265,8 +264,7 @@ public class NgonNguVaDongBo extends BaseActivity {
                     downloaded.add(pack.code);
                     downloaded.add(TARGET);
                     render();
-                    Toast.makeText(this, "Đã tải gói " + pack.name + " → Việt",
-                            Toast.LENGTH_SHORT).show();
+                    AppNotice.show(this, "Đã tải gói " + pack.name + " → Việt");
                 })
                 .addOnFailureListener(error -> {
                     closeTranslator(pack.code, translator);
@@ -291,7 +289,7 @@ public class NgonNguVaDongBo extends BaseActivity {
         canceled.add(pack.code);
         downloading.remove(pack.code);
         render();
-        Toast.makeText(this, "Đã hủy tải gói " + pack.name, Toast.LENGTH_SHORT).show();
+        AppNotice.show(this, "Đã hủy tải gói " + pack.name);
     }
 
     private void confirmDeleteModel(LanguagePackStore.Pack pack) {
@@ -309,8 +307,7 @@ public class NgonNguVaDongBo extends BaseActivity {
                     failed.remove(pack.code);
                     render();
                     if (gone()) return;
-                    Toast.makeText(this, "Đã xóa gói " + pack.name,
-                            Toast.LENGTH_SHORT).show();
+                    AppNotice.show(this, "Đã xóa gói " + pack.name);
                 })
                 .addOnFailureListener(error -> {
                     if (!gone()) {
@@ -360,19 +357,14 @@ public class NgonNguVaDongBo extends BaseActivity {
             labels[i] = options.get(i).name + " → Việt";
         }
 
-        new AlertDialog.Builder(this)
-                .setTitle("Thêm gói ngôn ngữ")
-                .setItems(labels, (dialog, which) -> {
+        AppDialog.select(this, "Thêm gói ngôn ngữ", labels, which -> {
                     LanguagePackStore.Pack pack = options.get(which);
                     packs.add(pack);
                     LanguagePackStore.save(this, packs);
                     render();
-                    Toast.makeText(this,
-                            "Đã thêm gói " + pack.name + ". Nhấn biểu tượng tải để tải về.",
-                            Toast.LENGTH_LONG).show();
-                })
-                .setNegativeButton("Hủy", null)
-                .show();
+                    AppNotice.show(this,
+                            "Đã thêm gói " + pack.name + ". Nhấn biểu tượng tải để tải về.");
+                });
     }
 
     private void onSyncAction() {
@@ -380,23 +372,100 @@ public class NgonNguVaDongBo extends BaseActivity {
             startActivity(new Intent(this, LoginActivity.class));
             return;
         }
-        AppDialog.message(this, "Đồng bộ đang được hoàn thiện",
-                "Bạn đã đăng nhập. Đồng bộ bộ thẻ giữa các thiết bị sẽ sớm được bật.");
+        AppDialog.syncOptions(this, SyncManager.status(this),
+                SyncManager.wifiOnly(this), value -> SyncManager.setWifiOnly(this, value),
+                () -> confirmAndSync(false));
+    }
+
+    private void toggleAutoSync() {
+        if (!isSignedIn()) {
+            AppDialog.show(this, "Đăng nhập để đồng bộ",
+                    "Đăng nhập trước khi bật đồng bộ tự động.",
+                    "Đăng nhập", () -> startActivity(new Intent(this, LoginActivity.class)),
+                    "Để sau", false);
+            return;
+        }
+        if (SyncManager.accountMismatch(this)) {
+            AppDialog.message(this, "Tài khoản khác",
+                    "Dữ liệu trên máy đã gắn với tài khoản khác. Hãy đăng nhập lại tài khoản đó.");
+            return;
+        }
+        if (SyncManager.autoEnabled(this)) {
+            SyncManager.setAutoEnabled(this, false);
+            updateSyncCard();
+            return;
+        }
+        if (!SyncManager.hasSynced(this)) {
+            confirmAndSync(true);
+        } else {
+            SyncManager.setAutoEnabled(this, true);
+            updateSyncCard();
+            SyncManager.maybeAutoSync(this);
+        }
+    }
+
+    private void confirmAndSync(boolean enableAuto) {
+        if (SyncManager.accountMismatch(this)) {
+            AppDialog.message(this, "Tài khoản khác", SyncManager.status(this));
+            return;
+        }
+        if (SyncManager.needsBinding(this)) {
+            String email = getSharedPreferences("auth", MODE_PRIVATE)
+                    .getString("email", "tài khoản này");
+            AppDialog.show(this, "Gắn dữ liệu với tài khoản?",
+                    "Bộ thẻ và từ trên máy sẽ được đồng bộ với " + email + ".",
+                    "Tiếp tục", () -> beginSync(enableAuto), "Hủy", false);
+        } else {
+            beginSync(enableAuto);
+        }
+    }
+
+    private void beginSync(boolean enableAuto) {
+        if (syncBusy) return;
+        syncBusy = true;
+        TextView button = findViewById(R.id.sync_login_label);
+        button.setText("Đang đồng bộ…");
+        findViewById(R.id.sync_login).setEnabled(false);
+        SyncManager.sync(this, (success, message) -> {
+            syncBusy = false;
+            findViewById(R.id.sync_login).setEnabled(true);
+            if (success && enableAuto) SyncManager.setAutoEnabled(this, true);
+            updateSyncCard();
+            if (!gone()) AppDialog.message(this,
+                    success ? "Đồng bộ hoàn tất" : "Chưa đồng bộ được", message);
+        });
     }
 
     private void updateSyncCard() {
         boolean signedIn = isSignedIn();
         TextView label = findViewById(R.id.sync_login_label);
         TextView note = findViewById(R.id.sync_note);
+        TextView autoHint = findViewById(R.id.sync_auto_hint);
+        TextView deviceNote = findViewById(R.id.sync_device_note);
+        ImageView auto = findViewById(R.id.sync_auto_toggle);
         if (signedIn) {
-            label.setText("Đồng bộ đang được hoàn thiện");
-            note.setText("Bạn đã đăng nhập. Tính năng đồng bộ giữa các thiết bị "
-                    + "sẽ sớm được bật.");
+            label.setText("Đồng bộ ngay");
+            note.setText(SyncManager.status(this)
+                    + "\nBộ thẻ và từ đã lưu sẽ được đồng bộ với tài khoản.");
+            autoHint.setText(SyncManager.accountMismatch(this)
+                    ? "Dữ liệu trên máy đã gắn với tài khoản khác."
+                    : SyncManager.autoEnabled(this)
+                    ? "Đang bật · Đồng bộ khi mở app, tối đa mỗi 5 phút."
+                    : "Đang tắt · Bật để đồng bộ khi mở app.");
+            deviceNote.setText(SyncManager.hasSynced(this)
+                    ? "Điện thoại này · Đã gắn tài khoản\nDữ liệu vẫn dùng được khi ngoại tuyến."
+                    : "Điện thoại này · Lưu cục bộ\nĐồng bộ lần đầu để gắn với tài khoản.");
         } else {
             label.setText("Đăng nhập để đồng bộ");
             note.setText("Bạn đang dùng ứng dụng không cần tài khoản.\n"
-                    + "Bộ thẻ, tiến độ, lịch sử và thống kê lưu trên thiết bị này.");
+                    + "Bộ thẻ và từ đã lưu trên thiết bị này.");
+            autoHint.setText("Cần đăng nhập để bật đồng bộ tự động.");
+            deviceNote.setText("Điện thoại này · Lưu cục bộ\n"
+                    + "Chưa đồng bộ với thiết bị khác.");
         }
+        auto.setImageResource(signedIn && !SyncManager.accountMismatch(this)
+                && SyncManager.autoEnabled(this)
+                ? R.drawable.ic_lang_toggle_on : R.drawable.ic_lang_toggle_off);
     }
 
     private boolean isSignedIn() {

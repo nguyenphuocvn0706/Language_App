@@ -7,8 +7,8 @@ import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
+import com.example.language_app.AppNotice;
 import com.example.language_app.DeckStore;
 import com.example.language_app.AuthApi;
 import com.example.language_app.R;
@@ -64,14 +64,14 @@ public class OnTheMatNghia extends BaseActivity {
 
         deck = findDeck(deckId);
         if (deck == null) {
-            Toast.makeText(this, "Không tìm thấy bộ thẻ", Toast.LENGTH_SHORT).show();
+            AppNotice.showNext(this, "Không tìm thấy bộ thẻ");
             finish();
             return false;
         }
 
         cards.addAll(new LocalCardRepository(this).activeCards(deckId));
         if (cards.isEmpty()) {
-            Toast.makeText(this, "Bộ thẻ chưa có từ để ôn", Toast.LENGTH_SHORT).show();
+            AppNotice.showNext(this, "Bộ thẻ chưa có từ để ôn");
             finish();
             return false;
         }
@@ -226,7 +226,7 @@ public class OnTheMatNghia extends BaseActivity {
             intent.putExtra(OnTheMatTu.EXTRA_INDEX, index + 1);
             startActivity(intent);
         } else {
-            Toast.makeText(this, "Đã ôn xong " + cards.size() + " từ", Toast.LENGTH_SHORT).show();
+            AppNotice.showNext(this, "Đã ôn xong " + cards.size() + " từ");
         }
         finish();
     }

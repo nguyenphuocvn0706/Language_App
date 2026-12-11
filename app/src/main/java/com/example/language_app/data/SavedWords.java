@@ -33,6 +33,15 @@ public final class SavedWords {
         if (card.deckId == null || card.deckId.isEmpty()) {
             card.deckId = defaultDeckId(context);
         }
+        if ("seed-everyday".equals(card.deckId)) {
+            List<DeckStore.Deck> decks = DeckStore.load(context);
+            if (decks.isEmpty()) {
+                // Chỉ tạo bộ mặc định khi người dùng thật sự lưu từ đầu tiên.
+                decks.add(new DeckStore.Deck("seed-everyday", "Từ đã lưu",
+                        "Các từ bạn đã lưu", "cup"));
+                DeckStore.save(context, decks);
+            }
+        }
         new LocalCardRepository(context).save(card, new CardRepository.Callback() {
             @Override
             public void onSaved(SavedWord saved) {

@@ -7,16 +7,13 @@ import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.os.Bundle;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.camera.core.Camera;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.FocusMeteringAction;
@@ -29,14 +26,13 @@ import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
 
 import com.example.language_app.AppDialog;
+import com.example.language_app.AppNotice;
 import com.example.language_app.HomeActivity;
 import com.example.language_app.ProfileActivity;
 import com.example.language_app.R;
 import com.example.language_app.utils.BaseActivity;
 import com.example.language_app.utils.ButtonManagerUtil;
 import com.example.language_app.utils.ScreenNavigator;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.textfield.TextInputEditText;
 import com.google.common.util.concurrent.ListenableFuture;
 
 import java.io.File;
@@ -237,7 +233,7 @@ public class NhanDienVanBan extends BaseActivity {
                 cameraProvider = future.get();
             } catch (Exception error) {
                 logLifecycle("Camera unavailable: " + error.getMessage());
-                Toast.makeText(this, "Không mở được camera", Toast.LENGTH_SHORT).show();
+                AppNotice.show(this, "Không mở được camera");
                 return;
             }
             bindCamera();
@@ -267,7 +263,7 @@ public class NhanDienVanBan extends BaseActivity {
             logLifecycle("Camera started (" + (frontCamera ? "front" : "back") + ")");
         } catch (Exception error) {
             logLifecycle("Cannot bind camera: " + error.getMessage());
-            Toast.makeText(this, "Không mở được camera", Toast.LENGTH_SHORT).show();
+                AppNotice.show(this, "Không mở được camera");
         }
     }
 
@@ -294,11 +290,11 @@ public class NhanDienVanBan extends BaseActivity {
 
     private void toggleTorch() {
         if (camera == null || imageCapture == null) {
-            Toast.makeText(this, "Camera chưa sẵn sàng", Toast.LENGTH_SHORT).show();
+            AppNotice.show(this, "Camera chưa sẵn sàng");
             return;
         }
         if (!camera.getCameraInfo().hasFlashUnit()) {
-            Toast.makeText(this, "Thiết bị này không có đèn flash", Toast.LENGTH_SHORT).show();
+            AppNotice.show(this, "Thiết bị này không có đèn flash");
             return;
         }
         torchOn = !torchOn;
@@ -315,7 +311,7 @@ public class NhanDienVanBan extends BaseActivity {
 
     private void switchCamera() {
         if (cameraProvider == null) {
-            Toast.makeText(this, "Camera chưa sẵn sàng", Toast.LENGTH_SHORT).show();
+            AppNotice.show(this, "Camera chưa sẵn sàng");
             return;
         }
         frontCamera = !frontCamera;
@@ -512,35 +508,9 @@ public class NhanDienVanBan extends BaseActivity {
      * văn bản gõ tay, nên vẫn dịch, chạm từ và lưu thẻ như luồng OCR.
      */
     private void enterText() {
-        View content = getLayoutInflater().inflate(R.layout.dialog_typed_text, null);
-        TextInputEditText input = content.findViewById(R.id.typedText);
-
-        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.typed_text_title)
-                .setView(content)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.translate, null)
-                .create();
-
-        dialog.setOnShowListener(ignored -> {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
-                String text = input.getText() == null ? "" : input.getText().toString().trim();
-                if (text.isEmpty()) {
-                    input.setError(getString(R.string.typed_text_empty));
-                    input.requestFocus();
-                    return;
-                }
-                dialog.dismiss();
-                openTypedResult(text);
-            });
-            input.requestFocus();
-            if (dialog.getWindow() != null) {
-                dialog.getWindow().setSoftInputMode(
-                        WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
-            }
-        });
-
-        dialog.show();
+        AppDialog.multiline(this, getString(R.string.typed_text_title),
+                getString(R.string.typed_text_hint), 5000,
+                getString(R.string.translate), this::openTypedResult);
     }
 
     private void openTypedResult(String text) {

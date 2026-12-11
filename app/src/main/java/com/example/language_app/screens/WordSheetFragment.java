@@ -10,11 +10,12 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.LinearLayout.LayoutParams;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.example.language_app.AppDialog;
+import com.example.language_app.DeckStore;
 import com.example.language_app.R;
 import com.example.language_app.data.LocalCardRepository;
 import com.example.language_app.data.SavedWord;
@@ -32,6 +33,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.Locale;
+import java.util.List;
 
 /**
  * Bottom sheet showing the Vietnamese translation and English dictionary senses for
@@ -388,7 +390,7 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         updateSaveButton();
     }
 
-    /** Nút lưu phản ánh trạng thái hiện tại của từ trong bộ thẻ mặc định. */
+    /** Luôn cho phép chọn bộ thẻ, kể cả khi từ đã có trong một bộ khác. */
     private void updateSaveButton() {
         if (saveToDeckButton == null) {
             return;
@@ -398,18 +400,43 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
             saveToDeckButton.setText(R.string.save_to_deck);
             return;
         }
-        String deckId = SavedWords.defaultDeckId(requireContext());
-        boolean saved = new LocalCardRepository(requireContext())
-                .contains(deckId, lastInsight.word);
-        saveToDeckButton.setEnabled(!saved);
-        saveToDeckButton.setText(saved ? R.string.saved_to_deck : R.string.save_to_deck);
+        boolean saved = false;
+        LocalCardRepository cards = new LocalCardRepository(requireContext());
+        for (DeckStore.Deck deck : DeckStore.load(requireContext())) {
+            if (cards.contains(deck.id, lastInsight.word)) {
+                saved = true;
+                break;
+            }
+        }
+        saveToDeckButton.setEnabled(true);
+        saveToDeckButton.setText(saved ? "Đã lưu · Chọn bộ thẻ khác" : "Chọn bộ thẻ để lưu");
     }
 
     private void saveWord() {
         if (lastInsight == null) {
             return;
         }
+        List<DeckStore.Deck> decks = DeckStore.load(requireContext());
+        if (decks.isEmpty()) {
+            AppDialog.message(requireActivity(), "Chưa có bộ thẻ",
+                    "Hãy tạo bộ thẻ trong Thư viện trước khi lưu từ.");
+            return;
+        }
+        LocalCardRepository cards = new LocalCardRepository(requireContext());
+        String[] options = new String[decks.size()];
+        for (int i = 0; i < decks.size(); i++) {
+            DeckStore.Deck deck = decks.get(i);
+            options[i] = deck.name + (cards.contains(deck.id, lastInsight.word)
+                    ? " · Đã có từ này" : "");
+        }
+        AppDialog.select(requireActivity(), "Lưu vào bộ thẻ", options,
+                index -> saveWordToDeck(decks.get(index)));
+    }
+
+    private void saveWordToDeck(DeckStore.Deck deck) {
+        if (lastInsight == null) return;
         SavedWord card = new SavedWord(lastInsight.word);
+        card.deckId = deck.id;
         card.phonetic = lastInsight.phonetic;
         card.meaningVi = lastInsight.translatedWord;
         card.definitionEn = lastInsight.primaryDefinition();
@@ -417,14 +444,15 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         card.sentence = lastInsight.sentence;
 
         saveToDeckButton.setEnabled(false);
-        SavedWords.save(requireContext(), card, new com.example.language_app.data.CardRepository.Callback() {
+        SavedWords.save(requireActivity(), card, new com.example.language_app.data.CardRepository.Callback() {
             @Override
             public void onSaved(SavedWord saved) {
                 if (getView() == null) {
                     return;
                 }
-                Toast.makeText(requireContext(), R.string.saved_to_deck, Toast.LENGTH_SHORT).show();
                 updateSaveButton();
+                AppDialog.message(requireActivity(), "Đã lưu từ",
+                        "\"" + saved.word + "\" đã được lưu vào bộ thẻ " + deck.name + ".");
             }
 
             @Override
@@ -433,7 +461,8 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
                     return;
                 }
                 saveToDeckButton.setEnabled(true);
-                Toast.makeText(requireContext(), R.string.save_failed, Toast.LENGTH_SHORT).show();
+                AppDialog.message(requireActivity(), "Chưa lưu được từ",
+                        "Hãy thử lại sau.");
             }
         });
     }

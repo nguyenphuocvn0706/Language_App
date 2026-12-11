@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
+import com.example.language_app.AppNotice;
 
 /**
  * Base Activity class with common initialization logic.
@@ -41,6 +42,12 @@ public abstract class BaseActivity extends AppCompatActivity {
      * Called once, after setContentView() has been called by the subclass.
      */
     protected abstract void setupUI();
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        AppNotice.showPending(this);
+    }
 
     @Override
     protected void onDestroy() {

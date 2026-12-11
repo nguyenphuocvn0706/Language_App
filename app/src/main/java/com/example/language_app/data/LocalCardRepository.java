@@ -8,8 +8,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -112,6 +114,62 @@ public final class LocalCardRepository implements CardRepository {
     @Override
     public boolean contains(String deckId, String word) {
         return findActive(read(), deckId, word) != null;
+    }
+
+    /** Bao gồm bản ghi đã xóa để truyền thao tác xóa sang máy khác. */
+    public List<SavedWord> allForSync() {
+        return read();
+    }
+
+    /** Máy chủ là kết quả hợp nhất; giữ bản trên máy nếu mới hơn phản hồi. */
+    public void mergeFromSync(JSONArray remote) {
+        Map<String, SavedWord> merged = new LinkedHashMap<>();
+        for (SavedWord card : read()) {
+            String key = syncKey(card.deckId, card.word);
+            SavedWord previous = merged.get(key);
+            if (previous == null || previous.updatedAt <= card.updatedAt) merged.put(key, card);
+        }
+        for (int i = 0; i < remote.length(); i++) {
+            JSONObject obj = remote.optJSONObject(i);
+            if (obj == null) continue;
+            String deckId = obj.optString("deckId", "");
+            String word = obj.optString("word", "");
+            if (deckId.isEmpty() || word.isEmpty()) continue;
+            String key = syncKey(deckId, word);
+            SavedWord local = merged.get(key);
+            long updatedAt = obj.optLong("updatedAt", 0L);
+            if (local != null && local.updatedAt > updatedAt) continue;
+            SavedWord incoming = new SavedWord(word);
+            incoming.id = local == null ? obj.optString("id", UUID.randomUUID().toString()) : local.id;
+            incoming.deckId = deckId;
+            incoming.phonetic = obj.optString("phonetic", "");
+            incoming.meaningVi = obj.optString("meaningVi", "");
+            incoming.definitionEn = obj.optString("definitionEn", "");
+            incoming.exampleEn = obj.optString("exampleEn", "");
+            incoming.sentence = obj.optString("sentence", "");
+            incoming.createdAt = local == null ? obj.optLong("createdAt", updatedAt) : local.createdAt;
+            incoming.updatedAt = updatedAt;
+            incoming.deletedAt = obj.optLong("deletedAt", 0L);
+            merged.put(key, incoming);
+        }
+        write(new ArrayList<>(merged.values()));
+    }
+
+    public void markDeckDeleted(String deckId, long deletedAt) {
+        List<SavedWord> cards = read();
+        boolean changed = false;
+        for (SavedWord card : cards) {
+            if (deckId.equals(card.deckId) && card.deletedAt == 0L) {
+                card.deletedAt = deletedAt;
+                card.updatedAt = Math.max(card.updatedAt, deletedAt);
+                changed = true;
+            }
+        }
+        if (changed) write(cards);
+    }
+
+    private static String syncKey(String deckId, String word) {
+        return (deckId == null ? "" : deckId) + "\u0000" + normalize(word);
     }
 
     private static SavedWord findActive(List<SavedWord> cards, String deckId, String word) {
