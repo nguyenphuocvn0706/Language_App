@@ -1,5 +1,7 @@
 package com.example.language_app.data;
 
+import com.example.language_app.utils.SrsScheduler;
+
 import java.util.List;
 
 /**
@@ -24,6 +26,12 @@ public interface CardRepository {
 
     /** Các từ còn hiệu lực của một bộ thẻ, mới nhất trước. */
     List<SavedWord> activeCards(String deckId);
+
+    /** Các từ đến hạn ôn của một bộ thẻ tại thời điểm {@code nowMs}. */
+    List<SavedWord> dueCards(String deckId, long nowMs);
+
+    /** Ghi nhận kết quả một lần ôn thẻ theo thuật toán SRS. */
+    SavedWord recordReview(String id, SrsScheduler.Rating rating, long nowMs);
 
     /** Kiểm tra nhanh để tránh lưu trùng. */
     boolean contains(String deckId, String word);

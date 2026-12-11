@@ -7,12 +7,13 @@ import android.util.Log;
 import com.example.language_app.AuthApi;
 import com.example.language_app.DeckStore;
 import org.json.JSONObject;
+import com.example.language_app.utils.SrsScheduler;
 
 import java.util.List;
 
 /**
  * Ghép {@link LocalCardRepository} với {@link DeckStore}: lưu từ, chọn bộ thẻ mặc
- * định và tính số lượng hiển thị từ dữ liệu thật thay vì các con số seed.
+ * định và tính số lượng hiển thị theo tiến độ SRS thật.
  */
 public final class SavedWords {
 
@@ -79,21 +80,35 @@ public final class SavedWords {
     }
 
     /**
-     * Danh sách bộ thẻ kèm số liệu tính từ các thẻ còn hiệu lực.
-     *
-     * <p>Chưa có lịch ôn tập nên mọi thẻ đều được coi là đang học và đến hạn ôn.
-     * Nhờ vậy số trên thư viện luôn khớp với số từ người dùng thực sự đã lưu.
+     * Danh sách bộ thẻ kèm số liệu tính trực tiếp từ trạng thái SRS của các thẻ còn hiệu lực.
      */
     public static List<DeckStore.Deck> decksWithCounts(Context context) {
         List<DeckStore.Deck> decks = DeckStore.load(context);
         LocalCardRepository repository = new LocalCardRepository(context);
+        long now = System.currentTimeMillis();
         for (DeckStore.Deck deck : decks) {
-            int total = repository.activeCards(deck.id).size();
-            deck.total = total;
-            deck.due = total;
-            deck.learning = total;
-            deck.remembered = 0;
-            deck.mastered = 0;
+            List<SavedWord> cards = repository.activeCards(deck.id);
+            int due = 0;
+            int learning = 0;
+            int remembered = 0;
+            int mastered = 0;
+            for (SavedWord card : cards) {
+                if (SrsScheduler.isDue(card, now)) {
+                    due++;
+                }
+                if (card.srsState == SavedWord.STATE_MASTERED) {
+                    mastered++;
+                } else if (card.srsState == SavedWord.STATE_REMEMBERED) {
+                    remembered++;
+                } else {
+                    learning++;
+                }
+            }
+            deck.total = cards.size();
+            deck.due = due;
+            deck.learning = learning;
+            deck.remembered = remembered;
+            deck.mastered = mastered;
         }
         return decks;
     }

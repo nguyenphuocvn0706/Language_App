@@ -28,6 +28,7 @@ import androidx.core.content.ContextCompat;
 import com.example.language_app.AppDialog;
 import com.example.language_app.AppNotice;
 import com.example.language_app.HomeActivity;
+import com.example.language_app.LanguagePackStore;
 import com.example.language_app.ProfileActivity;
 import com.example.language_app.R;
 import com.example.language_app.utils.BaseActivity;
@@ -71,6 +72,7 @@ public class NhanDienVanBan extends BaseActivity {
     public static final String SOURCE_GALLERY = "gallery";
     public static final String SOURCE_TYPED = "typed";
     public static final String EXTRA_OBJECT_MODE = "com.example.language_app.extra.OBJECT_MODE";
+    public static final String EXTRA_SOURCE_LANG = "com.example.language_app.extra.SOURCE_LANG";
     private static final String STATE_OBJECT_MODE = "com.example.language_app.state.OBJECT_MODE";
 
     private static final int COLOR_TAB_ACTIVE = Color.parseColor("#347454");
@@ -143,6 +145,7 @@ public class NhanDienVanBan extends BaseActivity {
         deleteStaleScanFiles();
         setupAllButtons();
         applyScanModeUi();
+        bindLanguageCard();
 
         if (hasCameraPermission()) {
             startCamera();
@@ -154,6 +157,7 @@ public class NhanDienVanBan extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        bindLanguageCard();
         if (previewView != null && hasCameraPermission() && cameraProvider == null) {
             startCamera();
         }
@@ -178,8 +182,7 @@ public class NhanDienVanBan extends BaseActivity {
 
         // "Nhập văn bản": dịch đoạn văn gõ tay, dùng chung màn kết quả (ẩn ở chế độ Đồ vật).
         buttonConfigs.put(R.id.rd3y1m9ba0j, this::enterText);
-        buttonConfigs.put(R.id.rmgac1nr08ss,
-                () -> ScreenNavigator.open(this, NgonNguVaDongBo.class));
+        buttonConfigs.put(R.id.rmgac1nr08ss, this::showSourceLanguagePicker);
         buttonConfigs.put(R.id.reiprl6ys58i, this::showHelp);
         buttonConfigs.put(R.id.rbwke3xdlq7w, () -> onButtonPressed("Alignment tip"));
 
@@ -414,15 +417,53 @@ public class NhanDienVanBan extends BaseActivity {
 
     private void openResult(String location, String source, float[] crop, boolean mirrored) {
         if (location == null || location.isEmpty()) return;
-        Class<?> target = objectMode ? NhanDienDoVat.class : VanBanVaBanDich.class;
-        Intent intent = new Intent(this, target);
+        Intent intent = new Intent(this, CropImageActivity.class);
         intent.putExtra(EXTRA_IMAGE, location);
         intent.putExtra(EXTRA_SOURCE, source);
+        intent.putExtra(EXTRA_OBJECT_MODE, objectMode);
+        intent.putExtra(EXTRA_SOURCE_LANG, LanguagePackStore.selectedSourceLanguage(this));
         if (crop != null) {
             intent.putExtra(EXTRA_CROP, crop);
             intent.putExtra(EXTRA_MIRRORED, mirrored);
         }
         startActivity(intent);
+    }
+
+    private void bindLanguageCard() {
+        String code = LanguagePackStore.selectedSourceLanguage(this);
+        LanguagePackStore.Pack pack = LanguagePackStore.packFor(code);
+        String name = pack != null ? pack.name : "Anh";
+        TextView pairView = findViewById(R.id.rxkx6cegg4n);
+        if (pairView != null) {
+            pairView.setText("Tiếng " + name + " → Tiếng Việt");
+        }
+        TextView hintView = findViewById(R.id.rk44cf60co5h);
+        if (hintView != null) {
+            hintView.setText("Chạm để đổi ngôn ngữ nguồn · Quản lý gói ngôn ngữ →");
+        }
+    }
+
+    private void showSourceLanguagePicker() {
+        java.util.List<LanguagePackStore.Pack> packs = LanguagePackStore.load(this);
+        String[] options = new String[packs.size() + 1];
+        for (int i = 0; i < packs.size(); i++) {
+            LanguagePackStore.Pack pack = packs.get(i);
+            options[i] = "Tiếng " + pack.name + " → Tiếng Việt (" + pack.badge + ")";
+        }
+        options[packs.size()] = "Quản lý gói ngôn ngữ…";
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Chọn ngôn ngữ nguồn")
+                .setItems(options, (dialog, which) -> {
+                    if (which == packs.size()) {
+                        ScreenNavigator.open(this, NgonNguVaDongBo.class);
+                    } else if (which >= 0 && which < packs.size()) {
+                        LanguagePackStore.setSelectedSourceLanguage(this, packs.get(which).code);
+                        bindLanguageCard();
+                    }
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     private void setObjectMode(boolean enabled) {
@@ -517,6 +558,7 @@ public class NhanDienVanBan extends BaseActivity {
         Intent intent = new Intent(this, VanBanVaBanDich.class);
         intent.putExtra(VanBanVaBanDich.EXTRA_TYPED_TEXT, text);
         intent.putExtra(EXTRA_SOURCE, SOURCE_TYPED);
+        intent.putExtra(EXTRA_SOURCE_LANG, LanguagePackStore.selectedSourceLanguage(this));
         startActivity(intent);
     }
 

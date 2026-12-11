@@ -151,7 +151,7 @@ public final class ScanImage {
      *
      * @return {@code [left, top, right, bottom]} trong ảnh, hoặc {@code null} nếu không cắt
      */
-    static int[] cropBounds(int imageWidth, int imageHeight, Crop crop) {
+    public static int[] cropBounds(int imageWidth, int imageHeight, Crop crop) {
         if (imageWidth <= 0 || imageHeight <= 0
                 || crop.previewWidth <= 0 || crop.previewHeight <= 0) {
             return null;
@@ -219,6 +219,47 @@ public final class ScanImage {
                 bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
         if (rotated != bitmap) bitmap.recycle();
         return rotated;
+    }
+
+    /**
+     * Đọc toàn bộ ảnh (đã downsample và xoay EXIF) mà chưa cắt khung ngắm, kèm lật ngang
+     * nếu là ảnh camera trước để người dùng tự chỉnh vùng cắt.
+     */
+    public static Bitmap decodeForCrop(Context context, String location, boolean mirrored)
+            throws IOException {
+        Bitmap bitmap = decode(context, location, null);
+        if (!mirrored) return bitmap;
+        Matrix matrix = new Matrix();
+        matrix.postScale(-1f, 1f);
+        Bitmap flipped = Bitmap.createBitmap(
+                bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
+        if (flipped != bitmap) bitmap.recycle();
+        return flipped;
+    }
+
+    /**
+     * Xoay bitmap 90 độ theo chiều kim đồng hồ và trả về ảnh mới (không tự recycle ảnh gốc).
+     */
+    public static Bitmap rotate90(Bitmap source) {
+        if (source == null || source.isRecycled()) return source;
+        Matrix matrix = new Matrix();
+        matrix.postRotate(90f);
+        return Bitmap.createBitmap(
+                source, 0, 0, source.getWidth(), source.getHeight(), matrix, true);
+    }
+
+    /**
+     * Cắt bitmap theo khung chuẩn hoá {@link CropRectMath.Rect} và trả về bitmap mới.
+     */
+    public static Bitmap cropNormalized(Bitmap source, CropRectMath.Rect rect) {
+        if (source == null || source.isRecycled()) return source;
+        int[] bounds = CropRectMath.toPixelBounds(rect, source.getWidth(), source.getHeight());
+        return Bitmap.createBitmap(
+                source,
+                bounds[0],
+                bounds[1],
+                bounds[2] - bounds[0],
+                bounds[3] - bounds[1]);
     }
 
     /**

@@ -8,7 +8,9 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.example.language_app.AppDialog;
 import com.example.language_app.AppNotice;
@@ -17,15 +19,20 @@ import com.example.language_app.HomeActivity;
 import com.example.language_app.LoginActivity;
 import com.example.language_app.ProfileActivity;
 import com.example.language_app.R;
+import com.example.language_app.data.CardRepository;
 import com.example.language_app.data.LocalCardRepository;
+import com.example.language_app.data.SavedWord;
+import com.example.language_app.data.SavedWords;
 import com.example.language_app.data.SyncManager;
 import com.example.language_app.utils.BaseActivity;
 import com.example.language_app.utils.ButtonManagerUtil;
+import com.example.language_app.utils.InputManagerUtil;
 import com.example.language_app.utils.ScreenNavigator;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -41,6 +48,8 @@ public class ThuVienBoThe extends BaseActivity {
     private final List<DeckStore.Deck> decks = new ArrayList<>();
     private LinearLayout deckList;
     private TextView savedSummary;
+    private View searchBox;
+    private String searchQuery = "";
     private boolean syncBusy;
 
     @Override
@@ -53,6 +62,11 @@ public class ThuVienBoThe extends BaseActivity {
     protected void setupUI() {
         deckList = findViewById(R.id.deck_list);
         savedSummary = findViewById(R.id.rgg77p4sp7mf);
+        searchBox = findViewById(R.id.deck_search_box);
+        InputManagerUtil.setupTextWatcher(this, R.id.deck_search_input, value -> {
+            searchQuery = value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
+            renderDecks();
+        });
         reloadDecks();
         setupAllButtons();
     }
@@ -62,22 +76,11 @@ public class ThuVienBoThe extends BaseActivity {
         super.onResume();
         // Reload after returning from the create/edit screen.
         if (deckList != null) reloadDecks();
-        updateSyncBadge();
     }
 
     private void reloadDecks() {
         decks.clear();
-        decks.addAll(DeckStore.load(this));
-        LocalCardRepository cards = new LocalCardRepository(this);
-        for (DeckStore.Deck deck : decks) {
-            int actualCount = cards.activeCards(deck.id).size();
-            // Số lượng trên thư viện luôn dựa vào thẻ thật, không dùng số mẫu.
-            deck.total = actualCount;
-            deck.due = actualCount;
-            deck.learning = actualCount;
-            deck.remembered = 0;
-            deck.mastered = 0;
-        }
+        decks.addAll(SavedWords.decksWithCounts(this));
         renderDecks();
         updateSyncBadge();
     }
@@ -85,45 +88,47 @@ public class ThuVienBoThe extends BaseActivity {
     private void updateSyncBadge() {
         TextView badge = findViewById(R.id.rv7ifcsige1);
         if (badge == null) return;
-        boolean signedIn = !getSharedPreferences("auth", MODE_PRIVATE)
-                .getString("token", "").isEmpty();
-        badge.setText(!signedIn ? "Đã lưu trên máy"
-                : SyncManager.accountMismatch(this) ? "Tài khoản khác"
-                : !SyncManager.hasSynced(this) ? "Chưa đồng bộ"
-                : SyncManager.hasPending(this) ? "Chờ đồng bộ" : "Đã đồng bộ");
+        if (getSharedPreferences("auth", MODE_PRIVATE).getString("token", "").isEmpty()) {
+            badge.setText("Chưa đồng bộ");
+        } else if (SyncManager.hasPending(this)) {
+            badge.setText("Có thay đổi chưa đồng bộ");
+        } else {
+            badge.setText(SyncManager.hasSynced(this) ? "Đã đồng bộ" : "Chưa đồng bộ");
+        }
     }
 
     private void showSyncOptions() {
         if (getSharedPreferences("auth", MODE_PRIVATE).getString("token", "").isEmpty()) {
-            AppDialog.show(this, "Đồng bộ cần đăng nhập",
-                    "Đăng nhập để lưu bộ thẻ và từ vựng trên tài khoản của bạn.",
+            AppDialog.show(this, "Đăng nhập để đồng bộ",
+                    "Đăng nhập để lưu bộ thẻ và từ vào tài khoản.",
                     "Đăng nhập", () -> startActivity(new Intent(this, LoginActivity.class)),
                     "Để sau", false);
             return;
         }
-        AppDialog.syncOptions(this, SyncManager.status(this),
-                SyncManager.wifiOnly(this), value -> SyncManager.setWifiOnly(this, value),
-                () -> {
-                    if (SyncManager.needsBinding(this)) {
-                        String email = getSharedPreferences("auth", MODE_PRIVATE)
-                                .getString("email", "tài khoản này");
-                        AppDialog.show(this, "Gắn dữ liệu với tài khoản?",
-                                "Bộ thẻ và từ trên máy sẽ được đồng bộ với " + email + ".",
-                                "Tiếp tục", this::beginSync, "Hủy", false);
-                    } else {
-                        beginSync();
-                    }
-                });
+        AppDialog.syncOptions(this, SyncManager.status(this), SyncManager.wifiOnly(this),
+                value -> SyncManager.setWifiOnly(this, value), this::confirmAndSync);
+    }
+
+    private void confirmAndSync() {
+        if (SyncManager.accountMismatch(this)) {
+            AppDialog.message(this, "Tài khoản khác", SyncManager.status(this));
+            return;
+        }
+        if (SyncManager.needsBinding(this)) {
+            String email = getSharedPreferences("auth", MODE_PRIVATE)
+                    .getString("email", "tài khoản này");
+            AppDialog.show(this, "Gắn dữ liệu với tài khoản?",
+                    "Bộ thẻ và từ trên máy sẽ được đồng bộ với " + email + ".",
+                    "Tiếp tục", this::beginSync, "Hủy", false);
+        } else beginSync();
     }
 
     private void beginSync() {
         if (syncBusy) return;
         syncBusy = true;
-        AppNotice.show(this, "Đang đồng bộ...");
         SyncManager.sync(this, (success, message) -> {
             syncBusy = false;
-            if (success) reloadDecks();
-            updateSyncBadge();
+            reloadDecks();
             AppDialog.message(this, success ? "Đồng bộ hoàn tất" : "Chưa đồng bộ được", message);
         });
     }
@@ -149,18 +154,67 @@ public class ThuVienBoThe extends BaseActivity {
         }
 
         LayoutInflater inflater = LayoutInflater.from(this);
+        LocalCardRepository repo = searchQuery.isEmpty() ? null : new LocalCardRepository(this);
+        int shown = 0;
         for (DeckStore.Deck deck : decks) {
+            if (!matchesSearch(deck, repo)) continue;
             View item = inflater.inflate(R.layout.item_deck, deckList, false);
             bindDeck(item, deck);
             deckList.addView(item);
+            shown++;
+        }
+        if (shown == 0) {
+            TextView empty = new TextView(this);
+            empty.setText("Không tìm thấy bộ thẻ hoặc từ nào khớp với “" + searchQuery + "”.");
+            empty.setTextColor(Color.rgb(117, 128, 120));
+            empty.setTextSize(14f);
+            empty.setGravity(Gravity.CENTER);
+            empty.setPadding(0, dp(32), 0, dp(32));
+            deckList.addView(empty);
+        }
+    }
+
+    private boolean matchesSearch(DeckStore.Deck deck, LocalCardRepository repo) {
+        if (searchQuery.isEmpty()) return true;
+        if (deck.name != null && deck.name.toLowerCase(Locale.ROOT).contains(searchQuery)) {
+            return true;
+        }
+        if (deck.description != null
+                && deck.description.toLowerCase(Locale.ROOT).contains(searchQuery)) {
+            return true;
+        }
+        if (repo != null) {
+            for (SavedWord card : repo.activeCards(deck.id)) {
+                if ((card.word != null && card.word.toLowerCase(Locale.ROOT).contains(searchQuery))
+                        || (card.meaningVi != null
+                        && card.meaningVi.toLowerCase(Locale.ROOT).contains(searchQuery))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void toggleSearch() {
+        if (searchBox == null) return;
+        boolean show = searchBox.getVisibility() != View.VISIBLE;
+        searchBox.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (!show) {
+            searchQuery = "";
+            android.widget.EditText input = findViewById(R.id.deck_search_input);
+            if (input != null) input.setText("");
+            renderDecks();
+        } else {
+            View input = findViewById(R.id.deck_search_input);
+            if (input != null) input.requestFocus();
         }
     }
 
     private void bindDeck(View item, DeckStore.Deck deck) {
-        item.setOnClickListener(v -> openDeck(deck));
         ((ImageView) item.findViewById(R.id.deck_icon)).setImageResource(iconFor(deck.icon));
         ((TextView) item.findViewById(R.id.deck_name)).setText(deck.name);
-        ((TextView) item.findViewById(R.id.deck_subtitle)).setText(deck.total + " từ");
+        ((TextView) item.findViewById(R.id.deck_subtitle)).setText(
+                deck.total + " từ");
 
         ((TextView) item.findViewById(R.id.deck_count_learning))
                 .setText(deck.learning + " đang học");
@@ -179,33 +233,33 @@ public class ThuVienBoThe extends BaseActivity {
         TextView open = item.findViewById(R.id.deck_open);
 
         review.setVisibility(View.VISIBLE);
-        open.setVisibility(View.GONE);
         reviewLabel.setText("Ôn từ");
-        review.setOnClickListener(v -> {
-            if (deck.total == 0) {
-                AppNotice.show(this, "Bộ thẻ chưa có từ để ôn");
-            } else {
-                openReview(deck);
-            }
-        });
+        review.setOnClickListener(v -> openReview(deck));
+
+        open.setText(deck.total > 0 ? "Xem " + deck.total + " từ →" : "Mở bộ thẻ →");
+        open.setVisibility(View.GONE);
+        open.setOnClickListener(v -> openDeck(deck));
+        item.setOnClickListener(v -> openDeck(deck));
 
         item.findViewById(R.id.deck_edit).setOnClickListener(v -> openEditor(deck));
         item.findViewById(R.id.deck_delete).setOnClickListener(v -> confirmDelete(deck));
         item.findViewById(R.id.deck_more).setOnClickListener(
-                anchor -> showDeckMenu(deck));
-        item.findViewById(R.id.deck_name).setOnClickListener(v -> openDeck(deck));
-        item.findViewById(R.id.deck_subtitle).setOnClickListener(v -> openDeck(deck));
+                anchor -> showDeckMenu(anchor, deck));
+    }
+
+    private void openReview(DeckStore.Deck deck) {
+        if (deck.total == 0) {
+            AppNotice.show(this, "Bộ thẻ chưa có từ để ôn");
+            return;
+        }
+        Intent intent = new Intent(this, OnTheMatTu.class);
+        intent.putExtra(OnTheMatTu.EXTRA_DECK_ID, deck.id);
+        startActivity(intent);
     }
 
     private void openDeck(DeckStore.Deck deck) {
         Intent intent = new Intent(this, BoTheChiTiet.class);
         intent.putExtra(BoTheChiTiet.EXTRA_DECK_ID, deck.id);
-        startActivity(intent);
-    }
-
-    private void openReview(DeckStore.Deck deck) {
-        Intent intent = new Intent(this, OnTheMatTu.class);
-        intent.putExtra(OnTheMatTu.EXTRA_DECK_ID, deck.id);
         startActivity(intent);
     }
 
@@ -222,8 +276,7 @@ public class ThuVienBoThe extends BaseActivity {
                 "Bộ thẻ \"" + deck.name + "\" sẽ bị xóa khỏi thiết bị.",
                 "Xóa",
                 () -> {
-                    new LocalCardRepository(this).markDeckDeleted(
-                            deck.id, System.currentTimeMillis());
+                    new LocalCardRepository(this).markDeckDeleted(deck.id, System.currentTimeMillis());
                     decks.remove(deck);
                     DeckStore.save(this, decks);
                     renderDecks();
@@ -233,13 +286,36 @@ public class ThuVienBoThe extends BaseActivity {
         );
     }
 
-    private void showDeckMenu(DeckStore.Deck deck) {
-        AppDialog.select(this, deck.name,
-                new String[]{"Sửa bộ thẻ", "Xóa bộ thẻ"},
-                index -> {
-                    if (index == 0) openEditor(deck);
-                    else confirmDelete(deck);
-                });
+    /** Xoá mềm toàn bộ thẻ của bộ thẻ sắp bị xoá để chúng không bị mồ côi. */
+    private void deleteCardsOf(DeckStore.Deck deck) {
+        LocalCardRepository repository = new LocalCardRepository(this);
+        for (SavedWord card : repository.activeCards(deck.id)) {
+            repository.delete(card.id, new CardRepository.Callback() {
+                @Override
+                public void onSaved(SavedWord saved) {
+                }
+
+                @Override
+                public void onError(Exception error) {
+                    logLifecycle("Could not delete card " + card.id + ": " + error);
+                }
+            });
+        }
+    }
+
+    private void showDeckMenu(View anchor, DeckStore.Deck deck) {
+        PopupMenu menu = new PopupMenu(this, anchor);
+        menu.getMenu().add("Sửa");
+        menu.getMenu().add("Xóa");
+        menu.setOnMenuItemClickListener(item -> {
+            if ("Sửa".contentEquals(item.getTitle())) {
+                openEditor(deck);
+            } else {
+                confirmDelete(deck);
+            }
+            return true;
+        });
+        menu.show();
     }
 
     private int iconFor(String icon) {
@@ -259,6 +335,7 @@ public class ThuVienBoThe extends BaseActivity {
      */
     private void setupAllButtons() {
         Map<Integer, Runnable> buttonConfigs = new HashMap<>();
+        buttonConfigs.put(R.id.rbmr7kscszdm, this::toggleSearch);
         buttonConfigs.put(R.id.r6jjpgfzisfp, this::showSyncOptions);
         buttonConfigs.put(R.id.rh992chu5mal, this::showSyncOptions);
         buttonConfigs.put(R.id.rr10cv1a64b, () -> {
