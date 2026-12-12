@@ -35,7 +35,8 @@ import com.example.language_app.utils.BaseActivity;
 import com.example.language_app.utils.ButtonManagerUtil;
 import com.example.language_app.utils.ScreenNavigator;
 import com.google.common.util.concurrent.ListenableFuture;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.mlkit.common.model.RemoteModelManager;
+import com.google.mlkit.nl.translate.TranslateRemoteModel;
 
 import java.io.File;
 import java.util.HashMap;
@@ -439,32 +440,60 @@ public class NhanDienVanBan extends BaseActivity {
             pairView.setText("Tiếng " + name + " → Tiếng Việt");
         }
         TextView hintView = findViewById(R.id.rk44cf60co5h);
+        ImageView statusIcon = findViewById(R.id.rn8qd3la08cr);
         if (hintView != null) {
-            hintView.setText("Chạm để đổi ngôn ngữ nguồn · Quản lý gói ngôn ngữ →");
+            hintView.setText("Đang kiểm tra gói dịch…");
         }
+        RemoteModelManager.getInstance().getDownloadedModels(TranslateRemoteModel.class)
+                .addOnSuccessListener(models -> {
+                    if (isFinishing() || isDestroyed()
+                            || !code.equals(LanguagePackStore.selectedSourceLanguage(this))) return;
+                    boolean sourceReady = false;
+                    boolean targetReady = false;
+                    if (models != null) {
+                        for (TranslateRemoteModel model : models) {
+                            if (code.equals(model.getLanguage())) sourceReady = true;
+                            if (LanguagePackStore.TARGET.equals(model.getLanguage())) targetReady = true;
+                        }
+                    }
+                    boolean ready = sourceReady && targetReady;
+                    if (hintView != null) hintView.setText(ready
+                            ? "Gói dịch đã tải · Dùng ngoại tuyến · Quản lý gói →"
+                            : "Gói dịch chưa tải · Cần mạng để tải · Quản lý gói →");
+                    if (statusIcon != null) {
+                        statusIcon.setImageResource(
+                                ready ? R.drawable.ic_check : R.drawable.ic_download_icon);
+                        statusIcon.setContentDescription(ready ? "Gói dịch đã tải" : "Gói dịch chưa tải");
+                    }
+                })
+                .addOnFailureListener(error -> {
+                    if (isFinishing() || isDestroyed()
+                            || !code.equals(LanguagePackStore.selectedSourceLanguage(this))) return;
+                    if (hintView != null) hintView.setText(
+                            "Chưa kiểm tra được gói dịch · Quản lý gói →");
+                    if (statusIcon != null) statusIcon.setImageResource(R.drawable.ic_download_icon);
+                });
     }
 
     private void showSourceLanguagePicker() {
         java.util.List<LanguagePackStore.Pack> packs = LanguagePackStore.load(this);
         String[] options = new String[packs.size() + 1];
+        String selected = LanguagePackStore.selectedSourceLanguage(this);
         for (int i = 0; i < packs.size(); i++) {
             LanguagePackStore.Pack pack = packs.get(i);
-            options[i] = "Tiếng " + pack.name + " → Tiếng Việt (" + pack.badge + ")";
+            options[i] = (pack.code.equals(selected) ? "✓  " : "")
+                    + "Tiếng " + pack.name + " → Tiếng Việt (" + pack.badge + ")";
         }
         options[packs.size()] = "Quản lý gói ngôn ngữ…";
 
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("Chọn ngôn ngữ nguồn")
-                .setItems(options, (dialog, which) -> {
-                    if (which == packs.size()) {
-                        ScreenNavigator.open(this, NgonNguVaDongBo.class);
-                    } else if (which >= 0 && which < packs.size()) {
-                        LanguagePackStore.setSelectedSourceLanguage(this, packs.get(which).code);
-                        bindLanguageCard();
-                    }
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+        AppDialog.select(this, "Chọn ngôn ngữ nguồn", options, which -> {
+            if (which == packs.size()) {
+                ScreenNavigator.open(this, NgonNguVaDongBo.class);
+            } else if (which >= 0 && which < packs.size()) {
+                LanguagePackStore.setSelectedSourceLanguage(this, packs.get(which).code);
+                bindLanguageCard();
+            }
+        });
     }
 
     private void setObjectMode(boolean enabled) {

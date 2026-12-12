@@ -6,6 +6,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
+import com.example.language_app.utils.AuthGate;
 import org.json.JSONObject;
 
 public class VerifyEmailActivity extends AppCompatActivity {
@@ -42,7 +43,10 @@ public class VerifyEmailActivity extends AppCompatActivity {
                     AppDialog.show(this, "Xác minh thành công",
                             "Bạn có thể đăng nhập bằng tài khoản vừa tạo.",
                             "Đến Đăng nhập", () -> {
-                                startActivity(new Intent(this, LoginActivity.class));
+                                Intent login = new Intent(this, LoginActivity.class);
+                                login.putExtra(AuthGate.EXTRA_RETURN_TO,
+                                        getIntent().getStringExtra(AuthGate.EXTRA_RETURN_TO));
+                                startActivity(login);
                                 finish();
                             }, null, false);
                 } else {

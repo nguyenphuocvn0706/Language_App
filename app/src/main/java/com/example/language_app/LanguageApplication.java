@@ -12,7 +12,10 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import com.example.language_app.data.GuestStudyProgress;
+import com.example.language_app.data.ReadingProgressStore;
+import com.example.language_app.data.ListeningProgressStore;
 import com.example.language_app.data.SyncManager;
+import com.example.language_app.data.StudyReminderScheduler;
 import org.json.JSONObject;
 import java.util.UUID;
 
@@ -33,6 +36,7 @@ public final class LanguageApplication extends Application
     @Override public void onCreate() {
         super.onCreate();
         registerActivityLifecycleCallbacks(this);
+        StudyReminderScheduler.schedule(this);
     }
 
     private void sample() {
@@ -44,6 +48,8 @@ public final class LanguageApplication extends Application
             pendingMillis = 0;
             return;
         }
+        ReadingProgressStore.maybeAutoSync(activeActivity);
+        ListeningProgressStore.maybeAutoSync(activeActivity);
         pendingMillis += elapsed;
         int seconds = (int) Math.min(60, pendingMillis / 1000);
         if (seconds < 1) return;
@@ -80,6 +86,8 @@ public final class LanguageApplication extends Application
         handler.removeCallbacks(tick);
         handler.postDelayed(tick, 10000);
         SyncManager.maybeAutoSync(activity);
+        ReadingProgressStore.maybeAutoSync(activity);
+        ListeningProgressStore.maybeAutoSync(activity);
     }
 
     @Override public void onActivityPaused(Activity activity) {

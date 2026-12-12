@@ -18,6 +18,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.TimePicker;
 
 public final class AppDialog {
     public interface PasswordAction {
@@ -34,6 +35,10 @@ public final class AppDialog {
 
     public interface MultilineAction {
         void onConfirm(String value);
+    }
+
+    public interface TimeAction {
+        void onConfirm(int hour, int minute);
     }
 
     public static final class PasswordPrompt {
@@ -166,6 +171,33 @@ public final class AppDialog {
         closeParams.topMargin = dp(activity, 18);
         card.addView(close, closeParams);
         close.setOnClickListener(v -> dialog.dismiss());
+        display(activity, dialog, card);
+    }
+
+    public static void time(Activity activity, String title, int hour, int minute,
+                            TimeAction action) {
+        Dialog dialog = new Dialog(activity);
+        LinearLayout card = card(activity, title, "Chọn giờ bạn muốn được nhắc học mỗi ngày.");
+        TimePicker picker = new TimePicker(activity);
+        picker.setIs24HourView(true);
+        picker.setHour(hour);
+        picker.setMinute(minute);
+        LinearLayout.LayoutParams pickerParams = new LinearLayout.LayoutParams(-1, -2);
+        pickerParams.topMargin = dp(activity, 12);
+        card.addView(picker, pickerParams);
+        LinearLayout actions = actions(activity);
+        TextView cancel = button(activity, "Hủy", false, false);
+        TextView confirm = button(activity, "Lưu giờ nhắc", true, false);
+        actions.addView(cancel, buttonParams());
+        actions.addView(confirm, buttonParams());
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        confirm.setOnClickListener(v -> {
+            int selectedHour = picker.getHour();
+            int selectedMinute = picker.getMinute();
+            dialog.dismiss();
+            action.onConfirm(selectedHour, selectedMinute);
+        });
+        card.addView(actions);
         display(activity, dialog, card);
     }
 

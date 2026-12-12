@@ -10,7 +10,12 @@ import android.widget.EditText;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.language_app.data.LocalCardRepository;
+import com.example.language_app.data.ReadingProgressStore;
+import com.example.language_app.data.ListeningProgressStore;
 import com.example.language_app.data.SyncManager;
+import com.example.language_app.screens.LichSuTraCuu;
+import com.example.language_app.screens.ThuVienBoThe;
+import com.example.language_app.utils.AuthGate;
 
 import org.json.JSONObject;
 
@@ -36,7 +41,10 @@ public class LoginActivity extends AppCompatActivity {
                         startActivity(new Intent(this, ForgotPasswordActivity.class)));
 
         findViewById(R.id.rvy78dsskimh).setOnClickListener(v -> {
-            startActivity(new Intent(this, RegisterActivity.class));
+            Intent register = new Intent(this, RegisterActivity.class);
+            register.putExtra(AuthGate.EXTRA_RETURN_TO,
+                    getIntent().getStringExtra(AuthGate.EXTRA_RETURN_TO));
+            startActivity(register);
             finish();
         });
 
@@ -73,6 +81,8 @@ public class LoginActivity extends AppCompatActivity {
                             .putString("display_name", body.optJSONObject("user") == null ? "Người học"
                                     : body.optJSONObject("user").optString("displayName", "Người học"))
                             .apply();
+                    ReadingProgressStore.sync(this, null);
+                    ListeningProgressStore.sync(this, null);
                     loadAccountDataAfterLogin(loginButton);
                 } else {
                     AppDialog.message(this, "Đăng nhập không thành công",
@@ -130,7 +140,14 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void openHome() {
-        startActivity(new Intent(this, HomeActivity.class));
+        Class<?> destination = HomeActivity.class;
+        if (!getSharedPreferences("auth", MODE_PRIVATE).getString("token", "").isEmpty()) {
+            String target = getIntent().getStringExtra(AuthGate.EXTRA_RETURN_TO);
+            if (ProfileActivity.class.getName().equals(target)) destination = ProfileActivity.class;
+            else if (ThuVienBoThe.class.getName().equals(target)) destination = ThuVienBoThe.class;
+            else if (LichSuTraCuu.class.getName().equals(target)) destination = LichSuTraCuu.class;
+        }
+        startActivity(new Intent(this, destination));
         finish();
     }
 

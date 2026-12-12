@@ -10,6 +10,8 @@ import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.language_app.utils.AuthGate;
+
 import org.json.JSONObject;
 
 public class RegisterActivity extends AppCompatActivity {
@@ -75,6 +77,8 @@ public class RegisterActivity extends AppCompatActivity {
                 if (status == 201) {
                     Intent intent = new Intent(this, VerifyEmailActivity.class);
                     intent.putExtra("email", email);
+                    intent.putExtra(AuthGate.EXTRA_RETURN_TO,
+                            getIntent().getStringExtra(AuthGate.EXTRA_RETURN_TO));
                     startActivity(intent);
                     finish();
                 } else {
@@ -86,7 +90,10 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void openLogin() {
-        startActivity(new Intent(this, LoginActivity.class));
+        Intent login = new Intent(this, LoginActivity.class);
+        login.putExtra(AuthGate.EXTRA_RETURN_TO,
+                getIntent().getStringExtra(AuthGate.EXTRA_RETURN_TO));
+        startActivity(login);
         finish();
     }
 

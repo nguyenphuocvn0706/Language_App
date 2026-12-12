@@ -1,6 +1,8 @@
 package com.example.language_app;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -10,12 +12,18 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.ContextCompat;
 
 import com.example.language_app.data.SavedWords;
 import com.example.language_app.data.GuestStudyProgress;
 import com.example.language_app.data.StudyStatsStore;
+import com.example.language_app.data.StudyReminderScheduler;
 import com.example.language_app.screens.LichSuTraCuu;
 import com.example.language_app.screens.LuyenNgheActivity;
+import com.example.language_app.screens.LuyenNgheBaiActivity;
+import com.example.language_app.screens.LuyenDocActivity;
 import com.example.language_app.screens.NhanDienVanBan;
 import com.example.language_app.screens.OnTheMatTu;
 import com.example.language_app.screens.ThuVienBoThe;
@@ -32,6 +40,14 @@ import org.json.JSONObject;
 public class HomeActivity extends AppCompatActivity {
 
     private DeckStore.Deck featuredDeck;
+    private int pendingReminderHour;
+    private int pendingReminderMinute;
+    private final ActivityResultLauncher<String> notificationPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> {
+                if (granted) saveReminder(pendingReminderHour, pendingReminderMinute);
+                else AppDialog.message(this, "Chưa bật được nhắc học",
+                        "Hãy cho phép ứng dụng gửi thông báo trong cài đặt thiết bị.");
+            });
     private final Handler progressHandler = new Handler(Looper.getMainLooper());
     private int progressRequest;
     private final Runnable progressRefresh = new Runnable() {
@@ -75,7 +91,7 @@ public class HomeActivity extends AppCompatActivity {
         openOnClick(R.id.rws2ga7cbm7, ThuVienBoThe.class);   // Xem bộ thẻ
         openOnClick(R.id.rbv5mv3hluoa, () -> openScan(false)); // Nút Quét ảnh trên banner
         openOnClick(R.id.r9rd5lh7xvyr, () -> openScan(false));
-        openOnClick(R.id.rvofgvwbqdc, () -> openScan(false));  // Luyện đọc (từ ảnh & văn bản)
+        openOnClick(R.id.rvofgvwbqdc, LuyenDocActivity.class); // Luyện đọc theo bài
         openOnClick(R.id.rmyi5bcbz0da, this::openListeningPractice); // Luyện nghe
         openOnClick(R.id.rdssehx7y1h, this::showGoalPicker); // Chỉnh mục tiêu phút/ngày
         openOnClick(R.id.r1cd68secamc, this::showReminderDialog); // Chuông nhắc học
@@ -254,7 +270,7 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void openListeningPractice() {
-        openScreen(LuyenNgheActivity.class);
+        openScreen(LuyenNgheBaiActivity.class);
     }
 
     private void openScan(boolean objectMode) {
@@ -301,17 +317,42 @@ public class HomeActivity extends AppCompatActivity {
     private void showReminderDialog() {
         boolean enabled = StudyStatsStore.reminderEnabled(this);
         int hour = StudyStatsStore.reminderHour(this);
-        String status = enabled
-                ? "Đang bật nhắc học lúc " + hour + ":00 mỗi tối."
-                : "Hiện chưa bật nhắc học hằng ngày.";
-        String toggleLabel = enabled ? "Tắt nhắc học" : "Bật nhắc lúc 20:00";
-        AppDialog.show(this, "Nhắc học hằng ngày", status,
-                toggleLabel, () -> {
-                    StudyStatsStore.setReminder(this, !enabled, 20);
-                    Toast.makeText(this,
-                            !enabled ? "Đã lưu lịch nhắc lúc 20:00" : "Đã tắt nhắc học",
-                            Toast.LENGTH_SHORT).show();
-                }, "Đóng", false);
+        int minute = StudyStatsStore.reminderMinute(this);
+        if (!enabled) {
+            chooseReminderTime();
+            return;
+        }
+        String current = String.format(java.util.Locale.getDefault(), "%02d:%02d", hour, minute);
+        AppDialog.select(this, "Nhắc học hằng ngày", new String[]{
+                "Đổi giờ nhắc (hiện khoảng " + current + ")", "Tắt nhắc học"
+        }, choice -> {
+            if (choice == 0) chooseReminderTime();
+            else {
+                StudyStatsStore.setReminder(this, false, hour, minute);
+                StudyReminderScheduler.cancel(this);
+                AppNotice.show(this, "Đã tắt nhắc học hằng ngày");
+            }
+        });
+    }
+
+    private void chooseReminderTime() {
+        AppDialog.time(this, "Chọn giờ nhắc học",
+                StudyStatsStore.reminderHour(this), StudyStatsStore.reminderMinute(this),
+                (hour, minute) -> {
+                    if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                            != PackageManager.PERMISSION_GRANTED) {
+                        pendingReminderHour = hour;
+                        pendingReminderMinute = minute;
+                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+                    } else saveReminder(hour, minute);
+                });
+    }
+
+    private void saveReminder(int hour, int minute) {
+        StudyStatsStore.setReminder(this, true, hour, minute);
+        StudyReminderScheduler.schedule(this);
+        AppNotice.show(this, String.format(java.util.Locale.getDefault(),
+                "Đã bật nhắc học khoảng %02d:%02d mỗi ngày", hour, minute));
     }
 
     private static String formatVietnameseDate(Calendar cal) {

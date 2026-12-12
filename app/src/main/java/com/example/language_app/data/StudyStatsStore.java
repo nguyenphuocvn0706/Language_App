@@ -23,6 +23,7 @@ public final class StudyStatsStore {
     private static final String KEY_DAILY_SECONDS = "daily_seconds";
     private static final String KEY_GOAL_MINUTES = "goal_minutes";
     private static final String KEY_REMINDER_HOUR = "reminder_hour";
+    private static final String KEY_REMINDER_MINUTE = "reminder_minute";
     private static final String KEY_REMINDER_ENABLED = "reminder_enabled";
     public static final int DEFAULT_GOAL_MINUTES = 15;
 
@@ -69,10 +70,15 @@ public final class StudyStatsStore {
         return prefs(context).getInt(KEY_REMINDER_HOUR, 20);
     }
 
-    public static void setReminder(Context context, boolean enabled, int hour) {
+    public static int reminderMinute(Context context) {
+        return prefs(context).getInt(KEY_REMINDER_MINUTE, 0);
+    }
+
+    public static void setReminder(Context context, boolean enabled, int hour, int minute) {
         prefs(context).edit()
                 .putBoolean(KEY_REMINDER_ENABLED, enabled)
-                .putInt(KEY_REMINDER_HOUR, Math.max(6, Math.min(23, hour)))
+                .putInt(KEY_REMINDER_HOUR, Math.max(0, Math.min(23, hour)))
+                .putInt(KEY_REMINDER_MINUTE, Math.max(0, Math.min(59, minute)))
                 .apply();
     }
 

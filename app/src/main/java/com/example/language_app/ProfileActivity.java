@@ -9,6 +9,7 @@ import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
+import com.example.language_app.utils.AuthGate;
 
 import com.example.language_app.screens.LichSuTraCuu;
 import com.example.language_app.screens.NgonNguVaDongBo;
@@ -47,6 +48,7 @@ public class ProfileActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!AuthGate.requireAccount(this)) return;
         setContentView(R.layout.screen_profile);
 
         findViewById(R.id.profile_settings).setOnClickListener(v -> {
@@ -86,6 +88,7 @@ public class ProfileActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (isFinishing()) return;
         refreshProfile();
         refreshStudySummary();
         refreshHandler.postDelayed(refreshTask, 30000);

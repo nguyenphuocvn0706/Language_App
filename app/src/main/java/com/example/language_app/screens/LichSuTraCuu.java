@@ -16,6 +16,7 @@ import com.example.language_app.R;
 import com.example.language_app.data.HistoryEntry;
 import com.example.language_app.data.HistoryStore;
 import com.example.language_app.utils.BaseActivity;
+import com.example.language_app.utils.AuthGate;
 import com.example.language_app.utils.ButtonManagerUtil;
 import com.example.language_app.utils.ImageLoaderUtil;
 import com.example.language_app.utils.InputManagerUtil;
@@ -70,6 +71,7 @@ public class LichSuTraCuu extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!AuthGate.requireAccount(this)) return;
         setContentView(R.layout.activity_lich_su_tra_cuu);
     }
 

@@ -25,6 +25,7 @@ import com.example.language_app.data.SavedWord;
 import com.example.language_app.data.SavedWords;
 import com.example.language_app.data.SyncManager;
 import com.example.language_app.utils.BaseActivity;
+import com.example.language_app.utils.AuthGate;
 import com.example.language_app.utils.ButtonManagerUtil;
 import com.example.language_app.utils.InputManagerUtil;
 import com.example.language_app.utils.ScreenNavigator;
@@ -55,6 +56,7 @@ public class ThuVienBoThe extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!AuthGate.requireAccount(this)) return;
         setContentView(R.layout.activity_thu_vien_bo_the);
     }
 
@@ -242,7 +244,10 @@ public class ThuVienBoThe extends BaseActivity {
         item.setOnClickListener(v -> openDeck(deck));
 
         item.findViewById(R.id.deck_edit).setOnClickListener(v -> openEditor(deck));
-        item.findViewById(R.id.deck_delete).setOnClickListener(v -> confirmDelete(deck));
+        View delete = item.findViewById(R.id.deck_delete);
+        boolean protectedDeck = "seed-everyday".equals(deck.id);
+        delete.setVisibility(protectedDeck ? View.GONE : View.VISIBLE);
+        if (!protectedDeck) delete.setOnClickListener(v -> confirmDelete(deck));
         item.findViewById(R.id.deck_more).setOnClickListener(
                 anchor -> showDeckMenu(anchor, deck));
     }
@@ -270,6 +275,10 @@ public class ThuVienBoThe extends BaseActivity {
     }
 
     private void confirmDelete(DeckStore.Deck deck) {
+        if ("seed-everyday".equals(deck.id)) {
+            AppNotice.show(this, "Không thể xóa bộ Everyday English");
+            return;
+        }
         AppDialog.show(
                 this,
                 "Xóa bộ thẻ?",
@@ -306,7 +315,7 @@ public class ThuVienBoThe extends BaseActivity {
     private void showDeckMenu(View anchor, DeckStore.Deck deck) {
         PopupMenu menu = new PopupMenu(this, anchor);
         menu.getMenu().add("Sửa");
-        menu.getMenu().add("Xóa");
+        if (!"seed-everyday".equals(deck.id)) menu.getMenu().add("Xóa");
         menu.setOnMenuItemClickListener(item -> {
             if ("Sửa".contentEquals(item.getTitle())) {
                 openEditor(deck);

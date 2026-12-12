@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-feature
         android:name="android.hardware.camera.any"
@@ -19,6 +21,17 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Language_App">
+        <receiver android:name=".data.StudyReminderScheduler$StudyReminderReceiver"
+            android:exported="false" />
+        <receiver android:name=".data.StudyReminderScheduler$StudyReminderBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <activity android:name=".HomeActivity" android:exported="false" />
         <activity android:name=".ProfileActivity" android:exported="false" />
         <activity android:name=".AvatarActivity" android:exported="false" />
@@ -48,6 +61,8 @@
         <activity android:name=".screens.OnTheMatNghia" android:exported="false" />
         <activity android:name=".screens.OnTheMatTu" android:exported="false" />
         <activity android:name=".screens.LuyenNgheActivity" android:exported="false" />
+        <activity android:name=".screens.LuyenNgheBaiActivity" android:exported="false" />
+        <activity android:name=".screens.LuyenDocActivity" android:exported="false" />
         <activity android:name=".screens.ThuVienBoThe" android:exported="false" />
         <activity android:name=".screens.SavedWordsActivity" android:exported="false" />
         <activity android:name=".screens.ThuVienTaoBoTheMoi" android:exported="false" android:theme="@style/Theme.Language_App.Dialog" />

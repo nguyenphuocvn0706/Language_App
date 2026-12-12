@@ -207,52 +207,6 @@
                 android:layout_marginTop="16dp"
                 android:background="@drawable/profile_card"
                 android:orientation="vertical"
-                android:padding="18dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Vốn từ theo CEFR"
-                        android:textColor="#233D32"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-                    <ImageView
-                        android:layout_width="17dp"
-                        android:layout_height="17dp"
-                        android:src="@drawable/ic_info"
-                        android:contentDescription="Thông tin CEFR" />
-                </LinearLayout>
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="112dp"
-                    android:layout_marginTop="14dp"
-                    android:orientation="horizontal">
-                    <TextView style="@style/ProfileCefrColumn" android:text="0\n\nA1" />
-                    <TextView style="@style/ProfileCefrColumn" android:text="0\n\nA2" />
-                    <TextView style="@style/ProfileCefrColumn" android:text="0\n\nB1" />
-                    <TextView style="@style/ProfileCefrColumn" android:text="0\n\nB2" />
-                    <TextView style="@style/ProfileCefrColumn" android:text="0\n\nC1" />
-                    <TextView style="@style/ProfileCefrColumn" android:text="0\n\nC2" />
-                </LinearLayout>
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Phân bố từ đã lưu, không phải kết quả đánh giá trình độ."
-                    android:textColor="#758078"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/profile_card"
-                android:orientation="vertical"
                 android:paddingHorizontal="16dp">
                 <LinearLayout android:id="@+id/profile_library" style="@style/ProfileMenuRow">
                     <ImageView style="@style/ProfileMenuIcon" android:src="@drawable/ic_layers" android:contentDescription="" />
