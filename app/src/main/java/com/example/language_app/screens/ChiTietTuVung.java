@@ -15,6 +15,7 @@ import com.example.language_app.data.CardRepository;
 import com.example.language_app.data.LocalCardRepository;
 import com.example.language_app.data.SavedWord;
 import com.example.language_app.utils.BaseActivity;
+import com.example.language_app.utils.AuthGate;
 import com.example.language_app.utils.ButtonManagerUtil;
 import com.example.language_app.utils.ImageLoaderUtil;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -181,6 +182,7 @@ public class ChiTietTuVung extends BaseActivity {
     }
 
     private void showDeckPicker() {
+        if (!AuthGate.requireForSave(this)) return;
         List<DeckStore.Deck> decks = DeckStore.load(this);
         if (decks.isEmpty()) return;
         String[] names = new String[decks.size()];
@@ -198,6 +200,7 @@ public class ChiTietTuVung extends BaseActivity {
     }
 
     private void saveWord() {
+        if (!AuthGate.requireForSave(this)) return;
         if (word.isEmpty()) {
             Toast.makeText(this, "Không có từ để lưu", Toast.LENGTH_SHORT).show();
             return;

@@ -929,6 +929,7 @@ public class NhanDienDoVat extends BaseActivity {
     }
 
     private void showDeckPicker() {
+        if (!com.example.language_app.utils.AuthGate.requireForSave(this)) return;
         List<DeckStore.Deck> decks = DeckStore.load(this);
         String[] options = new String[decks.size() + 1];
         for (int i = 0; i < decks.size(); i++) {
@@ -947,6 +948,7 @@ public class NhanDienDoVat extends BaseActivity {
     }
 
     private void saveSelectedWords() {
+        if (!com.example.language_app.utils.AuthGate.requireForSave(this)) return;
         if (selectedDeck == null) {
             showDeckPicker();
             return;

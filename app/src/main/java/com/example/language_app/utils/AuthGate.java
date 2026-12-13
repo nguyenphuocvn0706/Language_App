@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 
 import com.example.language_app.LoginActivity;
+import com.example.language_app.AppDialog;
 
 /** Chuyển khách tới đăng nhập trước khi mở các tab cần tài khoản. */
 public final class AuthGate {
@@ -12,14 +13,25 @@ public final class AuthGate {
 
     private AuthGate() { }
 
-    public static boolean requireAccount(Activity activity) {
-        String token = activity.getSharedPreferences("auth", Context.MODE_PRIVATE)
+    public static boolean isSignedIn(Context context) {
+        String token = context.getSharedPreferences("auth", Context.MODE_PRIVATE)
                 .getString("token", "");
-        String userId = activity.getSharedPreferences("auth", Context.MODE_PRIVATE)
+        String userId = context.getSharedPreferences("auth", Context.MODE_PRIVATE)
                 .getString("user_id", "");
-        if (token != null && !token.isEmpty() && userId != null && !userId.isEmpty()) {
-            return true;
-        }
+        return token != null && !token.isEmpty() && userId != null && !userId.isEmpty();
+    }
+
+    public static boolean requireForSave(Activity activity) {
+        if (isSignedIn(activity)) return true;
+        AppDialog.show(activity, "Cần đăng nhập",
+                "Đăng nhập để lưu từ vào bộ thẻ của bạn.",
+                "Đăng nhập", () -> activity.startActivity(new Intent(activity, LoginActivity.class)),
+                "Để sau", false);
+        return false;
+    }
+
+    public static boolean requireAccount(Activity activity) {
+        if (isSignedIn(activity)) return true;
         Intent login = new Intent(activity, LoginActivity.class);
         login.putExtra(EXTRA_RETURN_TO, activity.getClass().getName());
         activity.startActivity(login);

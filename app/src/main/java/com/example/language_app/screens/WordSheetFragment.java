@@ -22,6 +22,7 @@ import com.example.language_app.data.LocalCardRepository;
 import com.example.language_app.data.SavedWord;
 import com.example.language_app.data.SavedWords;
 import com.example.language_app.utils.DictionaryClient;
+import com.example.language_app.utils.AuthGate;
 import com.example.language_app.utils.LemmaUtils;
 import com.example.language_app.utils.LlmClient;
 import com.example.language_app.utils.PhraseInsight;
@@ -529,6 +530,11 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
             saveToDeckButton.setText(R.string.save_to_deck);
             return;
         }
+        if (!AuthGate.isSignedIn(requireContext())) {
+            saveToDeckButton.setEnabled(true);
+            saveToDeckButton.setText("Đăng nhập để lưu từ");
+            return;
+        }
         boolean saved = false;
         LocalCardRepository cards = new LocalCardRepository(requireContext());
         for (DeckStore.Deck deck : DeckStore.load(requireContext())) {
@@ -551,6 +557,12 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void saveWord() {
+        if (!AuthGate.isSignedIn(requireContext())) {
+            android.app.Activity host = requireActivity();
+            dismiss();
+            AuthGate.requireForSave(host);
+            return;
+        }
         if (lastInsight == null) {
             return;
         }
@@ -572,6 +584,12 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void saveWordToDeck(DeckStore.Deck deck) {
+        if (!AuthGate.isSignedIn(requireContext())) {
+            android.app.Activity host = requireActivity();
+            dismiss();
+            AuthGate.requireForSave(host);
+            return;
+        }
         if (lastInsight == null) return;
         SavedWord card = new SavedWord(lastInsight.word);
         card.deckId = deck.id;

@@ -6,6 +6,7 @@ import android.util.Log;
 
 import com.example.language_app.AuthApi;
 import com.example.language_app.DeckStore;
+import com.example.language_app.utils.AuthGate;
 import org.json.JSONObject;
 import com.example.language_app.utils.SrsScheduler;
 
@@ -31,6 +32,10 @@ public final class SavedWords {
 
     /** Lưu thẻ từ; tự điền bộ thẻ mặc định nếu người gọi không chọn bộ. */
     public static void save(Context context, SavedWord card, CardRepository.Callback callback) {
+        if (!AuthGate.isSignedIn(context)) {
+            callback.onError(new IllegalStateException("Cần đăng nhập để lưu từ"));
+            return;
+        }
         if (card.deckId == null || card.deckId.isEmpty()) {
             card.deckId = defaultDeckId(context);
         }
