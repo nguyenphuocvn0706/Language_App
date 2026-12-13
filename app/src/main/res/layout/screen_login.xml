@@ -17,29 +17,6 @@
 			android:layout_height="match_parent"
 			android:orientation="vertical">
 			<LinearLayout
-				android:id="@+id/ribpg1owvd4"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:gravity="center_vertical"
-				android:paddingVertical="12dp"
-				android:paddingHorizontal="26dp"
-				android:orientation="horizontal">
-				<TextView
-					android:id="@+id/rspaa3lui81"
-					android:textColor="#233D32"
-					android:textSize="13sp"
-					android:textStyle="bold"
-					android:layout_height="wrap_content"
-					android:layout_width="wrap_content"
-					android:text="9:41"
-				/>
-				<View
-					android:layout_width="0dp"
-					android:layout_height="0dp"
-					android:layout_weight="1"
-				 />
-			</LinearLayout>
-			<LinearLayout
 				android:id="@+id/rjx7eq7vkjmp"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
@@ -161,7 +138,7 @@
 
 							<EditText
 								android:id="@+id/login_email"
-								android:layout_width="288dp"
+								android:layout_width="0dp"
 								android:layout_height="wrap_content"
 								android:layout_weight="1"
 								android:background="@android:color/transparent"
@@ -171,15 +148,11 @@
 								android:textColor="#233D32"
 								android:textColorHint="#758078"
 								android:textSize="15sp" />
-							<View
-								android:layout_width="0dp"
-								android:layout_height="0dp"
-								android:layout_weight="1"
-							 />
 							<com.google.android.material.imageview.ShapeableImageView
 								android:id="@+id/riaxwze3rnml"
 								android:layout_width="20dp"
 								android:layout_height="20dp"
+								android:layout_marginStart="12dp"
 								android:src="@drawable/ic_email"
 								android:scaleType="fitXY"
 							/>
@@ -217,7 +190,7 @@
 
 								<EditText
 									android:id="@+id/login_password"
-									android:layout_width="288dp"
+									android:layout_width="0dp"
 									android:layout_height="wrap_content"
 									android:layout_weight="1"
 									android:background="@android:color/transparent"
@@ -227,16 +200,12 @@
 									android:textColor="#233D32"
 									android:textColorHint="#758078"
 									android:textSize="15sp" />
-								<View
-									android:layout_width="0dp"
-									android:layout_height="0dp"
-									android:layout_weight="1"
-								 />
 								<com.google.android.material.imageview.ShapeableImageView
 									android:id="@+id/r9lseagr6t0q"
 									app:shapeAppearanceOverlay="@style/login_cr12"
 									android:layout_width="20dp"
 									android:layout_height="20dp"
+									android:layout_marginStart="12dp"
 									android:src="@drawable/ic_password_visibility"
 									android:scaleType="fitXY"
 								/>

@@ -24,15 +24,6 @@
 				android:paddingVertical="12dp"
 				android:paddingHorizontal="26dp"
 				android:orientation="horizontal">
-				<TextView
-					android:id="@+id/rq5qyal151f"
-					android:textColor="#233D32"
-					android:textSize="13sp"
-					android:textStyle="bold"
-					android:layout_height="wrap_content"
-					android:layout_width="wrap_content"
-					android:text="9:41"
-				/>
 				<View
 					android:layout_width="0dp"
 					android:layout_height="0dp"

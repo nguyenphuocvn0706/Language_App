@@ -139,7 +139,7 @@
 
 						<EditText
 							android:id="@+id/register_name"
-							android:layout_width="289dp"
+							android:layout_width="0dp"
 							android:layout_height="wrap_content"
 							android:layout_weight="1"
 							android:background="@android:color/transparent"
@@ -149,16 +149,12 @@
 							android:textColor="#233D32"
 							android:textColorHint="#758078"
 							android:textSize="15sp" />
-						<View
-							android:layout_width="0dp"
-							android:layout_height="0dp"
-							android:layout_weight="1"
-						 />
 						<com.google.android.material.imageview.ShapeableImageView
 							android:id="@+id/rx0x3cmphra"
 							app:shapeAppearanceOverlay="@style/register_cr12"
 							android:layout_width="20dp"
 							android:layout_height="20dp"
+							android:layout_marginStart="12dp"
 							android:src="@drawable/ic_user_round"
 							android:scaleType="fitXY"
 						/>
@@ -192,7 +188,7 @@
 
 						<EditText
 							android:id="@+id/register_email"
-							android:layout_width="294dp"
+							android:layout_width="0dp"
 							android:layout_height="wrap_content"
 							android:layout_weight="1"
 							android:background="@android:color/transparent"
@@ -202,15 +198,11 @@
 							android:textColor="#233D32"
 							android:textColorHint="#758078"
 							android:textSize="15sp" />
-						<View
-							android:layout_width="0dp"
-							android:layout_height="0dp"
-							android:layout_weight="1"
-						 />
 						<com.google.android.material.imageview.ShapeableImageView
 							android:id="@+id/r5ssd0ppw4ho"
 							android:layout_width="20dp"
 							android:layout_height="20dp"
+							android:layout_marginStart="12dp"
 							android:src="@drawable/ic_email"
 							android:scaleType="fitXY"
 						/>
@@ -244,7 +236,7 @@
 
 						<EditText
 							android:id="@+id/register_password"
-							android:layout_width="292dp"
+							android:layout_width="0dp"
 							android:layout_height="wrap_content"
 							android:layout_weight="1"
 							android:background="@android:color/transparent"
@@ -254,16 +246,12 @@
 							android:textColor="#233D32"
 							android:textColorHint="#758078"
 							android:textSize="15sp" />
-						<View
-							android:layout_width="0dp"
-							android:layout_height="0dp"
-							android:layout_weight="1"
-						 />
 						<com.google.android.material.imageview.ShapeableImageView
 							android:id="@+id/rous7jilyau"
 							app:shapeAppearanceOverlay="@style/register_cr12"
 							android:layout_width="20dp"
 							android:layout_height="20dp"
+							android:layout_marginStart="12dp"
 							android:src="@drawable/ic_password_visibility"
 							android:scaleType="fitXY"
 						/>
@@ -307,7 +295,7 @@
 
 						<EditText
 							android:id="@+id/register_confirm_password"
-							android:layout_width="287dp"
+							android:layout_width="0dp"
 							android:layout_height="wrap_content"
 							android:layout_weight="1"
 							android:background="@android:color/transparent"
@@ -317,16 +305,12 @@
 							android:textColor="#233D32"
 							android:textColorHint="#758078"
 							android:textSize="15sp" />
-						<View
-							android:layout_width="0dp"
-							android:layout_height="0dp"
-							android:layout_weight="1"
-						 />
 						<com.google.android.material.imageview.ShapeableImageView
 							android:id="@+id/r0x73ysjsklko"
 							app:shapeAppearanceOverlay="@style/register_cr12"
 							android:layout_width="20dp"
 							android:layout_height="20dp"
+							android:layout_marginStart="12dp"
 							android:src="@drawable/ic_password_visibility"
 							android:scaleType="fitXY"
 						/>
