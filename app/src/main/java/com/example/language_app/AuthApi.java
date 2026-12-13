@@ -14,7 +14,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public final class AuthApi {
-    private static final String BASE_URL = "https://language-app.malaysiawest.cloudapp.azure.com";
+    private static final String BASE_URL = "https://languageapp.malaysiawest.cloudapp.azure.com";
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
 
     public interface Callback { void onResult(int status, JSONObject body); }

@@ -44,7 +44,7 @@ public final class SyncManager {
     }
 
     public static boolean autoEnabled(Context context) {
-        return prefs(context).getBoolean(KEY_AUTO, false);
+        return prefs(context).getBoolean(KEY_AUTO, true);
     }
 
     public static void setAutoEnabled(Context context, boolean value) {

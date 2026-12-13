@@ -48,8 +48,10 @@ public final class LanguageApplication extends Application
             pendingMillis = 0;
             return;
         }
-        ReadingProgressStore.maybeAutoSync(activeActivity);
-        ListeningProgressStore.maybeAutoSync(activeActivity);
+        if (SyncManager.autoEnabled(this)) {
+            ReadingProgressStore.maybeAutoSync(activeActivity);
+            ListeningProgressStore.maybeAutoSync(activeActivity);
+        }
         pendingMillis += elapsed;
         int seconds = (int) Math.min(60, pendingMillis / 1000);
         if (seconds < 1) return;
@@ -86,8 +88,10 @@ public final class LanguageApplication extends Application
         handler.removeCallbacks(tick);
         handler.postDelayed(tick, 10000);
         SyncManager.maybeAutoSync(activity);
-        ReadingProgressStore.maybeAutoSync(activity);
-        ListeningProgressStore.maybeAutoSync(activity);
+        if (SyncManager.autoEnabled(this)) {
+            ReadingProgressStore.maybeAutoSync(activity);
+            ListeningProgressStore.maybeAutoSync(activity);
+        }
     }
 
     @Override public void onActivityPaused(Activity activity) {

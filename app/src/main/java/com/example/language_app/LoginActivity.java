@@ -10,6 +10,7 @@ import android.widget.EditText;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.language_app.data.LocalCardRepository;
+import com.example.language_app.data.AccountDataSwitcher;
 import com.example.language_app.data.ReadingProgressStore;
 import com.example.language_app.data.ListeningProgressStore;
 import com.example.language_app.data.SyncManager;
@@ -73,11 +74,17 @@ public class LoginActivity extends AppCompatActivity {
             AuthApi.post(this, "/api/auth/login", request, (status, body) -> {
                 loginButton.setEnabled(true);
                 if (status == 200) {
+                    String userId = body.optJSONObject("user") == null ? ""
+                            : body.optJSONObject("user").optString("id");
+                    if (!AccountDataSwitcher.switchTo(this, userId)) {
+                        AppDialog.message(this, "Không chuyển được tài khoản",
+                                "Không lưu được dữ liệu trên máy. Hãy thử đăng nhập lại.");
+                        return;
+                    }
                     getSharedPreferences("auth", MODE_PRIVATE).edit()
                             .putString("token", body.optString("token"))
                             .putString("email", email)
-                            .putString("user_id", body.optJSONObject("user") == null ? ""
-                                    : body.optJSONObject("user").optString("id"))
+                            .putString("user_id", userId)
                             .putString("display_name", body.optJSONObject("user") == null ? "Người học"
                                     : body.optJSONObject("user").optString("displayName", "Người học"))
                             .apply();

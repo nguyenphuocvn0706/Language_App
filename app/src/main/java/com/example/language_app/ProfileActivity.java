@@ -340,6 +340,11 @@ public class ProfileActivity extends AppCompatActivity {
         AppDialog.show(this, "Đăng xuất?",
                 "Bạn sẽ cần đăng nhập lại để sử dụng trang cá nhân.",
                 "Đăng xuất", () -> {
+                    if (!com.example.language_app.data.AccountDataSwitcher.logout(this)) {
+                        AppDialog.message(this, "Không đăng xuất được",
+                                "Không lưu được dữ liệu trên máy. Hãy thử lại.");
+                        return;
+                    }
                     getSharedPreferences("auth", MODE_PRIVATE).edit().clear().apply();
                     Intent intent = new Intent(this, MainActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

@@ -1,8 +1,9 @@
 const $ = (id) => document.getElementById(id);
-const state = { token: sessionStorage.getItem("adminToken") || "", view: "overview",
-    users: [], words: [], usersPage: 1, wordsPage: 1, usersTotal: 0, wordsTotal: 0, editing: null };
+const state = { token: sessionStorage.getItem("webToken") || sessionStorage.getItem("adminToken") || "", role: "user", view: "overview",
+    users: [], words: [], myWords: [], decks: [], usersPage: 1, wordsPage: 1, usersTotal: 0, wordsTotal: 0, editing: null };
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g,
     (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+const deckNames = { "seed-everyday": "Everyday English", "seed-travel": "Travel & explore", "seed-work": "Work & ideas" };
 
 async function request(path, options = {}) {
     let response;
@@ -18,7 +19,11 @@ async function request(path, options = {}) {
     let data = {};
     try { data = await response.json(); } catch { /* Empty response */ }
     if (response.status === 401 && state.token && path !== "/api/auth/login") logout();
-    if (!response.ok) throw new Error(data.error || `Lỗi HTTP ${response.status}`);
+    if (!response.ok) {
+        const error = new Error(data.error || `Lỗi HTTP ${response.status}`);
+        error.status = response.status;
+        throw error;
+    }
     return data;
 }
 
@@ -33,14 +38,27 @@ function showToast(message, error = false) {
 
 function logout() {
     state.token = "";
+    state.role = "user";
+    sessionStorage.removeItem("webToken");
     sessionStorage.removeItem("adminToken");
     $("appView").classList.add("hidden");
     $("loginView").classList.remove("hidden");
     $("loginPassword").value = "";
 }
 
-async function enterAdmin() {
-    await request("/api/admin/stats");
+async function enterApp() {
+    await request("/api/study/summary");
+    try {
+        await request("/api/admin/stats");
+        state.role = "admin";
+    } catch (error) {
+        if (error.status !== 403) throw error;
+        state.role = "user";
+    }
+    document.querySelectorAll(".admin-only").forEach((element) =>
+        element.classList.toggle("hidden", state.role !== "admin"));
+    $("brandSubtitle").textContent = state.role === "admin" ? "ADMIN CONSOLE" : "TRANG HỌC TẬP";
+    state.view = state.role === "admin" ? "overview" : "mine";
     $("loginView").classList.add("hidden");
     $("appView").classList.remove("hidden");
     $("adminInitial").textContent = ($("loginEmail").value || "A").slice(0, 1).toUpperCase();
@@ -48,18 +66,60 @@ async function enterAdmin() {
 }
 
 async function showView(view) {
+    if (state.role !== "admin" && !["mine", "mineWords"].includes(view)) return;
     state.view = view;
-    const names = { overview: "Tổng quan", users: "Tài khoản", words: "Từ vựng đã lưu" };
+    const names = { mine: "Thống kê của tôi", mineWords: "Từ vựng của tôi", overview: "Tổng quan", users: "Tài khoản", words: "Từ vựng toàn hệ thống" };
     for (const name of Object.keys(names)) $(name + "View").classList.toggle("hidden", name !== view);
     document.querySelectorAll(".nav-item").forEach((button) =>
         button.classList.toggle("active", button.dataset.view === view));
     $("crumb").textContent = names[view];
     document.querySelector(".sidebar").classList.remove("open");
     try {
+        if (view === "mine") await loadMine();
+        if (view === "mineWords") await loadMyWords();
         if (view === "overview") await loadStats();
         if (view === "users") await loadUsers();
         if (view === "words") await loadWords();
     } catch (error) { showToast(error.message, true); }
+}
+
+async function loadMyWords() {
+    const [data, deckData] = await Promise.all([request("/api/words"), request("/api/decks")]);
+    state.myWords = Array.isArray(data.words) ? data.words : [];
+    state.decks = Array.isArray(deckData.decks) ? deckData.decks : [];
+    for (const deck of state.decks) deckNames[deck.id] = deck.name;
+    $("mineWordsCount").textContent = `${state.myWords.length} từ đã đồng bộ`;
+    renderMyWords();
+}
+
+function renderMyWords() {
+    const search = $("mineWordSearch").value.trim().toLowerCase();
+    const rows = state.myWords.filter((word) =>
+        `${word.word || ""} ${word.meaningVi || ""} ${deckNames[word.deckId] || word.deckId || ""}`.toLowerCase().includes(search));
+    $("mineWordsBody").innerHTML = rows.length ? rows.map((word) => `<tr>
+        <td><strong class="word-title">${esc(word.word)}</strong><span class="word-sub" title="${esc(word.meaningVi)}">${esc(word.meaningVi || "Chưa có nghĩa")}</span></td>
+        <td><span class="pill muted">${esc(deckNames[word.deckId] || word.deckId)}</span></td>
+        <td>${word.createdAt ? new Date(word.createdAt).toLocaleDateString("vi-VN") : "—"}</td>
+    </tr>`).join("") : `<tr><td colspan="3" class="empty-state">${search ? "Không tìm thấy từ phù hợp." : "Chưa có từ nào được đồng bộ với tài khoản này."}</td></tr>`;
+}
+
+async function loadMine() {
+    const data = await request("/api/study/summary");
+    const minutes = (seconds) => Math.floor(Number(seconds || 0) / 60);
+    const cards = [
+        ["Từ đã lưu", data.savedWords, "Từ của bạn", "▤"],
+        ["Từ đã thành thạo", data.masteredWords, "Đã ghi nhớ", "✓"],
+        ["Học hôm nay", `${minutes(data.todaySeconds)} phút`, "Thời gian học", "◷"],
+        ["Học tuần này", `${minutes(data.weekSeconds)} phút`, "Thời gian học", "◷"],
+        ["Tổng thời gian học", `${minutes(data.totalSeconds).toLocaleString("vi-VN")} phút`, "Từ trước đến nay", "◷"],
+        ["Chuỗi ngày học", `${Number(data.streakDays || 0)} ngày`, "Học liên tiếp", "✦"]
+    ];
+    $("mineStatsCards").innerHTML = cards.map(([label, value, foot, icon]) =>
+        `<article class="stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><div class="stat-value">${typeof value === "number" ? value.toLocaleString("vi-VN") : value}</div><div class="stat-foot">${foot}</div></article>`).join("");
+    const goal = Number(data.goalMinutes || 0);
+    const today = minutes(data.todaySeconds);
+    $("mineGoalText").textContent = goal > 0 ? `${today} / ${goal} phút` : "Bạn chưa đặt mục tiêu hằng ngày.";
+    $("mineGoalBar").style.width = goal > 0 ? `${Math.min(100, Math.round(today / goal * 100))}%` : "0%";
 }
 
 function rankList(container, items, key) {
@@ -159,9 +219,19 @@ function field(name, label, value = "", type = "text", wide = false, required = 
 function openDialog(kind, item = null) {
     state.editing = { kind, item };
     $("dialogError").textContent = "";
-    $("dialogTitle").textContent = item ? (kind === "user" ? "Sửa tài khoản" : "Sửa từ vựng")
+    $("dialogTitle").textContent = kind === "mineWord" ? "Thêm từ của tôi"
+        : item ? (kind === "user" ? "Sửa tài khoản" : "Sửa từ vựng")
         : (kind === "user" ? "Thêm tài khoản" : "Thêm từ vựng");
-    if (kind === "user") {
+    if (kind === "mineWord") {
+        $("dialogFields").innerHTML =
+            `<label class="wide">Bộ thẻ<select name="deckId" required>${state.decks.map((deck) =>
+                `<option value="${esc(deck.id)}">${esc(deck.name)}</option>`).join("")}</select></label>` +
+            field("word", "Từ vựng", "", "text", true, true) +
+            field("meaningVi", "Nghĩa tiếng Việt", "", "text", true) +
+            field("phonetic", "Phiên âm") +
+            field("definitionEn", "Định nghĩa tiếng Anh", "", "text", true) +
+            field("exampleEn", "Ví dụ", "", "text", true);
+    } else if (kind === "user") {
         $("dialogFields").innerHTML = item
             ? field("displayName", "Tên hiển thị", item.displayName, "text", true, true) +
               `<label class="wide">Quyền<select name="role"><option value="user" ${item.role === "user" ? "selected" : ""}>Người dùng</option>
@@ -192,14 +262,15 @@ async function saveDialog(event) {
     event.preventDefault();
     const { kind, item } = state.editing;
     const body = Object.fromEntries(new FormData($("editForm")));
-    const url = `/api/admin/${kind === "user" ? "users" : "words"}${item ? "/" + item.id : ""}`;
+    const url = kind === "mineWord" ? "/api/words"
+        : `/api/admin/${kind === "user" ? "users" : "words"}${item ? "/" + item.id : ""}`;
     $("saveDialog").disabled = true;
     $("dialogError").textContent = "";
     try {
         await request(url, { method: item ? "PATCH" : "POST", body: JSON.stringify(body) });
         closeDialog();
-        showToast(item ? "Đã cập nhật." : "Đã thêm mới.");
-        await (kind === "user" ? loadUsers() : loadWords());
+        showToast(kind === "mineWord" ? "Đã lưu từ vào tài khoản của bạn." : item ? "Đã cập nhật." : "Đã thêm mới.");
+        await (kind === "mineWord" ? loadMyWords() : kind === "user" ? loadUsers() : loadWords());
     } catch (error) { $("dialogError").textContent = error.message; }
     finally { $("saveDialog").disabled = false; }
 }
@@ -232,11 +303,13 @@ $("loginForm").addEventListener("submit", async (event) => {
         const data = await request("/api/auth/login", { method: "POST",
             body: JSON.stringify({ email: $("loginEmail").value, password: $("loginPassword").value }) });
         state.token = data.token;
-        await enterAdmin();
-        sessionStorage.setItem("adminToken", state.token);
+        await enterApp();
+        sessionStorage.setItem("webToken", state.token);
+        sessionStorage.removeItem("adminToken");
         $("loginPassword").value = "";
     } catch (error) {
         state.token = "";
+        sessionStorage.removeItem("webToken");
         $("loginError").textContent = error.message;
     } finally { button.disabled = false; }
 });
@@ -245,6 +318,17 @@ document.querySelectorAll(".nav-item").forEach((button) =>
 $("logoutButton").addEventListener("click", logout);
 $("menuButton").addEventListener("click", () => document.querySelector(".sidebar").classList.toggle("open"));
 $("refreshButton").addEventListener("click", () => showView("overview"));
+$("refreshMineButton").addEventListener("click", () => showView("mine"));
+$("refreshMineWordsButton").addEventListener("click", () => showView("mineWords"));
+$("addMineWordButton").addEventListener("click", async () => {
+    try {
+        const data = await request("/api/decks");
+        state.decks = Array.isArray(data.decks) ? data.decks : [];
+        if (!state.decks.length) return showToast("Chưa có bộ thẻ. Hãy tạo và đồng bộ bộ thẻ trong ứng dụng.", true);
+        openDialog("mineWord");
+    } catch (error) { showToast(error.message, true); }
+});
+$("mineWordSearch").addEventListener("input", renderMyWords);
 $("addUserButton").addEventListener("click", () => openDialog("user"));
 $("addWordButton").addEventListener("click", () => openDialog("word"));
 $("userSearch").addEventListener("input", renderUsers);
@@ -262,7 +346,7 @@ $("closeDialog").addEventListener("click", closeDialog);
 $("cancelDialog").addEventListener("click", closeDialog);
 $("dialogBackdrop").addEventListener("click", (event) => { if (event.target === $("dialogBackdrop")) closeDialog(); });
 document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeDialog(); });
-if (state.token) enterAdmin().catch((error) => {
+if (state.token) enterApp().catch((error) => {
     logout();
     $("loginError").textContent = error.message;
 });

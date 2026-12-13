@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.language_app.screens.LichSuTraCuu;
 import com.example.language_app.screens.NhanDienVanBan;
 import com.example.language_app.screens.ThuVienBoThe;
+import com.example.language_app.data.AccountDataSwitcher;
 import org.json.JSONObject;
 
 public class SettingsActivity extends AppCompatActivity {
@@ -78,6 +79,11 @@ public class SettingsActivity extends AppCompatActivity {
         AppDialog.show(this, "Đăng xuất?",
                 "Bạn sẽ cần đăng nhập lại để sử dụng trang cá nhân.",
                 "Đăng xuất", () -> {
+                    if (!AccountDataSwitcher.logout(this)) {
+                        AppDialog.message(this, "Không đăng xuất được",
+                                "Không lưu được dữ liệu trên máy. Hãy thử lại.");
+                        return;
+                    }
                     getSharedPreferences("auth", MODE_PRIVATE).edit().clear().apply();
                     openWelcome();
                 }, "Hủy", false);
