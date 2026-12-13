@@ -1,7 +1,6 @@
 package com.example.language_app.screens;
 
 import android.app.Dialog;
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -85,7 +84,6 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
     private TextView definitionsLabel;
     private LinearLayout definitionsContainer;
     private TextView definitionsEmptyText;
-    private MaterialButton askAiButton;
     private MaterialButton saveToDeckButton;
     private View errorContainer;
     private TextView errorText;
@@ -160,13 +158,11 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         definitionsLabel = root.findViewById(R.id.definitionsLabel);
         definitionsContainer = root.findViewById(R.id.definitionsContainer);
         definitionsEmptyText = root.findViewById(R.id.definitionsEmptyText);
-        askAiButton = root.findViewById(R.id.askAiButton);
         saveToDeckButton = root.findViewById(R.id.saveToDeckButton);
         errorContainer = root.findViewById(R.id.errorContainer);
         errorText = root.findViewById(R.id.errorText);
         retryButton = root.findViewById(R.id.retryButton);
 
-        askAiButton.setOnClickListener(view -> askAi());
         saveToDeckButton.setOnClickListener(view -> saveWord());
         saveToDeckButton.setEnabled(false);
         retryButton.setOnClickListener(view -> load());
@@ -648,18 +644,4 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         }
     }
 
-    private void askAi() {
-        String question;
-        if (sentence == null || sentence.isEmpty()) {
-            question = "Explain the word \"" + word + "\" in Vietnamese. Give the part of speech, the meaning, and one example sentence with a Vietnamese translation.";
-        } else {
-            question = getString(R.string.word_ai_question, word, sentence);
-        }
-
-        Intent intent = new Intent(requireContext(), ChatActivity.class);
-        intent.putExtra(ChatActivity.EXTRA_TEXT, sentence == null ? "" : sentence);
-        intent.putExtra(ChatActivity.EXTRA_QUESTION, question);
-        startActivity(intent);
-        dismiss();
-    }
 }

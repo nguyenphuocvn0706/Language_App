@@ -104,10 +104,6 @@
                 android:text="@string/save_to_deck" android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 app:cornerRadius="16dp" app:backgroundTint="#347454" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/askAiButton"
-                style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent"
-                android:layout_height="52dp" android:layout_marginTop="8dp" android:text="@string/ask_ai"
-                android:textAllCaps="false" app:cornerRadius="16dp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/errorContainer" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="16dp"

@@ -21,6 +21,7 @@ import androidx.camera.core.ImageCapture;
 import androidx.camera.core.ImageCaptureException;
 import androidx.camera.core.MeteringPoint;
 import androidx.camera.core.Preview;
+import androidx.camera.core.UseCaseGroup;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
@@ -241,7 +242,7 @@ public class NhanDienVanBan extends BaseActivity {
                 AppNotice.show(this, "Không mở được camera");
                 return;
             }
-            bindCamera();
+            previewView.post(this::bindCamera);
         }, ContextCompat.getMainExecutor(this));
     }
 
@@ -260,8 +261,14 @@ public class NhanDienVanBan extends BaseActivity {
                     ? CameraSelector.DEFAULT_FRONT_CAMERA
                     : CameraSelector.DEFAULT_BACK_CAMERA;
 
+            UseCaseGroup.Builder useCases = new UseCaseGroup.Builder()
+                    .addUseCase(preview)
+                    .addUseCase(imageCapture);
+            if (previewView.getViewPort() != null) {
+                useCases.setViewPort(previewView.getViewPort());
+            }
             cameraProvider.unbindAll();
-            camera = cameraProvider.bindToLifecycle(this, selector, preview, imageCapture);
+            camera = cameraProvider.bindToLifecycle(this, selector, useCases.build());
             torchOn = false;
             updateTorchIcon();
             previewView.post(this::updateCaptureRotation);
@@ -340,6 +347,10 @@ public class NhanDienVanBan extends BaseActivity {
 
         // Đo khung ngắm ngay trước khi chụp: vị trí có thể đổi theo kích thước màn hình.
         float[] crop = viewfinderCrop();
+        if (crop == null) {
+            AppNotice.show(this, "Khung ngắm chưa sẵn sàng. Hãy thử lại.");
+            return;
+        }
 
         shutter.setEnabled(false);
         imageCapture.takePicture(options, ContextCompat.getMainExecutor(this),

@@ -145,10 +145,21 @@ public class CropImageActivity extends BaseActivity {
         final ScanImage.Crop initialViewfinder = viewfinderCrop;
 
         executor.execute(() -> {
-            Bitmap decoded;
+            Bitmap loaded = null;
             try {
-                decoded = ScanImage.decodeForCrop(this, location, flip);
+                loaded = ScanImage.decodeForCrop(this, location, flip);
+                if (NhanDienVanBan.SOURCE_CAMERA.equals(imageSource)) {
+                    if (initialViewfinder == null) throw new IllegalArgumentException("Thiếu khung ngắm");
+                    int[] bounds = ScanImage.cropBounds(
+                            loaded.getWidth(), loaded.getHeight(), initialViewfinder);
+                    if (bounds == null) throw new IllegalArgumentException("Khung ngắm không hợp lệ");
+                    Bitmap framed = Bitmap.createBitmap(loaded, bounds[0], bounds[1],
+                            bounds[2] - bounds[0], bounds[3] - bounds[1]);
+                    if (framed != loaded) loaded.recycle();
+                    loaded = framed;
+                }
             } catch (Exception error) {
+                if (loaded != null && !loaded.isRecycled()) loaded.recycle();
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     setBusy(false, "");
@@ -158,15 +169,9 @@ public class CropImageActivity extends BaseActivity {
                 return;
             }
 
-            CropRectMath.Rect initialRect;
-            if (initialViewfinder != null) {
-                int[] pixelBounds = ScanImage.cropBounds(
-                        decoded.getWidth(), decoded.getHeight(), initialViewfinder);
-                initialRect = CropRectMath.fromPixelBounds(
-                        pixelBounds, decoded.getWidth(), decoded.getHeight());
-            } else {
-                initialRect = CropRectMath.defaultGalleryRect();
-            }
+            final Bitmap decoded = loaded;
+            CropRectMath.Rect initialRect = NhanDienVanBan.SOURCE_CAMERA.equals(imageSource)
+                    ? CropRectMath.fullRect() : CropRectMath.defaultGalleryRect();
 
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) {
