@@ -268,7 +268,7 @@ public class NhanDienDoVat extends BaseActivity {
                 this,
                 "Nhận diện đồ vật",
                 "• Chạm vào nhãn trên ảnh hoặc ô vuông để chọn/bỏ chọn từ.\n"
-                        + "• Chạm vào từ tiếng Anh để xem nghĩa chi tiết, ví dụ và hỏi AI.\n"
+                        + "• Chạm vào từ tiếng Anh để xem nghĩa chi tiết và ví dụ.\n"
                         + "• Chạm biểu tượng loa để nghe phát âm (hoạt động cả ngoại tuyến).\n"
                         + "• Chạm vào thẻ chế độ để chuyển giữa AI trực tuyến và Trên thiết bị."
         ));

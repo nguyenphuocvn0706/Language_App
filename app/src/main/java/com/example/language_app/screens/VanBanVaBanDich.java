@@ -676,14 +676,11 @@ public class VanBanVaBanDich extends BaseActivity {
     private void showMoreMenu() {
         View anchor = findViewById(R.id.r7l0ym6m9s6y);
         PopupMenu menu = new PopupMenu(this, anchor);
-        menu.getMenu().add("Hỏi AI về đoạn văn này");
         menu.getMenu().add("Sao chép văn bản gốc");
         menu.getMenu().add("Chia sẻ bản dịch");
         menu.setOnMenuItemClickListener(item -> {
             CharSequence title = item.getTitle();
-            if ("Hỏi AI về đoạn văn này".contentEquals(title)) {
-                openDocumentChat();
-            } else if ("Sao chép văn bản gốc".contentEquals(title)) {
+            if ("Sao chép văn bản gốc".contentEquals(title)) {
                 copySourceText();
             } else if ("Chia sẻ bản dịch".contentEquals(title)) {
                 shareTranslation();
@@ -691,16 +688,6 @@ public class VanBanVaBanDich extends BaseActivity {
             return true;
         });
         menu.show();
-    }
-
-    private void openDocumentChat() {
-        if (!textReady || content == null || content.length() == 0) {
-            Toast.makeText(this, "Chưa có văn bản để hỏi AI", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        Intent intent = new Intent(this, ChatActivity.class);
-        intent.putExtra(ChatActivity.EXTRA_TEXT, content.toString());
-        startActivity(intent);
     }
 
     private void copySourceText() {

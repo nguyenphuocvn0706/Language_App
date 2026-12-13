@@ -92,24 +92,6 @@ public final class LlmClient {
     private LlmClient() {
     }
 
-    public void askAboutDocument(String document, List<ChatMessage> history, String question,
-                                 Callback callback) {
-        String systemInstruction =
-                "You are a reading assistant inside an OCR reading app. The user is reading "
-                        + "this English text:\n\n\"\"\"\n" + document + "\n\"\"\"\n\n"
-                        + "Rules:\n"
-                        + "- Always answer in Vietnamese unless the user explicitly asks for "
-                        + "another language.\n"
-                        + "- Ground your answers in the text whenever possible and quote short "
-                        + "excerpts.\n"
-                        + "- If the text does not contain the answer, say so clearly before "
-                        + "adding general knowledge.\n"
-                        + "- Keep answers concise and easy to read on a phone.\n"
-                        + "- Use plain text only: no Markdown, bold markers, or tables. Simple "
-                        + "line breaks and dashes are fine.\n";
-        send(systemInstruction, history, question, null, callback);
-    }
-
     public void explainWord(String word, String sentence, Callback callback) {
         String systemInstruction =
                 "You are a friendly English-Vietnamese dictionary for a language learner. "

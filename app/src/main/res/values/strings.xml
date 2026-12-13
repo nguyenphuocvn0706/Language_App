@@ -25,21 +25,6 @@
     <string name="quoted_text">“%1$s”</string>
     <string name="example_prefix">Example: %1$s</string>
 
-    <!-- Chat -->
-    <string name="chat_title">Ask about this text</string>
-    <string name="chat_hint">Ask a question…</string>
-    <string name="send">Send</string>
-    <string name="prompt_summarize">Summarize</string>
-    <string name="prompt_main_idea">Main idea</string>
-    <string name="prompt_translate_all">Translate all</string>
-    <string name="question_summarize">Summarize this text in Vietnamese.</string>
-    <string name="question_main_idea">What is the main idea of this text? Answer in Vietnamese.</string>
-    <string name="question_translate_all">Translate the whole text into Vietnamese.</string>
-    <string name="chat_missing_key">Gemini API key is missing. Add GEMINI_API_KEY to local.properties and rebuild to enable Q&amp;A.</string>
-    <string name="chat_document_missing">No text loaded. Go back and paste some text first.</string>
-    <string name="chat_typing">…</string>
-    <string name="chat_error_prefix">⚠ %1$s</string>
-
     <!-- Typed text -->
     <string name="typed_text_title">Nhập văn bản</string>
     <string name="typed_text_hint">Dán hoặc gõ đoạn văn tiếng Anh…</string>
