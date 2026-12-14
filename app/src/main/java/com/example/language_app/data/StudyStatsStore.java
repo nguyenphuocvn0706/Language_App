@@ -13,10 +13,7 @@ import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Lưu thời gian học hằng ngày (tính bằng giây), mục tiêu phút/ngày và chuỗi ngày học (streak)
- * trên thiết bị để hiển thị dữ liệu thật ở màn hình Trang chủ.
- */
+// Lưu thời gian học hằng ngày (tính bằng giây), mục tiêu phút/ngày và chuỗi ngày học.
 public final class StudyStatsStore {
 
     private static final String PREFS = "study_stats";

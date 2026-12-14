@@ -12,19 +12,13 @@ import com.example.language_app.utils.SrsScheduler;
 
 import java.util.List;
 
-/**
- * Ghép {@link LocalCardRepository} với {@link DeckStore}: lưu từ, chọn bộ thẻ mặc
- * định và tính số lượng hiển thị theo tiến độ SRS thật.
- */
+// Ghép LocalCardRepository với DeckStore: lưu từ, chọn bộ thẻ mặc.
 public final class SavedWords {
 
     private SavedWords() {
     }
 
-    /**
-     * Bộ thẻ mặc định khi người dùng chưa chọn: bộ đầu tiên trong danh sách (được seed
-     * sẵn là "Everyday English").
-     */
+    // Bộ thẻ mặc định khi người dùng chưa chọn: bộ đầu tiên trong danh sách (được seed.
     public static String defaultDeckId(Context context) {
         List<DeckStore.Deck> decks = DeckStore.load(context);
         return decks.isEmpty() ? "seed-everyday" : decks.get(0).id;

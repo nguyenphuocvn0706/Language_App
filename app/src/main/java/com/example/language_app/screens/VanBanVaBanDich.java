@@ -54,15 +54,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * Văn Bản Và Bản Dịch (Text &amp; Translation) Activity.
- *
- * <p>Màn kết quả nhận ảnh từ màn quét ({@link NhanDienVanBan}), nhận diện chữ bằng
- * {@link TextScanner} rồi dịch Anh → Việt bằng {@link TranslationHelper}. Trong lúc xử lý,
- * phần văn bản gốc và bản dịch hiển thị trạng thái thay vì nội dung mẫu của Figma.
- * Chạm một từ để mở {@link WordSheetFragment}; khi sheet nhận ra một cụm cố định, bản
- * dịch của câu được dịch lại để cụm đó mang đúng nghĩa tiếng Việt.
- */
+// Văn Bản Và Bản Dịch (Text &amp; Translation) Activity.
 public class VanBanVaBanDich extends BaseActivity {
 
     /** Chặn trường hợp OCR không bao giờ trả về (driver NNAPI lỗi trên một số máy/emulator). */
@@ -393,10 +385,7 @@ public class VanBanVaBanDich extends BaseActivity {
         });
     }
 
-    /**
-     * Lưu đoạn văn và bản dịch vào lịch sử tra cứu trên thiết bị. Gọi lại khi
-     * bản dịch được sửa theo cụm sẽ cập nhật đúng bản ghi cũ nhờ khoá chống trùng.
-     */
+    // Lưu đoạn văn và bản dịch vào lịch sử tra cứu trên thiết bị. Gọi lại khi.
     private void recordHistory(String source, String translated) {
         if (source == null || source.trim().isEmpty()) {
             return;
@@ -410,11 +399,7 @@ public class VanBanVaBanDich extends BaseActivity {
         HistoryStore.record(this, entry);
     }
 
-    /**
-     * ML Kit dịch từng từ nên cụm cố định như "school of fish" dễ thành
-     * "ngôi trường cá". Khi sheet đã biết nghĩa của cụm, dịch lại cả đoạn với
-     * từng cụm được thay bằng một token rồi gắn nghĩa tiếng Việt vào đúng chỗ.
-     */
+    // ML Kit dịch từng từ nên cụm cố định như "school of fish" dễ thành.
     private void correctPhraseTranslation(int start, int end, String meaning) {
         if (meaning == null || meaning.isEmpty() || content == null) {
             return;
@@ -527,10 +512,7 @@ public class VanBanVaBanDich extends BaseActivity {
                 false);
     }
 
-    /**
-     * Bấm vào một từ trong văn bản đã nhận diện để mở màn từ vựng. Cũng bắt được
-     * phạm vi của cụm từ (thành ngữ, tục ngữ, phrasal verb) để highlight cả cụm.
-     */
+    // Bấm vào một từ trong văn bản đã nhận diện để mở màn từ vựng. Cũng bắt được.
     private void handleTap(float rawX, float rawY) {
         if (isFinishing() || isDestroyed()) {
             return;

@@ -18,14 +18,7 @@ import java.io.FileOutputStream;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * Màn hình cắt &amp; điều chỉnh ảnh trước khi quét văn bản hoặc nhận diện đồ vật.
- *
- * <p>Hỗ trợ cả ảnh vừa chụp từ camera lẫn ảnh chọn từ thư viện: người dùng có thể kéo 4 góc/4
- * cạnh, di chuyển khung, chụm 2 ngón phóng/thu, xoay 90°, hoặc chọn nhanh Toàn ảnh / 1:1 / 4:3.
- * Khi xác nhận, vùng đã cắt được lưu thành ảnh tạm trong cache và chuyển tiếp sang
- * {@link VanBanVaBanDich} hoặc {@link NhanDienDoVat}.
- */
+// Màn hình cắt &amp; điều chỉnh ảnh trước khi quét văn bản hoặc nhận diện đồ vật.
 public class CropImageActivity extends BaseActivity {
 
     private static final int CROPPED_JPEG_QUALITY = 92;

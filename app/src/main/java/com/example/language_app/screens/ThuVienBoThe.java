@@ -36,14 +36,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Thư Viện Bộ Thẻ (Card Set Library) Activity
- *
- * <p>Reads the deck list from {@link DeckStore} (local JSON/SharedPreferences), renders
- * one card per deck and supports creating, editing and deleting decks. This
- * replaces the old hard-coded deck cards so the library stays in sync with
- * the shared GitHub project.
- */
+// Thư Viện Bộ Thẻ (Card Set Library) Activity.
 public class ThuVienBoThe extends BaseActivity {
 
     private final List<DeckStore.Deck> decks = new ArrayList<>();

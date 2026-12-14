@@ -2,14 +2,7 @@ package com.example.language_app.data;
 
 import com.example.language_app.utils.SrsScheduler;
 
-/**
- * Một từ đã lưu vào bộ thẻ.
- *
- * <p>Cấu trúc bám theo schema sẽ dùng khi đồng bộ lên máy chủ: id do thiết bị sinh,
- * cùng với {@code createdAt}/{@code updatedAt}/{@code deletedAt} để sau này có thể
- * hợp nhất nhiều thiết bị mà không cần khoá tự tăng, kèm các trường SRS để theo dõi
- * tiến độ học trên máy.
- */
+// Một từ đã lưu vào bộ thẻ.
 public final class SavedWord {
 
     public static final int STATE_LEARNING = 0;

@@ -13,12 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Nhận Diện Đồ Vật Đã Lưu Thành Công (Object Recognition Saved) Activity
- * Displays a confirmation popup over the object recognition screen after words
- * have been saved. Rendered as a translucent dialog activity so the underlying
- * screen stays visible behind the dimmed scrim, matching the Figma prototype.
- */
+// Nhận Diện Đồ Vật Đã Lưu Thành Công (Object Recognition Saved) Activity.
 public class NhanDienDoVatDaLuuThanhCong extends BaseActivity {
 
     public static final String EXTRA_SAVED_WORDS = "com.example.language_app.extra.SAVED_WORDS";

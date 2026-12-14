@@ -24,13 +24,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/**
- * Luyện Nghe (Listening Practice) Activity.
- *
- * <p>Phát âm ngoại tuyến ({@link TextToSpeech}) các từ vựng đã lưu trên máy để người học
- * chọn nghĩa tiếng Việt đúng (hoặc tự lật kiểm tra khi chưa đủ 4 từ), đồng thời cập nhật
- * tiến độ SRS và thời gian học hằng ngày.
- */
+// Luyện Nghe (Listening Practice) Activity.
 public class LuyenNgheActivity extends BaseActivity {
 
     private static final int MAX_SESSION_CARDS = 12;

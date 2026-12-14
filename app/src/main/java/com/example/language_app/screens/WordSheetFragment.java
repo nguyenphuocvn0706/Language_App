@@ -40,10 +40,7 @@ import com.google.android.material.button.MaterialButton;
 import java.util.Locale;
 import java.util.List;
 
-/**
- * Bottom sheet showing the Vietnamese translation and English dictionary senses for
- * the tapped word, plus the multi-word expression it belongs to when there is one.
- */
+// Bottom sheet showing the Vietnamese translation and English dictionary senses for.
 public class WordSheetFragment extends BottomSheetDialogFragment {
 
     public static final String REQUEST_PHRASE_SPAN = "phrase_span";
@@ -322,11 +319,7 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         correctSentenceTranslation(insight);
     }
 
-    /**
-     * Khi từ được chạm là từ đầu của một cụm cố định ("school of fish"), nghĩa của
-     * cả cụm mới là nghĩa đúng trong câu. Dùng nghĩa đó cho phần "Vietnamese" và
-     * cho thẻ được lưu, thay vì bản dịch từ đứng một mình ("trường học").
-     */
+    // Khi từ được chạm là từ đầu của một cụm cố định ("school of fish"), nghĩa của.
     private void applyPhraseMeaning(PhraseInsight phraseInsight) {
         if (lastInsight == null || phraseInsight == null
                 || phraseInsight.meaningVi == null || phraseInsight.meaningVi.isEmpty()
@@ -358,10 +351,7 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         return LemmaUtils.lemmaCandidates(word).contains(head);
     }
 
-    /**
-     * Dịch lại câu hiển thị trong sheet với cụm được thay bằng một token, để cụm
-     * giữ đúng nghĩa đã biết thay vì bản dịch từng từ của ML Kit.
-     */
+    // Dịch lại câu hiển thị trong sheet với cụm được thay bằng một token, để cụm.
     private void correctSentenceTranslation(PhraseInsight phraseInsight) {
         if (repository == null || phraseInsight == null || sentence.isEmpty()
                 || phraseInsight.meaningVi == null || phraseInsight.meaningVi.isEmpty()) {
@@ -501,10 +491,7 @@ public class WordSheetFragment extends BottomSheetDialogFragment {
         recordHistory();
     }
 
-    /**
-     * Ghi lượt tra vào lịch sử trên thiết bị. Bản dịch câu có thể được sửa lại
-     * sau khi biết nghĩa cụm, nên hàm này còn được gọi lại lúc bản dịch đổi.
-     */
+    // Ghi lượt tra vào lịch sử trên thiết bị. Bản dịch câu có thể được sửa lại.
     private void recordHistory() {
         if (lastInsight == null || !isAdded() || getContext() == null) {
             return;

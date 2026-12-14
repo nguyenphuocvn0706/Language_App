@@ -29,10 +29,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Chi tiết một bộ thẻ: liệt kê các từ đã lưu, nghe phát âm ngoại tuyến, thêm/sửa/xoá từ
- * và mở màn hình chi tiết hoặc bắt đầu ôn tập SRS.
- */
+// Chi tiết một bộ thẻ: liệt kê các từ đã lưu, nghe phát âm ngoại tuyến, thêm/sửa/xoá từ.
 public class BoTheChiTiet extends BaseActivity {
 
     public static final String EXTRA_DECK_ID = "com.example.language_app.extra.DECK_ID";

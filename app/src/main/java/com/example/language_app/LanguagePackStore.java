@@ -12,11 +12,7 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Local list of the offline translation packs the user wants to keep.
- * The packs themselves are Google ML Kit models; this store only remembers
- * which languages are listed in the "Ngôn ngữ &amp; đồng bộ" screen.
- */
+// Local list of the offline translation packs the user wants to keep.
 public final class LanguagePackStore {
 
     public static final String TARGET = TranslateLanguage.VIETNAMESE;

@@ -2,10 +2,7 @@ package com.example.language_app.utils;
 
 import java.util.List;
 
-/**
- * Lemma candidates for a single word, used when matching inflected expressions
- * such as "kicked the bucket" against the base form "kick the bucket".
- */
+// Lemma candidates for a single word, used when matching inflected expressions.
 final class LemmaForms {
 
     private LemmaForms() {

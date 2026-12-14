@@ -12,14 +12,7 @@ public final class UIBinderUtil {
 
     private UIBinderUtil() { }
 
-    /**
-     * Safe findViewById wrapper with null checks and error logging.
-     * Prevents NullPointerException crashes by validating view existence.
-     *
-     * @param activity The Activity context
-     * @param viewId The resource ID of the view to find
-     * @return The View if found, null otherwise
-     */
+    // Safe findViewById wrapper with null checks and error logging.
     public static <T extends View> T findViewById(Activity activity, int viewId) {
         try {
             T view = activity.findViewById(viewId);
@@ -34,13 +27,7 @@ public final class UIBinderUtil {
         }
     }
 
-    /**
-     * Batch findViewById for multiple views with error logging.
-     *
-     * @param activity The Activity context
-     * @param viewIds Varargs of resource IDs
-     * @return Map of viewId to View (null values included for missing views)
-     */
+    // Batch findViewById for multiple views with error logging.
     public static Map<Integer, View> bindMultipleViews(Activity activity, int... viewIds) {
         Map<Integer, View> viewMap = new LinkedHashMap<>();
         for (int id : viewIds) {

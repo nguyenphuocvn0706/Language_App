@@ -13,13 +13,7 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * Offline list of English idioms, proverbs and phrasal verbs, loaded once from
- * {@code assets/phrases.tsv} (~22k expressions, 370 KB).
- *
- * <p>Loading happens on a background thread; until it finishes {@link #findIn} simply
- * returns {@code null} and the sheet falls back to the AI path.
- */
+// Offline list of English idioms, proverbs and phrasal verbs, loaded once from.
 public final class PhraseIndex {
 
     private static final String TAG = "PhraseIndex";
@@ -86,10 +80,7 @@ public final class PhraseIndex {
         return current == null ? 0 : current.size();
     }
 
-    /**
-     * Finds the expression covering {@code tapOffset}, or {@code null} when the index is
-     * still loading or nothing matches.
-     */
+    // Finds the expression covering tapOffset, or null when the index is.
     public PhraseMatcher.Match findIn(String sentence, int tapOffset) {
         Set<String> current = phrases;
         if (current == null || current.isEmpty()) {

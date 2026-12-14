@@ -57,14 +57,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * Nhận Diện Đồ Vật (Object Recognition) Activity.
- *
- * <p>Nhận ảnh đã chụp/chọn từ {@link NhanDienVanBan} ở chế độ Đồ vật, ưu tiên nhận diện bằng
- * Gemini Vision (tên đồ vật, nghĩa tiếng Việt, IPA, CEFR, ví dụ và toạ độ hộp bao), và tự động
- * chuyển sang ML Kit Image Labeling hoàn toàn ngoại tuyến khi mất mạng, lỗi AI hoặc khi người
- * dùng chạm vào thẻ chế độ để chuyển sang "Trên thiết bị".
- */
+// Nhận Diện Đồ Vật (Object Recognition) Activity.
 public class NhanDienDoVat extends BaseActivity {
 
     private static final String PREFS_OBJECT = "object_recognition_prefs";

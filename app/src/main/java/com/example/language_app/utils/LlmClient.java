@@ -25,10 +25,7 @@ import okhttp3.RequestBody;
 import okhttp3.Response;
 import okhttp3.ResponseBody;
 
-/**
- * Minimal Gemini REST client. The key is injected at build time from
- * local.properties (GEMINI_API_KEY).
- */
+// Minimal Gemini REST client. The key is injected at build time from.
 public final class LlmClient {
 
     public interface Callback {
@@ -46,13 +43,7 @@ public final class LlmClient {
 
     /** Callback for the context-aware dictionary sense picker. */
     public interface SenseCallback {
-        /**
-         * @param index zero-based index of the definition that fits the sentence.
-         * @param translationVi short Vietnamese meaning of the word in that context;
-         *                      empty when the model did not provide one.
-         * @param exampleVi Vietnamese translation of the chosen definition's example;
-         *                  empty when the definition has no example.
-         */
+        // empty when the model did not provide one.
         void onSuccess(int index, String translationVi, String exampleVi);
 
         void onError(String message);
@@ -60,10 +51,7 @@ public final class LlmClient {
 
     private static final String TAG = "LlmClient";
     private static final String MODEL = "gemini-2.5-flash";
-    /**
-     * Used when the main model is out of free-tier quota or overloaded. It has a
-     * separate daily quota and is still fast enough for these short requests.
-     */
+    // Used when the main model is out of free-tier quota or overloaded. It has a.
     private static final String FALLBACK_MODEL = "gemini-3.5-flash-lite";
     private static final String ENDPOINT =
             "https://generativelanguage.googleapis.com/v1beta/models/";
@@ -103,10 +91,7 @@ public final class LlmClient {
         send(systemInstruction, new ArrayList<>(), question, null, callback);
     }
 
-    /**
-     * Asks Gemini to explain a multi-word expression, or to detect one around a tapped
-     * word when {@code phrase} is empty. Returns JSON shaped by the response schema.
-     */
+    // Asks Gemini to explain a multi-word expression, or to detect one around a tapped.
     public void analyzePhrase(String word, String phrase, String sentence, JsonCallback callback) {
         JSONObject generationConfig;
         try {
@@ -182,12 +167,7 @@ public final class LlmClient {
                 });
     }
 
-    /**
-     * Asks Gemini which dictionary definition matches the word in the given sentence and
-     * how that sense should be said in Vietnamese. Returns a zero-based index into
-     * {@code definitions}; the model answers with a one-based number so the prompt stays
-     * simple.
-     */
+    // Asks Gemini which dictionary definition matches the word in the given sentence and.
     public void selectSense(String word, String sentence, List<String> definitions,
                             SenseCallback callback) {
         JSONObject generationConfig;
@@ -265,10 +245,7 @@ public final class LlmClient {
                 });
     }
 
-    /**
-     * JSON mode with thinking disabled: thinking tokens count against
-     * maxOutputTokens and truncate the object when the budget is tight.
-     */
+    // JSON mode with thinking disabled: thinking tokens count against.
     private JSONObject buildPhraseGenerationConfig() throws JSONException {
         JSONObject properties = new JSONObject()
                 .put("is_multiword_expression", new JSONObject().put("type", "BOOLEAN"))
@@ -308,10 +285,7 @@ public final class LlmClient {
                 .put("thinkingConfig", new JSONObject().put("thinkingBudget", 0));
     }
 
-    /**
-     * Identifies up to 6 distinct, prominent everyday objects in a JPEG image using Gemini Vision,
-     * returning JSON matching the object-recognition schema (including normalized box_2d coords).
-     */
+    // Identifies up to 6 distinct, prominent everyday objects in a JPEG image using Gemini.
     public void detectObjects(byte[] jpegBytes, JsonCallback callback) {
         if (jpegBytes == null || jpegBytes.length == 0) {
             callback.onError("No image data provided.");
@@ -514,10 +488,7 @@ public final class LlmClient {
         });
     }
 
-    /**
-     * 429 is the free-tier daily quota, 503 a temporary overload, 404 a retired model.
-     * All three are worth one attempt on the fallback model.
-     */
+    // 429 is the free-tier daily quota, 503 a temporary overload, 404 a retired model.
     private static boolean isRetryable(int code) {
         return code == 429 || code == 503 || code == 404;
     }

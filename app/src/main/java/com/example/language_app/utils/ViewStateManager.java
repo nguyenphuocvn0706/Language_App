@@ -5,23 +5,14 @@ import android.os.Bundle;
 import android.util.Log;
 import android.widget.EditText;
 
-/**
- * Manages persistence of EditText values across configuration changes (e.g., rotation).
- * Saves and restores input state automatically.
- */
+// Manages persistence of EditText values across configuration changes (e.g., rotation).
 public final class ViewStateManager {
     private static final String TAG = "ViewStateManager";
     private static final String STATE_PREFIX = "view_state_";
 
     private ViewStateManager() { }
 
-    /**
-     * Save EditText values to a Bundle (typically called from onSaveInstanceState).
-     *
-     * @param outState The Bundle to save state into
-     * @param activity The Activity context
-     * @param editTextIds Varargs of EditText resource IDs to save
-     */
+    // Save EditText values to a Bundle (typically called from onSaveInstanceState).
     public static void saveEditTextState(Bundle outState, Activity activity, int... editTextIds) {
         for (int id : editTextIds) {
             try {
@@ -37,14 +28,7 @@ public final class ViewStateManager {
         }
     }
 
-    /**
-     * Restore EditText values from a Bundle (typically called from onCreate with
-     * savedInstanceState).
-     *
-     * @param savedState The Bundle containing saved state (can be null)
-     * @param activity The Activity context
-     * @param editTextIds Varargs of EditText resource IDs to restore
-     */
+    // Restore EditText values from a Bundle (typically called from onCreate with.
     public static void restoreEditTextState(Bundle savedState, Activity activity,
                                             int... editTextIds) {
         if (savedState == null) return;

@@ -1,10 +1,6 @@
 package com.example.language_app.utils;
 
-/**
- * Các phép toán thuần Java cho khung cắt ảnh chuẩn hoá trong đoạn [0..1]:
- * kéo 4 góc, kéo 4 cạnh, di chuyển khung, thu phóng quanh tâm, áp tỷ lệ nhanh
- * và quy đổi sang toạ độ pixel thực của bitmap.
- */
+// Tính toán khung cắt ảnh.
 public final class CropRectMath {
 
     public static final int HANDLE_NONE = 0;
@@ -85,12 +81,7 @@ public final class CropRectMath {
         return new Rect(l, t, r, b);
     }
 
-    /**
-     * Cập nhật khung cắt khi người dùng kéo một góc, cạnh hoặc di chuyển cả khung.
-     *
-     * @param dx độ dịch ngang đã chuẩn hoá theo chiều rộng ảnh
-     * @param dy độ dịch dọc đã chuẩn hoá theo chiều cao ảnh
-     */
+    // Cập nhật khung cắt khi người dùng kéo một góc, cạnh hoặc di chuyển cả khung.
     public static Rect applyDrag(Rect current, int handle, float dx, float dy) {
         if (current == null || handle == HANDLE_NONE) return current;
 
@@ -173,10 +164,7 @@ public final class CropRectMath {
         return sanitize(l, t, r, b);
     }
 
-    /**
-     * Tạo khung cắt căn giữa theo tỷ lệ khung hình {@code targetAspect = width / height}
-     * (tính theo pixel thực của ảnh {@code imageWidth x imageHeight}), chiếm khoảng 86% cạnh giới hạn.
-     */
+    // Tạo khung cắt căn giữa theo tỷ lệ khung hình targetAspect = width / height.
     public static Rect centeredAspectRect(int imageWidth, int imageHeight, float targetAspect) {
         if (imageWidth <= 0 || imageHeight <= 0 || targetAspect <= 0f) {
             return defaultGalleryRect();
@@ -199,10 +187,7 @@ public final class CropRectMath {
         return sanitize(l, t, l + fracW, t + fracH);
     }
 
-    /**
-     * Xoay khung cắt 90 độ theo chiều kim đồng hồ khi người dùng xoay ảnh 90°.
-     * Điểm (x, y) trên ảnh cũ tương ứng (1 - y, x) trên ảnh sau xoay.
-     */
+    // Xoay khung cắt 90 độ theo chiều kim đồng hồ khi người dùng xoay ảnh 90°.
     public static Rect rotate90Clockwise(Rect current) {
         if (current == null) return defaultGalleryRect();
         return sanitize(

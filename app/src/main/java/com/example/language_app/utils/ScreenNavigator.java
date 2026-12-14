@@ -3,13 +3,7 @@ package com.example.language_app.utils;
 import android.app.Activity;
 import android.content.Intent;
 
-/**
- * Central navigation helper matching the Figma prototype flow.
- *
- * <p>{@link #open} keeps the current screen on the back stack (used for detail screens).
- * {@link #switchTab} behaves like the prototype's bottom navigation: it brings the
- * target tab to the front and closes the current screen.
- */
+// Central navigation helper matching the Figma prototype flow.
 public final class ScreenNavigator {
     private ScreenNavigator() { }
 

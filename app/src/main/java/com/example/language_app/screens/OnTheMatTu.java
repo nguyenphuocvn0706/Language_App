@@ -24,12 +24,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Ôn Thẻ Mặt Từ (Word Flashcard Front) Activity.
- *
- * <p>Ưu tiên ôn các thẻ đã đến hạn theo SRS ({@link LocalCardRepository#dueCards}). Nếu tất
- * cả thẻ trong bộ đã ôn xong hôm nay, tự động mở chế độ luyện tập thêm toàn bộ bộ thẻ.
- */
+// Ôn Thẻ Mặt Từ (Word Flashcard Front) Activity.
 public class OnTheMatTu extends BaseActivity {
 
     public static final String EXTRA_DECK_ID = "com.example.language_app.extra.DECK_ID";

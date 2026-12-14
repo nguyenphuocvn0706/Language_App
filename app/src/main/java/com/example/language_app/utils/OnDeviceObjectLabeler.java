@@ -35,22 +35,11 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Nhận diện đồ vật hoàn toàn trên thiết bị bằng MediaPipe Tasks Vision:
- * <ul>
- *     <li>{@code efficientdet_lite2.tflite} (COCO) để phát hiện nhiều đồ vật kèm toạ độ hộp bao.</li>
- *     <li>{@code efficientnet_lite2.tflite} (ImageNet 1000 lớp) để bổ sung các đồ vật cụ thể
- *     mà COCO không có (như quạt điện, chuột máy tính, đèn bàn, bút, kính...).</li>
- * </ul>
- * Sau đó dịch Anh → Việt hoàn toàn ngoại tuyến bằng gói ML Kit đã tải sẵn trên máy (không gọi mạng).
- */
+// Nhận diện đồ vật trên thiết bị.
 public final class OnDeviceObjectLabeler implements AutoCloseable {
 
     public interface Callback {
-        /**
-         * @param objects          danh sách đồ vật đã hợp nhất, chuẩn hoá &amp; giới hạn
-         * @param offlinePackReady {@code true} nếu gói dịch Anh/Việt đã có sẵn trên máy
-         */
+
         void onSuccess(List<DetectedObject> objects, boolean offlinePackReady);
 
         void onError(String message);
@@ -228,10 +217,7 @@ public final class OnDeviceObjectLabeler implements AutoCloseable {
         return Math.max(0, Math.min(value, 1000));
     }
 
-    /**
-     * Kiểm tra gói dịch Anh &amp; Việt đã có sẵn trên máy hay chưa.
-     * Tuyệt đối không tải model từ mạng để giữ chế độ "Trên thiết bị" hoàn toàn ngoại tuyến.
-     */
+    // Kiểm tra gói dịch Anh &amp; Việt đã có sẵn trên máy hay chưa.
     private void translateStrictlyOffline(List<DetectedObject> items, Callback callback) {
         RemoteModelManager.getInstance()
                 .getDownloadedModels(TranslateRemoteModel.class)

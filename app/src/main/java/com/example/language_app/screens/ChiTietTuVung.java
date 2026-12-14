@@ -25,12 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Chi Tiết Từ Vựng (Vocabulary Details) Activity.
- *
- * <p>Hiển thị đầy đủ nghĩa tiếng Việt, phiên âm IPA, định nghĩa, câu ví dụ trong ngữ cảnh,
- * nghe phát âm ngoại tuyến ({@link TextToSpeech}) và cho phép chọn bộ thẻ để lưu trực tiếp.
- */
+// Chi Tiết Từ Vựng (Vocabulary Details) Activity.
 public class ChiTietTuVung extends BaseActivity {
 
     public static final String EXTRA_WORD = "com.example.language_app.extra.WORD";

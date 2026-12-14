@@ -2,14 +2,7 @@ package com.example.language_app.data;
 
 import java.util.Locale;
 
-/**
- * Một lượt tra cứu được lưu trên thiết bị.
- *
- * <p>Có ba loại tương ứng với bộ lọc trên màn Lịch sử:
- * {@link #TYPE_WORD} (tra từ trong văn bản), {@link #TYPE_TEXT} (dịch đoạn văn)
- * và {@link #TYPE_OBJECT} (nhận diện đồ vật). Dữ liệu được ghi bằng
- * {@link HistoryStore} dưới dạng JSON trong SharedPreferences.
- */
+// Một lượt tra cứu được lưu trên thiết bị.
 public final class HistoryEntry {
 
     public static final String TYPE_WORD = "word";
@@ -55,10 +48,7 @@ public final class HistoryEntry {
         this.createdAt = timestamp;
     }
 
-    /**
-     * Khoá chống trùng: cùng loại, cùng nội dung và cùng ngữ cảnh thì chỉ giữ
-     * một bản ghi (lần tra mới nhất). Nhờ vậy tra lại một từ không làm rối lịch sử.
-     */
+    // Khoá chống trùng: cùng loại, cùng nội dung và cùng ngữ cảnh thì chỉ giữ.
     public String dedupeKey() {
         return type + "\u0000" + normalize(title) + "\u0000" + normalize(context);
     }

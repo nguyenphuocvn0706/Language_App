@@ -21,15 +21,7 @@ import com.example.language_app.data.SavedWord;
 import java.util.List;
 import org.json.JSONObject;
 
-/**
- * Trang cá nhân.
- *
- * <p>Người dùng không cần tài khoản vẫn xem được hồ sơ, đổi tên hiển thị (lưu trên máy),
- * đổi ảnh đại diện và chuyển giữa các tab. Các mục cần tài khoản (cài đặt, đổi mật khẩu /
- * email, đăng xuất, đồng bộ) sẽ nhắc đăng nhập.
- *
- * <p>Khi đã đăng nhập, hồ sơ được tải từ backend qua {@link AuthApi}.
- */
+// Trang cá nhân.
 public class ProfileActivity extends AppCompatActivity {
 
     private static final String PREFS = "profile_settings";

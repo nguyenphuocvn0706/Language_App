@@ -11,10 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Logic thuần Java cho việc chuẩn hoá/hợp nhất nhãn đồ vật (COCO + ImageNet + Gemini)
- * và tính toạ độ nhãn nổi trên ảnh (không phụ thuộc Android framework để dễ kiểm thử đơn vị).
- */
+// Logic thuần Java cho việc chuẩn hoá/hợp nhất nhãn đồ vật (COCO + ImageNet + Gemini).
 public final class ObjectOverlayLayout {
 
     public static final int MAX_OBJECTS = 6;
@@ -24,11 +21,7 @@ public final class ObjectOverlayLayout {
     /** Ngưỡng tối thiểu cho kết quả phân loại ImageNet khi ObjectDetector không bắt được vật nào. */
     private static final float CLASSIFIER_THRESHOLD_ALONE = 0.15f;
 
-    /**
-     * Bảng chuyển tên kỹ thuật của COCO / ImageNet sang từ vựng tiếng Anh tự nhiên cho người học
-     * (đồng thời giúp bộ dịch ngoại tuyến Anh → Việt dịch đúng ngữ cảnh đồ vật, ví dụ
-     * "computer mouse" → "chuột máy tính" thay vì "con chuột").
-     */
+    // Bảng chuyển tên kỹ thuật của COCO / ImageNet sang từ vựng tiếng Anh tự nhiên cho người học.
     private static final Map<String, String> MODEL_LABEL_MAP;
 
     static {
@@ -134,11 +127,7 @@ public final class ObjectOverlayLayout {
     private ObjectOverlayLayout() {
     }
 
-    /**
-     * Chuẩn hoá nhãn thô từ COCO / ImageNet thành từ vựng tiếng Anh tự nhiên.
-     * Ví dụ: {@code "electric fan, blower"} → {@code "electric fan"},
-     * {@code "mouse"} → {@code "computer mouse"}.
-     */
+    // Chuẩn hoá nhãn thô từ COCO / ImageNet thành từ vựng tiếng Anh tự nhiên.
     public static String normalizeModelLabel(String rawLabel) {
         if (rawLabel == null) return "";
         String trimmed = rawLabel.trim();
@@ -158,16 +147,7 @@ public final class ObjectOverlayLayout {
         return MODEL_LABEL_MAP.getOrDefault(primary, primary);
     }
 
-    /**
-     * Hợp nhất kết quả từ {@code ObjectDetector} (COCO, có hộp bao) và
-     * {@code ImageClassifier} (ImageNet 1000 lớp, phủ rộng các đồ vật như quạt điện):
-     * <ul>
-     *     <li>Giữ hộp bao từ ObjectDetector khi hai mô hình cùng nhận ra một vật.</li>
-     *     <li>Bổ sung các đồ vật ImageNet rõ nét mà COCO không có (ví dụ {@code electric fan}).</li>
-     *     <li>Bỏ nhãn không phải đồ vật (như {@code person}) khi đã có đồ vật thật.</li>
-     *     <li>Sắp xếp theo độ tin cậy giảm dần và giới hạn tối đa {@code maxCount}.</li>
-     * </ul>
-     */
+    // Hợp nhất kết quả từ ObjectDetector (COCO, có hộp bao) và.
     public static List<DetectedObject> mergeOnDeviceResults(List<DetectedObject> detected,
                                                             List<DetectedObject> classified,
                                                             int maxCount) {
@@ -277,10 +257,7 @@ public final class ObjectOverlayLayout {
         return word.trim().replaceAll("\\s+", " ");
     }
 
-    /**
-     * Tính vị trí (x, y) cho từng nhãn nổi theo hộp bao [ymin, xmin, ymax, xmax] (0..1000),
-     * đảm bảo nằm gọn trong khung ảnh và đẩy nhẹ theo chiều dọc để các nhãn không đè lên nhau.
-     */
+    // Tính vị trí (x, y) cho từng nhãn nổi theo hộp bao [ymin, xmin, ymax, xmax] (0..1000),.
     public static List<ChipPosition> placeChips(List<ChipSpec> specs,
                                                 int containerWidth,
                                                 int containerHeight,

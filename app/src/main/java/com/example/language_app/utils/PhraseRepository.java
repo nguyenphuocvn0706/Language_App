@@ -6,10 +6,7 @@ import android.util.Log;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/**
- * Turns a detected expression into a Vietnamese explanation with one Gemini call,
- * caching both hits and misses so repeated taps are free.
- */
+// Giải nghĩa cụm từ sang tiếng Việt.
 public final class PhraseRepository {
 
     public interface Listener {
@@ -76,10 +73,7 @@ public final class PhraseRepository {
                 });
     }
 
-    /**
-     * Asks the model whether the tapped word belongs to an expression the offline
-     * index does not know about ("a white lie" is missing from the bundled list).
-     */
+    // Asks the model whether the tapped word belongs to an expression the offline.
     public void detect(String word, String sentence, Listener listener) {
         if (!LlmClient.isConfigured()) {
             listener.onNoPhrase();

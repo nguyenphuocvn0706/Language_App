@@ -44,29 +44,14 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Nhận Diện Văn Bản (Text Recognition) Activity.
- *
- * <p>Màn quét văn bản theo flow Figma, nay dùng camera thật:
- * <ul>
- *     <li>CameraX hiển thị preview trực tiếp trong khung ngắm của Figma.</li>
- *     <li>Nút chụp lưu ảnh vào cache rồi mở màn Văn bản và bản dịch để OCR + dịch.</li>
- *     <li>Nút "Thư viện" chọn ảnh có sẵn và đi qua cùng pipeline.</li>
- *     <li>Đèn flash và đổi camera trước/sau dùng được khi camera đã sẵn sàng.</li>
- * </ul>
- *
- * <p>Nếu người dùng từ chối quyền camera, màn hình vẫn dùng được thư viện ảnh.
- */
+// Nhận Diện Văn Bản (Text Recognition) Activity.
 public class NhanDienVanBan extends BaseActivity {
 
     /** Đường dẫn tệp hoặc URI ảnh cần nhận diện. */
     public static final String EXTRA_IMAGE = "com.example.language_app.extra.IMAGE";
     /** Nguồn ảnh: {@link #SOURCE_CAMERA} hoặc {@link #SOURCE_GALLERY}. */
     public static final String EXTRA_SOURCE = "com.example.language_app.extra.SOURCE";
-    /**
-     * Vùng khung ngắm cần cắt, dạng {@code float[6]}: left, top, right, bottom (pixel so với
-     * preview) và chiều rộng, chiều cao preview. Chỉ có khi ảnh chụp từ camera.
-     */
+    // Vùng khung ngắm cần cắt, dạng float[6]: left, top, right, bottom (pixel so với.
     public static final String EXTRA_CROP = "com.example.language_app.extra.CROP";
     /** Ảnh chụp từ camera trước bị lật ngang so với preview. */
     public static final String EXTRA_MIRRORED = "com.example.language_app.extra.MIRRORED";
@@ -374,10 +359,7 @@ public class NhanDienVanBan extends BaseActivity {
                 });
     }
 
-    /**
-     * Vị trí khung ngắm so với preview, kèm kích thước preview để màn kết quả quy đổi
-     * sang toạ độ ảnh chụp. Trả {@code null} nếu chưa đo được.
-     */
+    // Vị trí khung ngắm so với preview, kèm kích thước preview để màn kết quả quy đổi.
     private float[] viewfinderCrop() {
         if (previewView == null || viewfinder == null) return null;
         int previewWidth = previewView.getWidth();
@@ -585,10 +567,7 @@ public class NhanDienVanBan extends BaseActivity {
                 message);
     }
 
-    /**
-     * Mở hộp thoại để dán/gõ văn bản. Nội dung được đưa sang màn kết quả với chế độ
-     * văn bản gõ tay, nên vẫn dịch, chạm từ và lưu thẻ như luồng OCR.
-     */
+    // Mở hộp thoại để dán/gõ văn bản. Nội dung được đưa sang màn kết quả với chế độ.
     private void enterText() {
         AppDialog.multiline(this, getString(R.string.typed_text_title),
                 getString(R.string.typed_text_hint), 5000,

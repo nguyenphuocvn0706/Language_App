@@ -35,16 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Ngôn Ngữ Và Đồng Bộ (Language &amp; Sync) Activity.
- *
- * <p>Language packs are real Google ML Kit translation models: downloading a pack
- * pulls the offline model for {@code source -> Vietnamese}, deleting a pack removes
- * the downloaded model only. Account sync uses the same flow as the deck library.
- *
- * <p>Account state comes from the {@code auth} preferences written by {@link LoginActivity},
- * so this screen works both for guests and for signed-in users.
- */
+// Ngôn Ngữ Và Đồng Bộ (Language &amp; Sync) Activity.
 public class NgonNguVaDongBo extends BaseActivity {
 
     private static final String TARGET = LanguagePackStore.TARGET;

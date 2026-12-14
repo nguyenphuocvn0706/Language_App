@@ -18,14 +18,7 @@ public final class InputManagerUtil {
         void onTextChanged(String text);
     }
 
-    /**
-     * Setup a TextWatcher on an EditText with value tracking.
-     * Provides callbacks for text change events.
-     *
-     * @param activity The Activity context
-     * @param editTextId The resource ID of the EditText
-     * @param onTextChanged Callback when text changes; receives the new text
-     */
+    // Setup a TextWatcher on an EditText with value tracking.
     public static void setupTextWatcher(Activity activity, int editTextId,
                                         OnTextChanged onTextChanged) {
         try {
@@ -59,12 +52,7 @@ public final class InputManagerUtil {
         }
     }
 
-    /**
-     * Setup multiple TextWatchers on multiple EditText fields.
-     *
-     * @param activity The Activity context
-     * @param editTextConfigs Map of EditText ID to onTextChanged callback
-     */
+    // Setup multiple TextWatchers on multiple EditText fields.
     public static void setupTextWatchers(Activity activity,
                                          Map<Integer, OnTextChanged> editTextConfigs) {
         for (Map.Entry<Integer, OnTextChanged> entry : editTextConfigs.entrySet()) {
@@ -72,13 +60,7 @@ public final class InputManagerUtil {
         }
     }
 
-    /**
-     * Get the current text value from an EditText.
-     *
-     * @param activity The Activity context
-     * @param editTextId The resource ID of the EditText
-     * @return The current text or empty string if not found
-     */
+    // Get the current text value from an EditText.
     public static String getTextValue(Activity activity, int editTextId) {
         try {
             EditText editText = activity.findViewById(editTextId);
@@ -90,13 +72,7 @@ public final class InputManagerUtil {
         }
     }
 
-    /**
-     * Set the text value of an EditText programmatically.
-     *
-     * @param activity The Activity context
-     * @param editTextId The resource ID of the EditText
-     * @param text The text to set
-     */
+    // Set the text value of an EditText programmatically.
     public static void setTextValue(Activity activity, int editTextId, String text) {
         try {
             EditText editText = activity.findViewById(editTextId);

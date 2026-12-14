@@ -33,13 +33,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Lịch Sử Tra Cứu (Search History) Activity.
- *
- * <p>Hiển thị dữ liệu thật do {@link HistoryStore} lưu lại mỗi khi người dùng tra
- * từ, dịch văn bản hoặc nhận diện đồ vật. Bộ lọc Tất cả / Từ vựng / Văn bản / Đồ vật
- * và ô tìm kiếm lọc trực tiếp trên danh sách; các nút điều hướng dưới giữ nguyên.
- */
+// Lịch Sử Tra Cứu (Search History) Activity.
 public class LichSuTraCuu extends BaseActivity {
 
     private static final int FILTER_ALL = 0;

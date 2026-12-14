@@ -4,17 +4,7 @@ import com.example.language_app.data.SavedWord;
 
 import java.util.concurrent.TimeUnit;
 
-/**
- * Bộ lập lịch ôn tập ngắt quãng (SRS biến thể SM-2) thuần Java khớp 3 nút đánh giá
- * của màn hình ôn thẻ:
- * <ul>
- *     <li>{@link Rating#LEARNING} ("Đang học"): ôn lại sau 10 phút và đưa lại vào cuối phiên.</li>
- *     <li>{@link Rating#REMEMBERED} ("Đã nhớ"): tăng khoảng cách ôn dần (1 → 3 → prev*ease),
- *     trạng thái {@link SavedWord#STATE_REMEMBERED}.</li>
- *     <li>{@link Rating#MASTERED} ("Đã vững"): bước nhảy lớn (4 → 10 → prev*ease*1.3),
- *     trạng thái {@link SavedWord#STATE_MASTERED}.</li>
- * </ul>
- */
+// Bộ lập lịch ôn tập ngắt quãng (SRS biến thể SM-2) thuần Java khớp 3 nút đánh giá.
 public final class SrsScheduler {
 
     public enum Rating {

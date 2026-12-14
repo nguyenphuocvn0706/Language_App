@@ -22,7 +22,7 @@
             <ImageView
                 android:layout_width="32dp"
                 android:layout_height="32dp"
-                android:src="@drawable/ic_lingolens_logo"
+                android:src="@drawable/lingolens_brand_logo"
                 android:contentDescription="LingoLens" />
             <TextView
                 android:layout_width="wrap_content"

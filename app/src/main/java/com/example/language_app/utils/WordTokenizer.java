@@ -5,16 +5,10 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Splits plain text into tappable English words while keeping character offsets and
- * the containing sentence. Pure Java so it can be unit tested without Android.
- */
+// Splits plain text into tappable English words while keeping character offsets and.
 public final class WordTokenizer {
 
-    /**
-     * Letters with optional internal apostrophes or hyphens, e.g. "don't",
-     * "well-known", "O'Brien".
-     */
+    // Letters with optional internal apostrophes or hyphens, e.g. "don't",.
     private static final Pattern WORD_PATTERN =
             Pattern.compile("[\\p{L}\\p{M}]+(?:['\u2019-][\\p{L}\\p{M}]+)*");
 
@@ -58,10 +52,7 @@ public final class WordTokenizer {
             return sentenceEnd;
         }
 
-        /**
-         * Built on demand: storing the whole sentence on every word would duplicate a
-         * lot of memory on long single-paragraph texts.
-         */
+        // Built on demand: storing the whole sentence on every word would duplicate a.
         public String getSentence() {
             if (sentenceStart < 0 || sentenceEnd <= sentenceStart) {
                 return "";

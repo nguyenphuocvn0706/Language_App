@@ -31,12 +31,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Ôn Thẻ Mặt Nghĩa (Meaning Flashcard Back) Activity.
- *
- * <p>Hiển thị nghĩa, định nghĩa, ví dụ, hỗ trợ nghe phát âm ngoại tuyến ({@link TextToSpeech})
- * và lưu kết quả đánh giá SRS (Đang học / Đã nhớ / Đã vững) cùng thời gian học hằng ngày.
- */
+// Ôn Thẻ Mặt Nghĩa (Meaning Flashcard Back) Activity.
 public class OnTheMatNghia extends BaseActivity {
 
     private final ArrayList<String> sessionCardIds = new ArrayList<>();

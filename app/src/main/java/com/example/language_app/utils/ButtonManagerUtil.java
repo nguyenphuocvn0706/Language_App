@@ -11,13 +11,7 @@ public final class ButtonManagerUtil {
 
     private ButtonManagerUtil() { }
 
-    /**
-     * Setup click listeners for multiple buttons.
-     * Each button ID is mapped to its click callback action.
-     *
-     * @param activity The Activity context
-     * @param buttonConfigs Map of button view ID to click listener callback
-     */
+    // Setup click listeners for multiple buttons.
     public static void setupButtons(Activity activity, Map<Integer, Runnable> buttonConfigs) {
         for (Map.Entry<Integer, Runnable> entry : buttonConfigs.entrySet()) {
             int buttonId = entry.getKey();
@@ -40,25 +34,14 @@ public final class ButtonManagerUtil {
         }
     }
 
-    /**
-     * Setup a single button click listener.
-     *
-     * @param activity The Activity context
-     * @param buttonId The resource ID of the button
-     * @param callback The action to perform on click
-     */
+    // Setup a single button click listener.
     public static void setupButton(Activity activity, int buttonId, Runnable callback) {
         java.util.Map<Integer, Runnable> configs = new java.util.HashMap<>();
         configs.put(buttonId, callback);
         setupButtons(activity, configs);
     }
 
-    /**
-     * Remove click listener from a button.
-     *
-     * @param activity The Activity context
-     * @param buttonId The resource ID of the button
-     */
+    // Remove click listener from a button.
     public static void removeButtonListener(Activity activity, int buttonId) {
         try {
             View button = activity.findViewById(buttonId);

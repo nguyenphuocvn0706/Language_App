@@ -4,12 +4,7 @@ import com.example.language_app.utils.SrsScheduler;
 
 import java.util.List;
 
-/**
- * Nơi lưu từ vựng của người dùng.
- *
- * <p>Hiện chỉ có bản local-first trên thiết bị. Khi có backend, chỉ cần thêm một
- * implementation gọi API rồi bọc lại hai lớp (local + remote) mà không phải sửa UI.
- */
+// Nơi lưu từ vựng của người dùng.
 public interface CardRepository {
 
     interface Callback {

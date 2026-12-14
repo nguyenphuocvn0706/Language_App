@@ -6,14 +6,7 @@ import android.util.Log;
 import androidx.appcompat.app.AppCompatActivity;
 import com.example.language_app.AppNotice;
 
-/**
- * Base Activity class with common initialization logic.
- * Eliminates duplicate onCreate() code across multiple Activity classes.
- *
- * <p>Subclasses only need to call setContentView() in onCreate(); {@link #setupUI()} is invoked
- * automatically right after the content view has been attached. This guarantees that
- * findViewById() inside {@link #setupUI()} always returns valid views.
- */
+// Base Activity class with common initialization logic.
 public abstract class BaseActivity extends AppCompatActivity {
     private final String tag = getClass().getSimpleName();
     private boolean uiReady = false;
@@ -24,10 +17,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         Log.d(tag, "onCreate()");
     }
 
-    /**
-     * Called by the framework whenever the content view changes.
-     * setupUI() runs after the subclass has called setContentView().
-     */
+    // Called by the framework whenever the content view changes.
     @Override
     public void onContentChanged() {
         super.onContentChanged();
@@ -37,10 +27,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         setupUI();
     }
 
-    /**
-     * Abstract method for subclasses to implement their UI setup logic.
-     * Called once, after setContentView() has been called by the subclass.
-     */
+    // Abstract method for subclasses to implement their UI setup logic.
     protected abstract void setupUI();
 
     @Override
@@ -55,11 +42,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         Log.d(tag, "onDestroy()");
     }
 
-    /**
-     * Convenience method to log activity lifecycle events.
-     *
-     * @param message The message to log
-     */
+    // Convenience method to log activity lifecycle events.
     protected void logLifecycle(String message) {
         Log.d(tag, message);
     }

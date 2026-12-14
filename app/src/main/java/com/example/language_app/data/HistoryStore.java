@@ -12,14 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
-/**
- * Lưu lịch sử tra cứu trong SharedPreferences dưới dạng JSON.
- *
- * <p>Cùng cách lưu với {@link LocalCardRepository} và {@code DeckStore}: không cần
- * Room hay migration, dữ liệu nằm trên thiết bị và sẵn sàng để đồng bộ sau này.
- * Mỗi lần tra được chèn lên đầu; bản ghi trùng (cùng loại + nội dung + ngữ cảnh)
- * được cập nhật thay vì nhân đôi, và danh sách bị giới hạn để không phình vô hạn.
- */
+// Lưu lịch sử tra cứu trong SharedPreferences dưới dạng JSON.
 public final class HistoryStore {
 
     private static final String TAG = "HistoryStore";

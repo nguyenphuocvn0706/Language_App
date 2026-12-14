@@ -17,16 +17,7 @@ import com.google.mlkit.nl.translate.TranslatorOptions;
 
 import java.util.Set;
 
-/**
- * Dịch văn bản Anh → Việt bằng ML Kit Translate.
- *
- * <p>Model dịch là gói ngoại tuyến dùng chung với màn "Ngôn ngữ &amp; đồng bộ": nếu máy
- * đã có cả hai gói (Anh và Việt) thì dịch ngay, nếu thiếu thì tải trước rồi mới dịch.
- * Việc tải tôn trọng tùy chọn "chỉ tải qua Wi-Fi" của {@link LanguagePackStore}.
- *
- * <p>Mỗi instance giữ một {@link Translator} để dùng lại nhiều lần; gọi {@link #close()}
- * khi màn hình bị hủy.
- */
+// Dịch văn bản Anh → Việt bằng ML Kit Translate.
 public final class TranslationHelper implements AutoCloseable {
 
     public interface Callback {
@@ -40,10 +31,7 @@ public final class TranslationHelper implements AutoCloseable {
          */
         void onError(String message, boolean modelMissing);
 
-        /**
-         * ML Kit không trả kết quả trong thời gian cho phép. Mặc định coi như lỗi thường;
-         * màn hình nào muốn xử lý riêng (ví dụ chỉ hiện trạng thái) có thể override.
-         */
+        // ML Kit không trả kết quả trong thời gian cho phép. Mặc định coi như lỗi thường;.
         default void onTimeout() {
             onError("Dịch quá lâu. Hãy thử lại.", false);
         }

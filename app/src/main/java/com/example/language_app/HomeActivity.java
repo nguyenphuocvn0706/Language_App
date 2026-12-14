@@ -33,10 +33,7 @@ import java.util.Calendar;
 import java.util.List;
 import org.json.JSONObject;
 
-/**
- * Màn hình Trang chủ: hiển thị lời chào + ngày thật, chuỗi ngày học (streak),
- * tiến độ phút học trong ngày và bộ thẻ có nhiều từ đến hạn ôn nhất.
- */
+// Màn hình Trang chủ.
 public class HomeActivity extends AppCompatActivity {
 
     private DeckStore.Deck featuredDeck;

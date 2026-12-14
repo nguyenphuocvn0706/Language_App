@@ -15,13 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Thư Viện Tạo Bộ Thẻ Mới (Create/Edit Card Set) Activity
- *
- * <p>Shows a "create new deck" popup over the card library, matching the Figma
- * prototype. When launched with {@link #EXTRA_DECK_ID} it edits an existing deck
- * instead of creating a new one; changes are persisted through {@link DeckStore}.
- */
+// Thư Viện Tạo Bộ Thẻ Mới (Create/Edit Card Set) Activity.
 public class ThuVienTaoBoTheMoi extends BaseActivity {
 
     public static final String EXTRA_DECK_ID = "deck_id";

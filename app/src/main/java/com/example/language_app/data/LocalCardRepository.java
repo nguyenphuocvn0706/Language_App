@@ -16,13 +16,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Lưu từ vựng trong SharedPreferences dưới dạng JSON.
- *
- * <p>Cách lưu giống {@code DeckStore} để app vẫn chạy offline, không cần Room hay
- * migration database. Mỗi bản ghi có id do thiết bị sinh, mốc thời gian đồng bộ và
- * trạng thái lịch ôn tập SRS.
- */
+// Lưu từ vựng trong SharedPreferences dưới dạng JSON.
 public final class LocalCardRepository implements CardRepository {
 
     private static final String TAG = "LocalCardRepository";

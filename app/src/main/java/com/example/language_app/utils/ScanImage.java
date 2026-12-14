@@ -12,24 +12,13 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
-/**
- * Đọc ảnh chụp/chọn từ thư viện về {@link Bitmap} đủ nhỏ để nhận diện chữ.
- *
- * <p>Ảnh từ máy ảnh thường rất lớn và có hướng xoay trong EXIF, nên phải downsample
- * (tránh OOM) rồi xoay lại theo EXIF trước khi đưa vào ML Kit — nếu không chữ sẽ nằm ngang.
- */
+// Đọc ảnh chụp/chọn từ thư viện về Bitmap đủ nhỏ để nhận diện chữ.
 public final class ScanImage {
 
     /** Độ dài cạnh lớn nhất sau khi thu nhỏ: đủ nét cho OCR, vẫn an toàn bộ nhớ. */
     private static final int MAX_SIDE = 2048;
 
-    /**
-     * Vùng ảnh người dùng đã đặt trong khung ngắm, tính bằng pixel của {@code PreviewView}.
-     *
-     * <p>Ảnh chụp có kích thước và hướng khác preview, nên phải quy đổi vùng này sang toạ độ
-     * ảnh trước khi cắt. Preview hiển thị theo kiểu {@code fillCenter}, tức ảnh được phóng
-     * đều để phủ kín view rồi cắt phần thừa ở giữa.
-     */
+    // Vùng ảnh người dùng đã đặt trong khung ngắm, tính bằng pixel của PreviewView.
     public static final class Crop {
         public final float left;
         public final float top;
@@ -62,11 +51,7 @@ public final class ScanImage {
         return decode(context, location, null);
     }
 
-    /**
-     * Đọc ảnh, xoay theo EXIF rồi cắt đúng vùng khung ngắm (nếu có).
-     *
-     * @param crop vùng khung ngắm trong preview, hoặc {@code null} để giữ nguyên ảnh
-     */
+    // Đọc ảnh, xoay theo EXIF rồi cắt đúng vùng khung ngắm (nếu có).
     public static Bitmap decode(Context context, String location, Crop crop) throws IOException {
         if (location == null || location.isEmpty()) {
             throw new IOException("Không có ảnh để đọc.");
@@ -114,11 +99,7 @@ public final class ScanImage {
         return new java.io.FileInputStream(location);
     }
 
-    /**
-     * Chọn {@code inSampleSize} (luỹ thừa 2) sao cho cạnh dài sau khi giải mã không vượt
-     * {@link #MAX_SIDE}. Điều kiện dùng {@code >} chứ không phải {@code >=} để ảnh 2049 px
-     * cũng được thu nhỏ, tránh trường hợp cạnh dài vẫn hơn 2048 px.
-     */
+    // Chọn inSampleSize (luỹ thừa 2) sao cho cạnh dài sau khi giải mã không vượt.
     static int sampleSize(int width, int height) {
         int longest = Math.max(width, height);
         int sample = 1;
@@ -128,11 +109,7 @@ public final class ScanImage {
         return sample;
     }
 
-    /**
-     * Cắt phần ảnh nằm trong khung ngắm. Toạ độ khung được đo trên preview, nên trước hết
-     * quy đổi theo cách preview đang phủ ảnh ({@code fillCenter}), sau đó lật ngang nếu là
-     * camera trước.
-     */
+    // Cắt phần ảnh nằm trong khung ngắm. Toạ độ khung được đo trên preview, nên trước hết.
     private static Bitmap crop(Bitmap bitmap, Crop crop) {
         int[] bounds = cropBounds(bitmap.getWidth(), bitmap.getHeight(), crop);
         // Khung quá nhỏ hoặc nằm ngoài ảnh thì giữ nguyên ảnh gốc để OCR vẫn có dữ liệu.
@@ -146,11 +123,7 @@ public final class ScanImage {
         return cropped;
     }
 
-    /**
-     * Quy đổi khung ngắm trên preview sang toạ độ pixel của ảnh đã xoay.
-     *
-     * @return {@code [left, top, right, bottom]} trong ảnh, hoặc {@code null} nếu không cắt
-     */
+    // Quy đổi khung ngắm trên preview sang toạ độ pixel của ảnh đã xoay.
     public static int[] cropBounds(int imageWidth, int imageHeight, Crop crop) {
         if (imageWidth <= 0 || imageHeight <= 0
                 || crop.previewWidth <= 0 || crop.previewHeight <= 0) {
@@ -221,10 +194,7 @@ public final class ScanImage {
         return rotated;
     }
 
-    /**
-     * Đọc toàn bộ ảnh (đã downsample và xoay EXIF) mà chưa cắt khung ngắm, kèm lật ngang
-     * nếu là ảnh camera trước để người dùng tự chỉnh vùng cắt.
-     */
+    // Đọc toàn bộ ảnh (đã downsample và xoay EXIF) mà chưa cắt khung ngắm, kèm lật ngang.
     public static Bitmap decodeForCrop(Context context, String location, boolean mirrored)
             throws IOException {
         Bitmap bitmap = decode(context, location, null);
@@ -262,10 +232,7 @@ public final class ScanImage {
                 bounds[3] - bounds[1]);
     }
 
-    /**
-     * Thu nhỏ ảnh sao cho cạnh lớn nhất không vượt {@code maxSide} và nén sang JPEG để gửi lên
-     * Gemini Vision nhanh gọn mà vẫn giữ đủ chi tiết đồ vật. Không làm hỏng {@code source}.
-     */
+    // Thu nhỏ ảnh sao cho cạnh lớn nhất không vượt maxSide và nén sang JPEG để gửi lên.
     public static byte[] encodeJpeg(Bitmap source, int maxSide, int quality) {
         if (source == null || source.isRecycled()) return new byte[0];
         int width = source.getWidth();

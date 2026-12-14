@@ -8,16 +8,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Small, dependency-free helpers for dictionary lookups. Kept separate from
- * {@link WordInsightRepository} so they can be unit tested on the JVM.
- */
+// Small, dependency-free helpers for dictionary lookups. Kept separate from.
 public final class LemmaUtils {
 
-    /**
-     * Common irregular verbs. Idioms lean on them heavily ("gave up", "broke the ice",
-     * "took it for granted") and the suffix rules below cannot recover the base form.
-     */
+    // Common irregular verbs. Idioms lean on them heavily ("gave up", "broke the ice",.
     private static final Map<String, String> IRREGULAR = new HashMap<>();
 
     static {
@@ -69,10 +63,7 @@ public final class LemmaUtils {
         return word == null ? "" : word.toLowerCase(Locale.ROOT).replace('\u2019', '\'');
     }
 
-    /**
-     * Crude English lemmatisation so "running", "studies", or "boxes" can still find
-     * a dictionary entry. Returns the original word first.
-     */
+    // Crude English lemmatisation so "running", "studies", or "boxes" can still find.
     public static List<String> lemmaCandidates(String rawWord) {
         String word = normalize(rawWord);
         Set<String> candidates = new LinkedHashSet<>();

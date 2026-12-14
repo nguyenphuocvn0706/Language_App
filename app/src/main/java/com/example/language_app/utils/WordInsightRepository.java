@@ -10,11 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Combines a dictionary lookup with ML Kit translation. Results are cached by word
- * plus sentence, because the same word can mean different things in different
- * passages.
- */
+// Combines a dictionary lookup with ML Kit translation. Results are cached by word.
 public final class WordInsightRepository {
 
     public interface Listener {
@@ -88,11 +84,7 @@ public final class WordInsightRepository {
         chooseSense(insight, listener);
     }
 
-    /**
-     * Từ đa nghĩa (ví dụ "school": trường học / đàn cá) phải chọn đúng nghĩa
-     * theo câu đang đọc. Gemini trả về chỉ số định nghĩa phù hợp; nếu không có
-     * mạng, key hoặc quá 5 giây thì dùng nghĩa đầu tiên như trước.
-     */
+    // Từ đa nghĩa (ví dụ "school": trường học / đàn cá) phải chọn đúng nghĩa.
     private void chooseSense(WordInsight insight, Listener listener) {
         if (insight.senses.size() < 2 || insight.sentence.isEmpty()
                 || !LlmClient.isConfigured()) {

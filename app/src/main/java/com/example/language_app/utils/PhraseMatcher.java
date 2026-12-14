@@ -4,16 +4,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/**
- * Finds the idiomatic expression that contains a tapped word.
- *
- * <p>The phrase list itself comes from {@code assets/phrases.tsv}; this class only
- * does the matching, so it stays pure Java and can be unit tested on the JVM.
- *
- * <p>Only windows that contain the tapped word are considered, which keeps the work
- * tiny (at most a few hundred lookups per tap) and avoids matching an idiom somewhere
- * else in the sentence.
- */
+// Finds the idiomatic expression that contains a tapped word.
 public final class PhraseMatcher {
 
     /** Longest expression in the bundled list. */
@@ -54,12 +45,7 @@ public final class PhraseMatcher {
     private PhraseMatcher() {
     }
 
-    /**
-     * @param sentence  the sentence that was tapped, as shown to the user
-     * @param tapOffset offset of the tap inside {@code sentence}
-     * @param phrases   normalized expressions
-     * @return the longest expression covering the tap, or {@code null}
-     */
+
     public static Match findIn(String sentence, int tapOffset, Set<String> phrases) {
         if (sentence == null || sentence.isEmpty() || phrases == null || phrases.isEmpty()) {
             return null;
@@ -99,10 +85,7 @@ public final class PhraseMatcher {
         return null;
     }
 
-    /**
-     * Returns the bundled key that matches this window, trying lemma forms of the
-     * first and last word so "kicked the bucket" finds "kick the bucket".
-     */
+    // Returns the bundled key that matches this window, trying lemma forms of the.
     private static String matchingKey(String window, Set<String> phrases) {
         String key = normalize(window);
         if (key.isEmpty()) {
@@ -145,11 +128,7 @@ public final class PhraseMatcher {
         return builder.toString();
     }
 
-    /**
-     * Lowercases and collapses every non-letter to a single space, so the window
-     * "don't" and the bundled key "dont" are never confused but "well-known" matches
-     * "well known".
-     */
+    // Lowercases and collapses every non-letter to a single space, so the window.
     public static String normalize(String text) {
         if (text == null || text.isEmpty()) {
             return "";

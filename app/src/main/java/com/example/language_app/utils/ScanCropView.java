@@ -13,14 +13,7 @@ import android.view.View;
 
 import androidx.annotation.Nullable;
 
-/**
- * View cắt &amp; điều chỉnh vùng ảnh tự do cho màn quét văn bản và nhận diện đồ vật:
- * <ul>
- *     <li>Kéo 4 góc hoặc 4 cạnh để thay đổi kích thước khung cắt.</li>
- *     <li>Kéo bên trong để di chuyển khung cắt.</li>
- *     <li>Chụm / tách 2 ngón để phóng to hoặc thu nhỏ khung quanh tâm.</li>
- * </ul>
- */
+// Điều chỉnh vùng cắt ảnh.
 public class ScanCropView extends View {
 
     private final Paint imagePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
